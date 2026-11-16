@@ -1,6 +1,6 @@
 ---
 name: sao-ux-web
-description: SAO main-menu inspired web theme. Use when styling a dashboard or launcher with an Aincrad menu look: amber accents, light panels on charcoal, HP-bar statuses, angular cuts, dial switchers.
+description: "SAO main-menu inspired web theme. Use when styling a dashboard or launcher with an Aincrad menu look: amber accents, light panels on charcoal, HP-bar statuses, angular cuts, dial switchers."
 ---
 
 # SAO UX for Web
