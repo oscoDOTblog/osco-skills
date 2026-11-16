@@ -61,8 +61,14 @@ names, buttons, and status labels. Always uppercase with
   groove; fill width encodes vitality: online 100% green, timeout 55%
   amber, offline 12% red, unknown 20% gray. Text label beside it carries
   the exact state so color is never the only signal.
-- **Loading reads "Link Start…"** in spaced amber capitals with a gentle
-  pulse (disabled under `prefers-reduced-motion`, like all animation).
+- **Loading is a "link" sequence, not a spinner.** A `LinkStartLoader`
+  (`client/src/components/LinkStartLoader.vue`) shown while device states
+  load: three amber diamonds (`◆`) lighting in turn, the words "LINK START"
+  in spaced amber capitals (HUD font, `letter-spacing: 0.3em`) with a gentle
+  pulse, and a skewed (`skewX(-16deg)`) dark groove whose amber block sweeps
+  across — the HP-bar motif in motion. No round spinners (round is reserved
+  for dial option groups). Carries `role="status"` with an accessible label;
+  under `prefers-reduced-motion` the sweep parks as a static 55% block.
 
 ## Component rules
 
@@ -85,7 +91,7 @@ names, buttons, and status labels. Always uppercase with
 
 - Touch targets stay 44–48px minimum (tablet + Quest Browser).
 - No external images, icon packs, or webfonts; glyphs like `◆` are fine.
-- All launch URLs are `https://`; `tcp` services get no URL.
+- Launch links use each service's own scheme (`http`/`https`); `tcp` services get no URL.
 - Status is HTTP 2xx–4xx when the service answers HTTP(S), else a
   ping-like TCP port check (open port reads online — covers TLS-only and
   self-signed services); timeouts and 5xx still read as-is.
