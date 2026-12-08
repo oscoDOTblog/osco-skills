@@ -1,0 +1,131 @@
+/* Sway colors and scales adapted from the dtp-tunes web app. */
+:root {
+  color-scheme: dark;
+  --sway-bg-base: #0a0a0c;
+  --sway-bg-elevated: #121214;
+  --sway-bg-elevated-2: #181819;
+  --sway-bg-hover: #1f1f22;
+  --sway-border-subtle: #232326;
+  --sway-border-control: #70707a;
+
+  --sway-fg-primary: #f5f5f7;
+  --sway-fg-secondary: #a3a3ab;
+  --sway-fg-muted: #6b6b73;
+
+  --sway-accent: #ff1493;
+  --sway-accent-hover: #ff47ab;
+  --sway-accent-muted: #a50c60;
+  --sway-accent-soft: #2b0f1f;
+  --sway-accent-text: #ff47ab;
+  --sway-accent-on-fill: #000000;
+
+  --sway-success: #22c55e;
+  --sway-success-soft: #14261b;
+  --sway-danger: #f87171;
+  --sway-danger-soft: #321b1d;
+  --sway-slider-fill: #ffffff;
+  --sway-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --sway-text-small: .75rem;
+  --sway-text-body: .875rem;
+  --sway-text-section: 1.125rem;
+  --sway-text-page: 1.5rem;
+
+  --sway-space-1: .25rem;
+  --sway-space-2: .5rem;
+  --sway-space-3: .75rem;
+  --sway-space-4: 1rem;
+  --sway-space-5: 1.25rem;
+  --sway-space-6: 1.5rem;
+  --sway-space-8: 2rem;
+
+  --sway-radius-thumb: .375rem;
+  --sway-radius-control: .5rem;
+  --sway-radius-card: .75rem;
+  --sway-radius-overlay: 1rem;
+  --sway-radius-pill: 999px;
+
+  --sway-shadow-art: 0 8px 16px rgb(0 0 0 / 20%);
+  --sway-shadow-float: 0 12px 24px rgb(0 0 0 / 35%);
+  --sway-shadow-overlay: 0 20px 48px rgb(0 0 0 / 45%);
+  --sway-scrim: rgb(0 0 0 / 60%);
+  --sway-transition: 150ms ease;
+}
+
+:root[data-accent="green"] {
+  --sway-accent: #1db954;
+  --sway-accent-hover: #1ed760;
+  --sway-accent-muted: #0f6b32;
+  --sway-accent-soft: #10251a;
+  --sway-accent-text: #1ed760;
+}
+
+:root[data-accent="blue"] {
+  --sway-accent: #3b82f6;
+  --sway-accent-hover: #60a5fa;
+  --sway-accent-muted: #1d4ed8;
+  --sway-accent-soft: #0f1a2b;
+  --sway-accent-text: #60a5fa;
+}
+
+:root[data-accent="purple"] {
+  --sway-accent: #a855f7;
+  --sway-accent-hover: #c084fc;
+  --sway-accent-muted: #7e22ce;
+  --sway-accent-soft: #1e102b;
+  --sway-accent-text: #c084fc;
+}
+
+:root[data-accent="orange"] {
+  --sway-accent: #f97316;
+  --sway-accent-hover: #fb923c;
+  --sway-accent-muted: #c2410c;
+  --sway-accent-soft: #2b190f;
+  --sway-accent-text: #fb923c;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --sway-bg-base: #f7f5f7;
+    --sway-bg-elevated: #ffffff;
+    --sway-bg-elevated-2: #f0eef1;
+    --sway-bg-hover: #ece9ec;
+    --sway-border-subtle: #e3e0e3;
+    --sway-border-control: #77747e;
+
+    --sway-fg-primary: #17161a;
+    --sway-fg-secondary: #55535c;
+    --sway-fg-muted: #8b8892;
+
+    --sway-accent-soft: #fce4f1;
+    --sway-accent-text: #a50c60;
+    --sway-success: #166534;
+    --sway-success-soft: #e6f5eb;
+    --sway-danger: #b91c1c;
+    --sway-danger-soft: #fce8e8;
+    --sway-slider-fill: #17161a;
+    --sway-shadow-art: 0 8px 16px rgb(0 0 0 / 12%);
+    --sway-shadow-float: 0 12px 24px rgb(0 0 0 / 18%);
+    --sway-shadow-overlay: 0 20px 48px rgb(0 0 0 / 24%);
+  }
+
+  :root[data-accent="green"] {
+    --sway-accent-soft: #e3f8eb;
+    --sway-accent-text: #0f6b32;
+  }
+
+  :root[data-accent="blue"] {
+    --sway-accent-soft: #e4edfc;
+    --sway-accent-text: #1d4ed8;
+  }
+
+  :root[data-accent="purple"] {
+    --sway-accent-soft: #f1e6fc;
+    --sway-accent-text: #7e22ce;
+  }
+
+  :root[data-accent="orange"] {
+    --sway-accent-soft: #fcece1;
+    --sway-accent-text: #a43a0a;
+  }
+}

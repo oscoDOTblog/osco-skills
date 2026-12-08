@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sway Styling for Web"
+  short_description: "Apply the dtp-tunes visual design system"
+  default_prompt: "Use $sway-styling-web to style this web app with the dtp-tunes visual system."
