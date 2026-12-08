@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sway Styling for Web sample</title>
+  <link rel="stylesheet" href="sway-tokens.css">
+  <link rel="stylesheet" href="sway-components.css">
+  <style>
+    .sample-page { max-inline-size: 74rem; }
+    .sample-head, .sample-actions, .sample-statuses {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sway-space-3);
+    }
+    .sample-head { justify-content: space-between; }
+    .sample-picker { display: flex; align-items: center; gap: var(--sway-space-2); }
+    .sample-head .sway-field { inline-size: auto; }
+    .sample-section { margin-block-start: var(--sway-space-8); }
+    .sample-section > .sway-section-title { margin-block-end: var(--sway-space-4); }
+    .sample-forms { display: grid; gap: var(--sway-space-4); }
+    .sample-controls { display: grid; gap: var(--sway-space-3); align-content: start; }
+    .sample-controls label { display: grid; gap: var(--sway-space-1); }
+    .sample-art { font-size: clamp(1.6rem, 5vw, 3.5rem); }
+    .sample-list { padding: 0; margin: 0; list-style: none; }
+    .sample-row-art { font-size: 1.1rem; }
+    .sample-progress-label { margin-block: var(--sway-space-4) var(--sway-space-2); }
+    @media (min-width: 44rem) { .sample-forms { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body class="sway-canvas">
+  <main class="sway-page sample-page">
+    <header class="sample-head">
+      <div>
+        <h1 class="sway-page-title">Sway Styling for Web</h1>
+        <p class="sway-meta">Browse surfaces, controls, and feedback in the system color scheme.</p>
+      </div>
+      <label class="sample-picker" for="accent">Accent
+        <select class="sway-field" id="accent">
+          <option value="pink">Hot pink</option>
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+          <option value="purple">Purple</option>
+          <option value="orange">Orange</option>
+        </select>
+      </label>
+    </header>
+
+    <section class="sample-section sway-collection" aria-labelledby="collection">
+      <h2 class="sway-section-title" id="collection">Collection cards</h2>
+      <div class="sway-grid">
+        <article class="sway-card">
+          <div class="sway-art sample-art" aria-hidden="true">♪</div>
+          <div><p class="sway-title">Night Signal</p><p class="sway-meta">2025 · The North Loop</p></div>
+        </article>
+        <article class="sway-card">
+          <div class="sway-art sample-art" aria-hidden="true">♫</div>
+          <div><p class="sway-title">Soft Focus</p><p class="sway-meta">2024 · Field Notes</p></div>
+        </article>
+        <article class="sway-card">
+          <div class="sway-art sway-art--portrait sample-art" aria-hidden="true">LN</div>
+          <div><p class="sway-title">Lena North</p><p class="sway-meta">Artist</p></div>
+        </article>
+        <article class="sway-card">
+          <div class="sway-art sample-art" aria-hidden="true">♩</div>
+          <div><p class="sway-title">Morning Rotations</p><p class="sway-meta">Playlist · 18 songs</p></div>
+        </article>
+        <article class="sway-card">
+          <div class="sway-art sample-art" aria-hidden="true">♪</div>
+          <div><p class="sway-title">Blue Hour</p><p class="sway-meta">2026 · Glass House</p></div>
+        </article>
+        <article class="sway-card">
+          <div class="sway-art sway-art--portrait sample-art" aria-hidden="true">AM</div>
+          <div><p class="sway-title">Ada Moreau</p><p class="sway-meta">Artist</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sample-section" aria-labelledby="dense-rows">
+      <h2 class="sway-section-title" id="dense-rows">Dense rows</h2>
+      <ul class="sample-list">
+        <li class="sway-row" aria-current="true">
+          <span aria-label="Playing">▶</span>
+          <div class="sway-row__main">
+            <span class="sway-art sample-row-art" aria-hidden="true">♪</span>
+            <div><p class="sway-title">The Last Train Out</p><p class="sway-meta">The North Loop · Night Signal</p></div>
+          </div>
+          <span class="sway-row__value">4:21</span>
+        </li>
+        <li class="sway-row">
+          <span class="sway-meta">2</span>
+          <div class="sway-row__main">
+            <span class="sway-art sample-row-art" aria-hidden="true">♫</span>
+            <div><p class="sway-title">Light Through the Window</p><p class="sway-meta">Field Notes · Soft Focus</p></div>
+          </div>
+          <span class="sway-row__value">3:48</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sample-section" aria-labelledby="controls">
+      <h2 class="sway-section-title" id="controls">Controls and feedback</h2>
+      <div class="sample-forms">
+        <div class="sway-panel sample-controls">
+          <label for="name">Playlist title
+            <input class="sway-field" id="name" placeholder="Name this playlist">
+          </label>
+          <div class="sample-actions">
+            <button type="button" class="sway-button" id="show-dialog">Open dialog</button>
+            <a class="sway-button sway-button--secondary" href="#collection">Browse cards</a>
+            <button type="button" class="sway-button sway-button--outline" disabled>Unavailable</button>
+          </div>
+        </div>
+        <div class="sway-panel">
+          <div class="sample-statuses">
+            <span class="sway-status">Waiting</span>
+            <span class="sway-status sway-status--success">Saved</span>
+            <span class="sway-status sway-status--danger">Failed</span>
+          </div>
+          <p class="sway-meta sample-progress-label"><label for="progress">Importing tracks · 65%</label></p>
+          <progress class="sway-progress" id="progress" value="65" max="100">65%</progress>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="sway-dialog" id="example-dialog" aria-labelledby="dialog-title">
+    <header class="sway-dialog__header">
+      <h2 class="sway-section-title" id="dialog-title">Save to playlist</h2>
+      <form method="dialog">
+        <button class="sway-icon-button" aria-label="Close" autofocus>×</button>
+      </form>
+    </header>
+    <div class="sway-dialog__body">
+      <p class="sway-meta">This panel is centered on wide screens and sits at the bottom on phones.</p>
+    </div>
+  </dialog>
+
+  <script>
+    const accent = document.getElementById("accent");
+    accent.addEventListener("change", () => {
+      document.documentElement.dataset.accent = accent.value;
+    });
+
+    const dialog = document.getElementById("example-dialog");
+    document.getElementById("show-dialog").addEventListener("click", () => dialog.showModal());
+  </script>
+</body>
+</html>
