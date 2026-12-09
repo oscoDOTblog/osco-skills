@@ -8,12 +8,12 @@ Sword Art Online launcher and dashboard styling: light panels on charcoal, angul
 npx skills add oscoDOTblog/osco-skills --skill sao-main-menu-web
 ```
 
-## [aincrad-motion-lab-web](skills/aincrad-motion-lab-web/SKILL.md)
+## [sao-motion-lab-web](skills/sao-motion-lab-web/SKILL.md)
 
 Link Start's visual style for any website: near-black and warm-ivory themes, restrained amber accents, bold titles, and small monospace labels.
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill aincrad-motion-lab-web
+npx skills add oscoDOTblog/osco-skills --skill sao-motion-lab-web
 ```
 
 ## sway-styling-web

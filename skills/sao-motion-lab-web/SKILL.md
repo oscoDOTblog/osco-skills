@@ -1,5 +1,5 @@
 ---
-name: aincrad-motion-lab-web
+name: sao-motion-lab-web
 description: "Style existing or new websites with the Aincrad Motion Lab / Link Start visual style: near-black and warm-ivory themes, restrained amber accents, bold mixed-case titles, small monospace HUD labels, and subtle technical details. Use for requests to recreate the Motion Lab look or apply its palette, typography, or responsive layout."
 ---
 
