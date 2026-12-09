@@ -1,6 +1,11 @@
-# Aincrad Motion Lab styling
+---
+name: aincrad-motion-lab-web
+description: "Style existing or new websites with the Aincrad Motion Lab / Link Start visual style: near-black and warm-ivory themes, restrained amber accents, bold mixed-case titles, small monospace HUD labels, and subtle technical details. Use for requests to recreate the Motion Lab look or apply its palette, typography, or responsive layout."
+---
 
-Apply the look of [Link Start](https://github.com/oscoDOTblog/atos-to-web/tree/68f8520d161f11daeaf1776b852637877e980745b4831cbdbd366d86325a4626) to the host site's content and controls. Use the [bundled CSS tokens](../assets/motion-lab-tokens.css) for both color schemes.
+# Aincrad Motion Lab for Web
+
+Apply the look of [Link Start](https://github.com/oscoDOTblog/atos-to-web/tree/68f8520d161f11daeaf1776b852637877e980745b4831cbdbd366d86325a4626) to the host site's existing content and controls. Use the [bundled CSS tokens](assets/motion-lab-tokens.css) for both color schemes.
 
 ## Visual signature
 
