@@ -20,6 +20,10 @@ Apply the look of [Link Start](https://github.com/oscoDOTblog/atos-to-web/tree/6
 2. Use a slim masthead with a wordmark at left and existing utilities at right. Separate it from the page with a fine rule. In a hero, put a small study or category label above the title and a muted sentence below. Put any existing secondary controls beside the hero on desktop and below it on small screens.
 3. Style the host's controls with the existing hierarchy: quiet neutral base, amber-tinted hover or selected state, visible keyboard focus. Use small restrained corners and keep touch targets comfortably sized. Verify the layout in both themes and at phone widths, with long labels and keyboard focus.
 
+## Optional pattern: Project-file cards
+
+For a game lineup or project showcase, use the [project-file card recipe](references/project-file-cards.md) and its optional [component CSS](assets/project-file-cards.css). The pattern pairs numbered, gridded artwork with a quiet title and status panel. Use it when the page needs a collection of projects; the base style works without it.
+
 ## Light and dark
 
 Import the token sheet and bind its roles to the host primitives. A minimal root setup:
