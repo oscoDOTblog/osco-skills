@@ -1,9 +1,18 @@
 ---
 name: sao-ux-web
-description: "SAO main-menu inspired web theme. Use when styling a dashboard or launcher with an Aincrad menu look: amber accents, light panels on charcoal, HP-bar statuses, angular cuts, dial switchers."
+description: "Sword Art Online-inspired web styling. Use for an Aincrad menu-style dashboard or launcher (amber, light panels on charcoal, HP bars, angular cuts), or an Aincrad Motion Lab / Link Start look (near-black and warm ivory themes, amber accents, bold mixed-case titles, and small mono HUD labels)."
 ---
 
 # SAO UX for Web
+
+## Choose a recipe
+
+- **Main menu:** Use the guidance below for dashboards, launchers, and device/status screens.
+- **Aincrad Motion Lab:** Use the [styling recipe](references/aincrad-motion-lab.md) and [CSS tokens](assets/motion-lab-tokens.css) for the Link Start site's look: near-black or warm ivory surfaces, restrained amber accents, and small HUD labels paired with a large mixed-case title. Apply it to the host site's existing content and features.
+
+Keep the selected recipe consistent. For an existing app, map its roles onto the host theme and components before adding new ones.
+
+## Main menu
 
 Theme language derived from the SAO main-menu screenshot
 (`config/refs/maxresdefault-3842694262.jpg`): amber-orange selection color,
@@ -11,7 +20,7 @@ white menu cards with dark text on a charcoal backdrop, slim side rail,
 circular dial controls, condensed uppercase type. All CSS-only, no copied
 artwork or external fonts.
 
-## Palette
+### Palette
 
 ```css
 --sao-bg: #2f2f33;          /* page backdrop (charcoal, flat) */
@@ -45,7 +54,7 @@ Type: `--font-hud: "Arial Narrow", "HelveticaNeue-CondensedBold",
 names, buttons, and status labels. Always uppercase with
 `letter-spacing: 0.1–0.14em` (loading states up to `0.3em`).
 
-## Motifs
+### Motifs
 
 - **Amber means selected/active.** Filled amber pills, amber top edges on
   light panels, amber diamonds (`◆`) before titles. Never cyan.
@@ -70,7 +79,7 @@ names, buttons, and status labels. Always uppercase with
   for dial option groups). Carries `role="status"` with an accessible label;
   under `prefers-reduced-motion` the sweep parks as a static 55% block.
 
-## Component rules
+### Component rules
 
 - **Header:** light panel, dark title with amber diamond, 3px amber top
   edge, large corner cut. Primary action is a filled amber clipped button.
@@ -91,7 +100,7 @@ names, buttons, and status labels. Always uppercase with
   trims them), so give them a `drop-shadow` amber glow instead.
   Unclipped controls keep a 3px amber outline with 2px offset.
 
-## Constraints
+### Constraints
 
 - Touch targets stay 44–48px minimum (tablet + Quest Browser).
 - No external images, icon packs, or webfonts; glyphs like `◆` are fine.
