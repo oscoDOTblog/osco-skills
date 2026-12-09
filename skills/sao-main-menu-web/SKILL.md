@@ -1,9 +1,11 @@
 ---
-name: sao-ux-web
-description: "SAO main-menu inspired web theme. Use when styling a dashboard or launcher with an Aincrad menu look: amber accents, light panels on charcoal, HP-bar statuses, angular cuts, dial switchers."
+name: sao-main-menu-web
+description: "Style dashboards, launchers, and device or service status screens like the Sword Art Online main menu. Use for an SAO or Aincrad launcher look with amber selections, light panels on charcoal, HP-bar statuses, angular cuts, and dial switchers."
 ---
 
-# SAO UX for Web
+# SAO Main Menu for Web
+
+For the Link Start site's dark and warm-ivory look, use the separate [Aincrad Motion Lab skill](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/sao-motion-lab-web).
 
 Theme language derived from the SAO main-menu screenshot
 (`config/refs/maxresdefault-3842694262.jpg`): amber-orange selection color,
