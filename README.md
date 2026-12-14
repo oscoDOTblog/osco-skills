@@ -21,3 +21,11 @@ npx skills add oscoDOTblog/osco-skills --skill sao-motion-lab-web
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill sway-styling-web
 ```
+
+## [stress-test-ai-work](skills/stress-test-ai-work/SKILL.md)
+
+Challenge assumptions, turn vague requirements into pass/fail checks, and verify AI-assisted work before automating recurring tasks.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill stress-test-ai-work
+```
