@@ -29,3 +29,11 @@ Challenge assumptions, turn vague requirements into pass/fail checks, and verify
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill stress-test-ai-work
 ```
+
+## [web-3d-perf-budget](skills/web-3d-perf-budget/SKILL.md)
+
+Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones: draw-call, texture, shadow, character, physics, and multiplayer patterns distilled from Shopify's BFCM 2026 skate game, plus a dependency-free GLB budget checker for CI.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
+```
