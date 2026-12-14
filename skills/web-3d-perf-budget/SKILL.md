@@ -1,6 +1,6 @@
 ---
 name: web-3d-perf-budget
-description: "Plan, build, and optimize browser 3D (three.js, React Three Fiber, WebGPU) under a download, draw-call, and frame-time budget that holds on phones. Use when starting a web 3D experience, game, or data-viz globe, when a scene is slow on mobile or too heavy to download, or when choosing textures, shadows, outlines, character setup, physics, or multiplayer transport."
+description: "Plan, build, and optimize browser 3D (three.js, React Three Fiber, WebGPU) under a download, draw-call, and frame-time budget that holds on phones. Use when starting a web 3D experience, game, or data-viz globe, when a scene is slow on mobile or too heavy to download, when choosing textures, shadows, outlines, character setup, physics, or multiplayer transport, or when planning engagement and post-launch life for a live 3D data experience."
 ---
 
 # Web 3D Performance Budget
@@ -50,7 +50,18 @@ Walk each ladder from the cheapest rung and stop at the first that looks good en
 - **Realtime multiplayer.** Send positions as unreliable datagrams (WebTransport) through a relay server, with a WebSocket fallback where WebTransport isn't supported. Interpolate remote players and send only what changed.
 - **One-way live data.** Use server-sent events for a stream like live orders. Track and publish an end-to-end latency figure (for example, the 95th percentile from event to on-screen).
 
-## 5. Verify continuously on real devices
+## 5. Plan engagement and life after launch
+
+Treat these as product decisions to settle before building:
+
+- **Give a data page a reason to stay.** A playable layer or hidden easter eggs around a dashboard or visualization keep people on it long enough to take in the data. Keep the data visible from inside the playable layer, for example on in-world screens.
+- **Make the mode switch continuous.** Move between the data view and the playable view with a single animated transition in the same canvas, not a page load.
+- **Build in reasons to share and return.** Private rooms with a share link, a few short quests or challenges, and collectibles tied to the event's name or brand. Small identity touches, such as country flags, are cheap and travel well.
+- **Publish a latency number for anything called live.** Set a target (for example, 95% of events on screen within a few seconds), measure it end to end, and show it.
+- **Budget time for feel, not only frame rate.** Bring in a specialist for the parts players judge by feel, such as physics tuning, audio, and level flow, and expect many iterations on the level.
+- **Decide what happens after the event.** If the experience may stay online, plan a mode that works without live data, and estimate the relay-server and hosting cost of keeping it up.
+
+## 6. Verify continuously on real devices
 
 1. Build a fixed benchmark path: a scripted camera flight or replayed input through the heaviest part of the scene.
 2. Run it on the floor devices on every merge, or on a loop against a dev build, and log frame time, draw calls, and memory next to the commit.
