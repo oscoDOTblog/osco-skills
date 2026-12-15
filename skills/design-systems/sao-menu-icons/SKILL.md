@@ -1,6 +1,6 @@
 ---
 name: sao-menu-icons
-description: "Create SVG icons in the Sword Art Online menu style: flat two-tone glyphs on round badges, in amber selected, pale idle, light, and charcoal dark states, plus blue confirm and crimson cancel buttons. Use when asked for SAO-style icons, an icon for an SAO or Aincrad menu, or a new glyph that matches this set."
+description: "Create SVG icons in the Sword Art Online menu style: flat two-tone glyphs on round badges, in amber selected, pale idle, light, and charcoal dark states, plus blue confirm and crimson cancel buttons, with light and dark page themes. Use when asked for SAO-style icons, an icon for an SAO or Aincrad menu, or a new glyph that matches this set."
 ---
 
 # SAO Menu Icons
@@ -79,6 +79,26 @@ Dialog states are built by default only for `check` and `cross`. Request them fo
 
 To match [sao-main-menu-web](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/design-systems/sao-main-menu-web), pass `--accent "#f5a800"`, or set `--sao-icon-accent` when using the sprite. Set the sprite's `-tint` and `-wash` variables too for a different hue.
 
+## Dark pages
+
+On a dark page the near-white discs outshine the selected icon, so use the dark theme. Discs become one step lighter than the page, `idle` glyphs turn mid-gray, `light` becomes amber on charcoal, and `dark` becomes white on charcoal. Confirm and cancel get brighter. `selected` and `active` stay the same.
+
+![Dark theme in every state](assets/preview-dark.svg)
+
+**Sprite:** put `data-sao-icon-theme="dark"` on `<html>` or any wrapper, or `"auto"` to follow the visitor's system setting. Use `"light"` on a light panel inside a dark page. Set `--sao-icon-page` to the color behind the icons and the discs are mixed from it:
+
+```html
+<html data-sao-icon-theme="dark" style="--sao-icon-page: #111214">
+```
+
+**Static files:** build each theme into its own folder, because the file names are the same:
+
+```sh
+node <skill>/scripts/build-icons.mjs --theme dark --page "#111214" --out public/icons/dark
+```
+
+The default page color is `#2f2f33`. Choose the theme by what's directly behind the icon, not by the site's overall theme.
+
 ## Use the sprite
 
 Inline the sprite once in the page and load [sao-menu-icons.css](assets/sao-menu-icons.css):
@@ -95,9 +115,12 @@ Inline the sprite once in the page and load [sao-menu-icons.css](assets/sao-menu
 
 An icon directly inside a control with `aria-pressed="true"`, `aria-selected="true"`, or `aria-current` switches to `selected` by itself. Otherwise set `data-state`. For confirm and cancel, use `#sao-badge-dialog` as the badge.
 
+The CSS uses `light-dark()` and `color-mix()`, so it needs Chrome 123, Safari 17.5, Firefox 120, or newer. Use static files for older browsers.
+
 ## Accessibility
 
-- The style's pale states are faint: idle gray on near-white is about 1.6:1, and amber with white is about 2:1. Keep a visible text label beside the icon, or use `dark` (about 8:1) where the icon stands alone.
+- On light pages, the style's pale states are faint: idle gray on near-white is about 1.6:1, and amber with white is about 2:1. Keep a visible text label beside the icon, or use `dark` (about 8:1) where the icon stands alone.
 - White on the soft cyan and pink discs is fainter still (about 1.1:1 on cyan). Use those two only as brief hover or focus feedback.
-- The CSS deepens amber and idle gray under `prefers-contrast: more`. Static files don't adapt.
+- In the dark theme, idle glyphs are about 4:1 against their disc, or higher on near-black pages. White on the amber disc is still about 2:1, so keep the label there too.
+- Under `prefers-contrast: more`, the CSS deepens amber and idle gray on light pages. On dark ones it brightens idle and puts a dark glyph on amber. Static files don't adapt.
 - Icon-only buttons need an `aria-label` and a target of at least 44px. Show state with `aria-pressed` or `aria-current`, not color alone.

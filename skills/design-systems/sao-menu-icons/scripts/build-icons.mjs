@@ -19,6 +19,10 @@ const HELP = `Usage: node build-icons.mjs [options]
   --states a,b      Only these states. Default: selected, active, idle, light, dark,
                     plus dialog states for glyphs marked data-dialog
   --accent #RRGGBB  Replace the amber; its tints are derived
+  --theme NAME      light (default) or dark, for --out and --sheet. File names are the
+                    same in both, so give each theme its own --out folder.
+                    The sprite is themed in CSS instead.
+  --page #RRGGBB    Page color the dark theme is mixed from. Default: #2f2f33
 
 States: selected active idle light dark confirm confirm-soft cancel cancel-soft`;
 
@@ -48,7 +52,7 @@ for (let i = 0; i < argv.length; i++) {
     opt.check = true;
     continue;
   }
-  if (!["--out", "--sprite", "--sheet", "--glyphs", "--icons", "--states", "--accent"].includes(a))
+  if (!["--out", "--sprite", "--sheet", "--glyphs", "--icons", "--states", "--accent", "--theme", "--page"].includes(a))
     fail(`unknown option ${a}. Run with --help for usage.`);
   const v = argv[++i];
   if (v === undefined || v.startsWith("--")) fail(`${a} needs a value`);
@@ -58,23 +62,30 @@ for (let i = 0; i < argv.length; i++) {
 }
 if (!opt.out && !opt.sprite && !opt.sheet && !opt.check)
   fail("nothing to do. Pass --out, --sprite, --sheet, or --check.");
-if (opt.accent && !/^#[0-9a-f]{6}$/i.test(opt.accent)) fail("--accent must look like #eba601");
+for (const k of ["accent", "page"])
+  if (opt[k] && !/^#[0-9a-f]{6}$/i.test(opt[k])) fail(`--${k} must look like #eba601`);
+if (opt.theme && !["light", "dark"].includes(opt.theme)) fail("--theme must be light or dark");
+const dark = opt.theme === "dark";
+if (opt.page && !dark) fail("--page only applies to --theme dark");
 for (const s of opt.states ?? []) if (!ALL.includes(s)) fail(`unknown state "${s}". Choose from: ${ALL.join(", ")}`);
 
 // ---------- palette ----------
-const toWhite = (hex, t) =>
+// Same as CSS color-mix(in srgb, from, to t%).
+const mix = (from, to, t) =>
   "#" +
   [1, 3, 5]
-    .map((i) => parseInt(hex.slice(i, i + 2), 16))
-    .map((c) => Math.round(c + (255 - c) * t).toString(16).padStart(2, "0"))
+    .map((i) => [from, to].map((hex) => parseInt(hex.slice(i, i + 2), 16)))
+    .map(([p, q]) => Math.round(p + (q - p) * t).toString(16).padStart(2, "0"))
     .join("");
 
-const amber = opt.accent?.toLowerCase() ?? "#eba601";
-const tint = opt.accent ? toWhite(amber, 0.28) : "#f0bf4a";
-const wash = opt.accent ? toWhite(amber, 0.78) : "#f8eac9";
+const WHITE = "#ffffff";
 const PAPER = "#fbfbfb";
+const amber = opt.accent?.toLowerCase() ?? "#eba601";
+const tint = opt.accent ? mix(amber, WHITE, 0.28) : "#f0bf4a";
+const wash = opt.accent ? mix(amber, WHITE, 0.78) : "#f8eac9";
 
 // a = main tone, b = second tone, c = faint wash, disc = badge fill (also used for knockouts)
+// Keep these in step with assets/sao-menu-icons.css.
 const STATES = {
   selected: { disc: amber, a: PAPER, b: wash, c: tint, ring: amber },
   active: { disc: amber, a: PAPER, b: wash, c: tint },
@@ -86,6 +97,17 @@ const STATES = {
   cancel: { disc: "#c82864", a: PAPER, b: "#f3d0dd", c: "#d5547f", shade: "#6f0d31", dialog: true },
   "cancel-soft": { disc: "#ff8cfa", a: PAPER, b: "#ffdcfd", c: "#ffb5fc", shade: "#c82864", dialog: true },
 };
+
+// Dark pages: discs sit one step above the page instead of near-white.
+const page = opt.page?.toLowerCase() ?? "#2f2f33";
+if (dark) {
+  const raised = mix(page, WHITE, 0.1);
+  Object.assign(STATES.idle, { disc: raised, a: mix(page, WHITE, 0.57), b: mix(page, WHITE, 0.4), c: mix(page, WHITE, 0.18) });
+  Object.assign(STATES.light, { disc: raised, a: amber, b: mix(amber, page, 0.28), c: mix(page, amber, 0.3) });
+  Object.assign(STATES.dark, { disc: raised, c: mix(page, WHITE, 0.25) });
+  Object.assign(STATES.confirm, { disc: "#3f8ddb", c: "#65a4e2" });
+  Object.assign(STATES.cancel, { disc: "#e0437f", c: "#e76999" });
+}
 
 // ---------- glyph loading and validation ----------
 const SHAPES = ["path", "circle", "ellipse", "rect", "polygon", "polyline", "line"];
@@ -239,7 +261,7 @@ if (opt.sheet) {
   // Flow blocks left to right, widest last so dialog states don't break the columns.
   const blocks = picked.map((g) => ({ g, states: statesFor(g) })).sort((p, q) => p.states.length - q.states.length);
   const maxW = Math.max(3 * (MENU.length * cell + gap), ...blocks.map((b) => b.states.length * cell + gap));
-  const text = 'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#4d4d4d"';
+  const text = 'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13"';
   let x = 0;
   let y = 0;
   let w = 0;
@@ -251,7 +273,7 @@ if (opt.sheet) {
       y += cell + label;
     }
     const icons = states.map((s, j) => `<g transform="translate(${j * cell} ${label - 8})">${badge(g, s)}</g>`);
-    parts.push(`<g transform="translate(${x + gap} ${y + gap})"><text x="2" y="12" ${text}>${g.name}</text>${icons.join("")}</g>`);
+    parts.push(`<g transform="translate(${x + gap} ${y + gap})"><text x="2" y="12" ${text} fill="${dark ? mix(page, WHITE, 0.6) : "#4d4d4d"}">${g.name}</text>${icons.join("")}</g>`);
     x += bw;
     w = Math.max(w, x);
   }
@@ -259,7 +281,7 @@ if (opt.sheet) {
   const h = y + cell + label + gap * 2 - 8;
   write(
     opt.sheet,
-    `<svg ${XMLNS} viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ffffff"/>\n${parts.join("\n")}\n</svg>\n`,
+    `<svg ${XMLNS} viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${dark ? page : WHITE}"/>\n${parts.join("\n")}\n</svg>\n`,
   );
   console.log(`contact sheet -> ${opt.sheet}`);
 }
