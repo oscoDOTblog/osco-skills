@@ -18,6 +18,14 @@ Sword Art Online launcher and dashboard styling: light panels on charcoal, angul
 npx skills add oscoDOTblog/osco-skills --skill sao-main-menu-web
 ```
 
+### [sao-menu-icons](skills/design-systems/sao-menu-icons/SKILL.md)
+
+Round two-tone SVG icons in the Sword Art Online menu style. Includes 25 original starter glyphs, drawing rules for new ones, and a dependency-free script that builds every state: selected, idle, light, dark, confirm, and cancel, for light and dark pages.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill sao-menu-icons
+```
+
 ### [sao-motion-lab-web](skills/design-systems/sao-motion-lab-web/SKILL.md)
 
 Link Start's visual style for any website: near-black and warm-ivory themes, restrained amber accents, bold titles, and small monospace labels.
