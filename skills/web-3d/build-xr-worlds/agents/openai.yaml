@@ -1,0 +1,14 @@
+interface:
+  display_name: Build XR Worlds
+  short_description: Build repeatable Three.js environments with stable traversal
+  default_prompt: Use $build-xr-worlds to populate a coastal skate route while preserving
+    rail and landing clearance.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

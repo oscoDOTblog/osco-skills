@@ -61,3 +61,35 @@ Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
 ```
+
+### [direct-xr-art](skills/web-3d/direct-xr-art/SKILL.md)
+
+Capture material values from a reference GLB and check new models for visual consistency. Includes example profiles for GateBoss tools and Tideline street props, plus guidance for comparing shape, scale, and readability.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill direct-xr-art
+```
+
+### [build-xr-assets](skills/web-3d/build-xr-assets/SKILL.md)
+
+Generate editable Blender models from Python recipes. Export GLBs at multiple detail levels, check attachment points, and keep collision meshes separate from visible geometry.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill build-xr-assets
+```
+
+### [build-xr-worlds](skills/web-3d/build-xr-worlds/SKILL.md)
+
+Populate Three.js and WebXR scenes with repeatable scenery. Includes a JavaScript helper for seeded placement, path clearance, and stable detail transitions as the camera moves.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill build-xr-worlds
+```
+
+### [audit-xr-glb](skills/web-3d/audit-xr-glb/SKILL.md)
+
+Preview GLBs in Chromium with Three.js and Python Playwright. Check dimensions, attachment points, draw calls, and triangle counts across detail levels before testing on a headset.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill audit-xr-glb
+```
