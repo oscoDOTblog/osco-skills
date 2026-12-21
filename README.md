@@ -93,3 +93,19 @@ Preview GLBs in Chromium with Three.js and Python Playwright. Check dimensions, 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill audit-xr-glb
 ```
+
+### [build-avmt-objects](skills/web-3d/build-avmt-objects/SKILL.md)
+
+Create original Mandarin vocabulary props and matching text-free cards for [A Very Mandarin Time](https://github.com/oscoDOTblog/atos-avmt). Includes editable apple and book recipes, a proposed ink-inspired palette, and a Blender 4.x renderer for static GLBs. Use the shared Web 3D skills above for batch exports, material checks and browser previews.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill build-avmt-objects
+```
+
+Example request with Astra 6.3 High selected in your client
+
+> Use $build-avmt-objects to make 水 and 茶 as a matched pair. Show how a learner can tell them apart without color or text. Deliver editable Blender files, GLBs and transparent cards for review.
+
+| 苹果 | 书 |
+| --- | --- |
+| ![Apple with a folded leaf](skills/web-3d/build-avmt-objects/assets/apple.png) | ![Indigo thread-bound book](skills/web-3d/build-avmt-objects/assets/book.png) |
