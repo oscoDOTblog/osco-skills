@@ -1,6 +1,6 @@
 interface:
   display_name: Audit XR GLB
-  short_description: Measure exported meshes and check them in a WebXR scene
+  short_description: Check exported GLB files for size, sockets, LODs and cost
   default_prompt: Use $audit-xr-glb to check my GLB for scale, cost, attachments and
     browser rendering before Quest testing.
   icon_small: assets/icon.svg

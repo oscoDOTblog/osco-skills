@@ -2,7 +2,10 @@
 // Report size, estimated draw calls, triangles, and texture formats for .glb/.gltf files,
 // and exit non-zero when a budget is exceeded. No dependencies.
 //
-// Usage: node glb-budget.mjs <file...> [--max-mb N] [--max-draws N] [--max-tris N] [--json]
+// Usage: node glb-budget.mjs <file...> [--max-mb N] [--max-draws N] [--max-tris N] [--per-file] [--json]
+//
+// Limits apply to the total of all files, for models that load together. With --per-file they
+// apply to each file separately, for LOD levels or unrelated models.
 
 import { readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -11,15 +14,18 @@ const args = process.argv.slice(2);
 const files = [];
 const limits = {};
 let asJson = false;
+let perFile = false;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === "--json") asJson = true;
+  else if (a === "--per-file") perFile = true;
   else if (a === "--max-mb" || a === "--max-draws" || a === "--max-tris") {
     const v = Number(args[++i]);
     if (!Number.isFinite(v)) fail(`${a} needs a number`);
     limits[a.slice(6)] = v;
   } else if (a === "-h" || a === "--help") {
-    console.log("Usage: node glb-budget.mjs <file...> [--max-mb N] [--max-draws N] [--max-tris N] [--json]");
+    console.log("Usage: node glb-budget.mjs <file...> [--max-mb N] [--max-draws N] [--max-tris N] [--per-file] [--json]");
+    console.log("Limits apply to the total of all files, or to each file with --per-file.");
     process.exit(0);
   } else files.push(a);
 }
@@ -143,12 +149,16 @@ const total = reports.reduce(
 total.mb = +(total.bytes / 1048576).toFixed(3);
 const fmt = (b) => (b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 const over = [];
-if (limits.mb !== undefined && total.mb > limits.mb) over.push(`size ${fmt(total.bytes)} > ${limits.mb} MB`);
-if (limits.draws !== undefined && total.draws > limits.draws) over.push(`draw calls ${total.draws} > ${limits.draws}`);
-if (limits.tris !== undefined && total.tris > limits.tris) over.push(`triangles ${total.tris} > ${limits.tris}`);
+function check({ bytes, draws, tris }, label = "") {
+  if (limits.mb !== undefined && bytes / 1048576 > limits.mb) over.push(`${label}size ${fmt(bytes)} > ${limits.mb} MB`);
+  if (limits.draws !== undefined && draws > limits.draws) over.push(`${label}draw calls ${draws} > ${limits.draws}`);
+  if (limits.tris !== undefined && tris > limits.tris) over.push(`${label}triangles ${tris} > ${limits.tris}`);
+}
+if (perFile) for (const r of reports) check({ bytes: r.bytes, draws: r.drawCalls, tris: r.triangles }, `${r.file}: `);
+else check(total);
 
 if (asJson) {
-  console.log(JSON.stringify({ reports, total, limits, over }, null, 2));
+  console.log(JSON.stringify({ reports, total, limits, perFile, over }, null, 2));
 } else {
   for (const r of reports) {
     console.log(`\n${r.file}`);
@@ -160,7 +170,7 @@ if (asJson) {
     for (const t of r.uncompressedTextures) console.log(`    ! ${t}`);
     if (r.extensions.length) console.log(`  extensions  ${r.extensions.join(", ")}`);
   }
-  if (reports.length > 1) {
+  if (reports.length > 1 && !perFile) {
     console.log(`\nTotal: ${fmt(total.bytes)}, ~${total.draws} draw calls, ${total.tris.toLocaleString("en-US")} triangles`);
   }
   console.log(over.length ? `\nOVER BUDGET: ${over.join("; ")}` : "\nWithin budget.");

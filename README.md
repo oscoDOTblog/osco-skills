@@ -54,13 +54,16 @@ npx skills add oscoDOTblog/osco-skills --skill stress-test-ai-work
 
 ## Web 3D
 
-### [web-3d-perf-budget](skills/web-3d/web-3d-perf-budget/SKILL.md)
+Each skill covers one job and works on its own:
 
-Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones: draw-call, texture, shadow, character, physics, multiplayer, and engagement patterns distilled from Shopify's BFCM 2026 skate game, plus a dependency-free GLB budget checker for CI.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
-```
+| I want to | Skill |
+| --- | --- |
+| Decide or check how assets look | [direct-xr-art](#direct-xr-art) |
+| Make a 3D model | [build-xr-assets](#build-xr-assets) |
+| Place models in a scene | [build-xr-worlds](#build-xr-worlds) |
+| Check an exported GLB file | [audit-xr-glb](#audit-xr-glb) |
+| Fix a slow or heavy app | [web-3d-perf-budget](#web-3d-perf-budget) |
+| Add gameplay, multiplayer or live data | [web-3d-live-experience](#web-3d-live-experience) |
 
 ### [direct-xr-art](skills/web-3d/direct-xr-art/SKILL.md)
 
@@ -88,8 +91,24 @@ npx skills add oscoDOTblog/osco-skills --skill build-xr-worlds
 
 ### [audit-xr-glb](skills/web-3d/audit-xr-glb/SKILL.md)
 
-Preview GLBs in Chromium with Three.js and Python Playwright. Check dimensions, attachment points, draw calls, and triangle counts across detail levels before testing on a headset.
+Check exported GLB files. A dependency-free Node script reports size, draw calls, triangles, and textures, and can fail CI. A second script previews models in Chromium with Three.js and Python Playwright and checks dimensions, attachment points, and detail levels.
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill audit-xr-glb
+```
+
+### [web-3d-perf-budget](skills/web-3d/web-3d-perf-budget/SKILL.md)
+
+Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones and Quest headsets: download, draw-call, and frame-time limits, choosing textures and shadows by cost, and testing on real devices. Based on patterns from Shopify's BFCM 2026 skate game.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
+```
+
+### [web-3d-live-experience](skills/web-3d/web-3d-live-experience/SKILL.md)
+
+Gameplay feel, multiplayer, live data, sharing, and post-launch planning for browser 3D. Based on patterns from Shopify's BFCM 2026 skate game.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill web-3d-live-experience
 ```
