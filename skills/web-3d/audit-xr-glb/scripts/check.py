@@ -20,7 +20,8 @@ def main():
         p.error('Choose an empty output folder')
     root = "https://preview.invalid/"
     modules = ["build/three.module.js","build/three.core.js",
-               "examples/jsm/loaders/GLTFLoader.js","examples/jsm/utils/BufferGeometryUtils.js"]
+               "examples/jsm/loaders/GLTFLoader.js","examples/jsm/utils/BufferGeometryUtils.js",
+               "examples/jsm/utils/SkeletonUtils.js"]  # GLTFLoader imports this since three r183
     resources = {root+m:(a.three/m) for m in modules if (a.three/m).is_file()}
     if root+modules[0] not in resources:
         p.error("Pass --three pointing to the installed three package")

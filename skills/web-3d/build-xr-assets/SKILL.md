@@ -1,6 +1,6 @@
 ---
 name: build-xr-assets
-description: Create or refine original reusable low-poly 3D game models and modular asset families with Blender Python, editable sources, GLB exports, sockets, collision proxies and LODs for Three.js, IWSDK and WebXR. Use for props, characters, foliage, architecture and variant generation.
+description: Create or edit individual low-poly 3D models with Blender Python and export GLBs with sockets, collision meshes and LODs for Three.js, IWSDK and WebXR. Use for props, characters, plants, modular building pieces and variants. Not for placing models in a scene or choosing an art style.
 ---
 
 # Build XR Assets
