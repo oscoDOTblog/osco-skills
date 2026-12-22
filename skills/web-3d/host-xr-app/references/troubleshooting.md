@@ -3,7 +3,9 @@
 | Symptom | Likely cause and fix |
 | --- | --- |
 | `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The role doesn't match the repository or branch. This happens after a rename or transfer. Compare the stack's `GitHubSubject` parameter with `gh api repos/OWNER/REPO/actions/oidc/customization/sub`. Also check that the deploy job has no `environment:`, which changes the subject. |
-| The deploy job is skipped | `AWS_DEPLOY_ROLE_ARN` isn't set, or the run isn't on the deploy branch. |
+| The deploy job is skipped | The `WEB_SITES` variable has no entry for this branch. Run the script's `site` command with `--branch`. |
+| A push to `dev` doesn't start the workflow | The workflow file must exist on `dev`, with `dev` in its `branches` list. |
+| The live site differs from the build | If one file type fails, compare its headers with the dry run. If only `/deploy-web-route-check` fails, the stack's `AppRoutes` parameter and the site's `routes` value in `WEB_SITES` don't match. Run the `site` command again. |
 | The certificate stays pending | The validation record is missing or proxied in Cloudflare. If the zone has CAA records, one must allow `amazon.com`. |
 | The stack fails because the hostname is in use | Another CloudFront distribution still lists it. Remove it there first. |
 | The stack is in `ROLLBACK_COMPLETE` | The first creation failed. Read the reason in its events, fix it, delete the stack and run the script again. |

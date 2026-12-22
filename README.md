@@ -116,7 +116,7 @@ npx skills add oscoDOTblog/osco-skills --skill web-3d-live-experience
 
 ### [host-xr-app](skills/web-3d/host-xr-app/SKILL.md)
 
-Host an IWSDK or other static Vite app on your own AWS account: private S3 bucket, CloudFront, Cloudflare DNS, and a GitHub Actions deploy on every push. One script sets up the account once, then adds each app with one command. It shows a plan before changing anything.
+Host an IWSDK or other static Vite app on your own AWS account: private S3 bucket, CloudFront, Cloudflare DNS, and a GitHub Actions deploy on every push. One script sets up the account once, then adds each site with one command, including a separate dev site for another branch. It shows a plan before changing anything.
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill host-xr-app

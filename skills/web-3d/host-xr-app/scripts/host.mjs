@@ -2,11 +2,12 @@
 // Host an XR web app on S3 and CloudFront, with Cloudflare DNS and GitHub Actions deploys.
 // Shows a plan by default. Changes nothing until you add --apply. Safe to run again.
 //
-//   node host.mjs shared --zone example.com --bucket example-xr-sites [--apply]   once per AWS account
-//   node host.mjs app    --domain my-game.example.com [--apply]                   once per app, from its repository
-//   node host.mjs check  --domain my-game.example.com                             read-only checks of a live app
+//   node host.mjs account --zone example.com [--apply]                                  once per AWS account and domain
+//   node host.mjs site    --domain my-game.example.com [--apply]                        once per site, from its repository
+//   node host.mjs site    --domain my-game-dev.example.com --branch dev [--apply]       a second site for another branch
+//   node host.mjs check   --domain my-game.example.com                                  read-only checks of a live site
 //
-// Needs Node 20.12+, the AWS CLI (signed in) and, for `app`, the GitHub CLI (signed in).
+// Needs Node 20.12+, the AWS CLI (signed in) and, for `site`, the GitHub CLI (signed in).
 // Set CLOUDFLARE_API_TOKEN to manage DNS. Without it, the script prints the records to add by hand.
 
 import { spawnSync } from "node:child_process";
@@ -16,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const assets = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
-const USAGE = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 11).map((l) => l.replace(/^\/\/ ?/, "")).join("\n");
+const USAGE = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 12).map((l) => l.replace(/^\/\/ ?/, "")).join("\n");
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$/;
 const HOST = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
@@ -76,14 +77,8 @@ function certificate(host) {
   return found.find((c) => c.Status === "ISSUED") ?? found[0];
 }
 
-// The shared stack is found by its exports, whatever it is called.
-function sharedStack() {
-  const suffix = "-BucketRegionalDomainName";
-  const names = (aws(["cloudformation", "list-exports"]).Exports ?? []).filter((e) => e.Name.endsWith(suffix)).map((e) => e.Name.slice(0, -suffix.length));
-  if (opts["shared-stack"]) return names.includes(opts["shared-stack"]) ? opts["shared-stack"] : stop(`No shared stack called ${opts["shared-stack"]} in ${region}`);
-  if (names.length > 1) stop(`Several shared stacks in ${region}: ${names.join(", ")}. Choose one with --shared-stack.`);
-  return names[0];
-}
+const hasOidcProvider = () => aws(["iam", "list-open-id-connect-providers"]).OpenIDConnectProviderList
+  .some((p) => p.Arn.endsWith("/token.actions.githubusercontent.com"));
 
 // Cloudflare
 
@@ -118,34 +113,26 @@ async function cname(name, target) {
   if (right) return { state: r.proxied ? "proxied" : "ok", name, zone, record: r };
   return { state: "conflict", name, zone, record: r, text: records.map((x) => `${x.type} ${x.content}`).join(", ") };
 }
-async function ensureCname(name, target, why) {
+async function ensureCname(name, target, zone, why) {
   const now = await cname(name, target);
   const show = `${now.name} CNAME ${clean(target)} (DNS only)`;
   if (now.state === "ok") return done(`DNS ${show}`);
-  if (now.state === "manual") { todo.push(`Add this record in Cloudflare, ${why}:\n      ${show}`); return note("CLOUDFLARE_API_TOKEN is not set, so DNS is a manual step"); }
-  const body = JSON.stringify({ type: "CNAME", name: now.name, content: clean(target), proxied: false, ttl: 1, comment: "Added by host-xr-app" });
+  const body = JSON.stringify({ type: "CNAME", name: now.name, content: clean(target), proxied: false, ttl: 1 });
+  if (now.state === "manual") { todo.push(`Add this record in Cloudflare, ${why}:\n       ${show}\n     With the Cloudflare CLI: cf dns records create --zone ${zone} --body '${body}'`); return note("CLOUDFLARE_API_TOKEN is not set, so DNS is a manual step"); }
   if (now.state === "missing") return change(`DNS ${show}`, () => cloudflare(`/zones/${now.zone.id}/dns_records`, { method: "POST", body }));
   if (now.state === "proxied") return change(`DNS turn off the Cloudflare proxy for ${now.name}`, () => cloudflare(`/zones/${now.zone.id}/dns_records/${now.record.id}`, { method: "PATCH", body: '{"proxied":false}' }));
-  return stop(`${now.name} already points elsewhere (${now.text}). Remove that record in Cloudflare if this app should replace it.`);
+  return stop(`${now.name} already points elsewhere (${now.text}). Remove that record in Cloudflare if this site should replace it.`);
 }
 
 // Commands
 
-async function shared() {
-  const { zone, bucket } = opts;
+async function setUpAccount() {
+  const { zone } = opts;
   if (!zone || !HOST.test(zone)) stop("Set --zone to the domain your apps go under, such as example.com");
   account();
-
-  const existing = sharedStack();
-  const name = opts["shared-stack"] ?? existing ?? "xr-sites";
-  if (existing) done(`shared stack ${existing}, bucket ${outputs(stack(existing)).BucketName}`);
-  else {
-    if (!bucket) stop("Set --bucket to a new, globally unique name that isn't tied to one app");
-    const providers = aws(["iam", "list-open-id-connect-providers"]).OpenIDConnectProviderList;
-    const hasProvider = providers.some((p) => p.Arn.endsWith("/token.actions.githubusercontent.com"));
-    note(hasProvider ? "this account already has a GitHub OIDC provider, which will be reused" : "the stack also creates the account's GitHub OIDC provider");
-    await change(`create stack ${name} with bucket ${bucket}`, () => deployStack(name, "shared.yml", { BucketName: bucket, CreateGitHubOidcProvider: String(!hasProvider) }));
-  }
+  if (hasOidcProvider()) done("GitHub can sign in to this account");
+  else await change("let GitHub sign in to this account (OIDC provider)", () =>
+    aws(["iam", "create-open-id-connect-provider", "--url", "https://token.actions.githubusercontent.com", "--client-id-list", "sts.amazonaws.com"]));
 
   let cert = certificate(`any.${zone}`);
   if (cert?.Status === "ISSUED") return done(`certificate for *.${zone}`);
@@ -161,7 +148,7 @@ async function shared() {
     record = aws(["acm", "describe-certificate", "--certificate-arn", arn], { region: "us-east-1" }).Certificate.DomainValidationOptions?.find((o) => o.ResourceRecord)?.ResourceRecord;
   }
   if (!record) stop("AWS has not returned the certificate's DNS record yet. Run this again in a minute.");
-  await ensureCname(record.Name, record.Value, "and keep it, because AWS checks it at every renewal");
+  await ensureCname(record.Name, record.Value, zone, "and keep it, because AWS checks it at every renewal");
   if (!opts.apply) return;
   if (!token) return todo.push("Run this command again once the record is live, to confirm that the certificate was issued");
   console.log("  wait  certificate validation, usually a few minutes");
@@ -169,13 +156,18 @@ async function shared() {
   done(`certificate for *.${zone}`);
 }
 
-async function app() {
+const workflow = (branches, node) => readFileSync(join(assets, "deploy-web.yml"), "utf8")
+  .replace("__BRANCHES__", branches.join(", ")).replace("__NODE_VERSION__", node);
+
+async function addSite() {
   const { domain } = opts;
+  const routes = opts["app-routes"];
+  if (routes && !["true", "false"].includes(routes)) stop("--app-routes must be true or false");
   if (domain && !HOST.test(domain)) stop(`${domain} is not a valid hostname`);
-  if (domain && domain.split(".").length < 3) stop("Use a subdomain, such as my-game.example.com. Each app needs its own hostname.");
-  const slug = opts.slug ?? domain?.split(".")[0];
-  if (!slug) stop("Set --domain, or --slug to use a cloudfront.net address");
-  if (!LABEL.test(slug)) stop(`${slug} can't be a folder name. Use lowercase letters, numbers and hyphens, up to 40 characters, with --slug.`);
+  if (domain && domain.split(".").length < 3) stop("Use a subdomain, such as my-game.example.com. Each site needs its own hostname.");
+  const name = opts.name ?? domain?.split(".")[0];
+  if (!name) stop("Set --domain, or --name to use a cloudfront.net address");
+  if (!LABEL.test(name)) stop(`${name} can't be used as a name. Set --name to lowercase letters, numbers and hyphens, up to 40 characters.`);
   const project = resolve(opts.project ?? ".");
   if (!existsSync(join(project, "package.json"))) stop(`${project} has no package.json. Run this from the app's repository, or set --project.`);
   if (!existsSync(join(project, "package-lock.json"))) note("no package-lock.json: the workflow uses npm ci, so commit one or adapt the workflow");
@@ -194,63 +186,61 @@ async function app() {
   const oidc = json(run("gh", ["api", `repos/${repo}/actions/oidc/customization/sub`]));
   if (oidc.use_default === false) stop(`${repo} customizes its OIDC subject. Reset it to the default, or set up the deploy role by hand.`);
   const subject = `${oidc.sub_claim_prefix ?? `repo:${repo}`}:ref:refs/heads/${branch}`;
-  done(`repository ${repo}, deploys from ${branch}`);
-  const set = Object.fromEntries(json(run("gh", ["variable", "list", "--repo", repo, "--json", "name,value"])).map((v) => [v.name, v.value]));
-  if (set.WEB_FOLDER ? set.WEB_FOLDER !== slug : set.AWS_DEPLOY_ROLE_ARN)
-    stop(`${repo} already deploys ${set.WEB_FOLDER ? `to ${set.WEB_FOLDER}/` : "to AWS with another setup"}. Continuing would redirect it. Remove its deploy variables first if that is what you want.`);
+  done(`${repo}, branch ${branch}`);
+  const variables = Object.fromEntries(json(run("gh", ["variable", "list", "--repo", repo, "--json", "name,value"])).map((v) => [v.name, v.value]));
+  const sites = JSON.parse(variables.WEB_SITES ?? "{}");
+  if (!variables.WEB_SITES && variables.AWS_DEPLOY_ROLE_ARN) stop(`${repo} already deploys to AWS with its own setup. Keep using that, or remove it first.`);
+  const stackName = `xr-app-${name}`;
+  if (sites[branch] && sites[branch].stack !== stackName) stop(`Branch ${branch} already deploys to ${sites[branch].host}. Set --branch to give this site its own branch.`);
 
   // AWS
-  const sharedName = sharedStack() ?? stop(`No shared stack in ${region}. Run the shared command first.`);
-  const bucket = outputs(stack(sharedName)).BucketName;
-  done(`shared stack ${sharedName}, bucket ${bucket}`);
+  if (!hasOidcProvider()) stop("GitHub can't sign in to this AWS account yet. Run the account command first.");
   let certArn = "";
   if (domain) {
     const cert = certificate(domain);
-    if (cert?.Status !== "ISSUED") stop(cert ? `The certificate for ${domain} is still waiting for validation` : `No certificate in us-east-1 covers ${domain}. Run the shared command for ${domain.split(".").slice(1).join(".")}.`);
+    if (cert?.Status !== "ISSUED") stop(cert ? `The certificate for ${domain} is still waiting for validation` : `No certificate in us-east-1 covers ${domain}. Run the account command with --zone ${domain.split(".").slice(1).join(".")}.`);
     certArn = cert.CertificateArn;
     done(`certificate ${cert.DomainName}`);
   }
-  const stackName = `xr-app-${slug}`;
   const current = stack(stackName);
   const params = Object.fromEntries((current?.Parameters ?? []).map((p) => [p.ParameterKey, p.ParameterValue]));
-  if (current && params.GitHubSubject !== subject) stop(`${stackName} belongs to ${params.GitHubSubject}, not ${subject}. Choose another --slug.`);
+  if (current && params.GitHubSubject !== subject) stop(`${stackName} belongs to ${params.GitHubSubject}, not ${subject}. Choose another --name.`);
   if (current && params.DomainName && params.DomainName !== (domain ?? "") && !opts["change-domain"])
     stop(`${stackName} is live at ${params.DomainName}. Players' saves and installed Quest builds stay with the old address. Add --change-domain to move it anyway.`);
-  if (!current && aws(["s3api", "list-objects-v2", "--bucket", bucket, "--prefix", `${slug}/`, "--max-items", "1"])?.Contents?.length)
-    stop(`Folder ${slug}/ in ${bucket} already has files from something else. Choose another --slug.`);
   // Check for a DNS conflict before creating anything.
   if (domain) {
     const now = await cname(domain, outputs(current).DistributionDomainName);
-    if (now.state === "conflict") stop(`${domain} already points elsewhere (${now.text}). Remove that record in Cloudflare if this app should replace it.`);
+    if (now.state === "conflict") stop(`${domain} already points elsewhere (${now.text}). Remove that record in Cloudflare if this site should replace it.`);
   }
 
-  // Files that already exist in the project are never overwritten.
+  // Project files. Anything the project changed is left alone.
   const node = existsSync(join(project, ".nvmrc")) ? "node-version-file: .nvmrc" : "node-version: lts/*";
-  const files = {
-    ".github/workflows/deploy-web.yml": readFileSync(join(assets, "deploy-web.yml"), "utf8").replaceAll("__BRANCH__", branch).replace("__NODE_VERSION__", node),
-    "scripts/deploy-web.mjs": readFileSync(join(assets, "deploy-web.mjs"), "utf8"),
-  };
-  for (const [path, text] of Object.entries(files)) {
+  const branches = [...new Set([...Object.keys(sites), branch])];
+  const files = [
+    [".github/workflows/deploy-web.yml", workflow(branches, node), workflow(Object.keys(sites), node), branches.length > 1 ? ` Make sure its branches list has ${branches.join(" and ")}.` : ""],
+    ["scripts/deploy-web.mjs", readFileSync(join(assets, "deploy-web.mjs"), "utf8"), null, ""],
+  ];
+  for (const [path, text, previous, hint] of files) {
     const file = join(project, path);
-    if (!existsSync(file)) await change(`write ${path}`, () => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); });
-    else if (readFileSync(file, "utf8") === text) done(path);
-    else note(`${path} differs from this skill's version and was left alone. Compare them before deploying.`);
+    const now = existsSync(file) ? readFileSync(file, "utf8") : null;
+    if (now === text) done(path);
+    else if (now === null || now === previous) await change(`${now === null ? "write" : "update"} ${path}`, () => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); });
+    else note(`${path} was changed in this project, so it was left alone.${hint}`);
   }
 
-  const out = (await change(`${current ? "update" : "create"} stack ${stackName}${current ? "" : ", which takes about 5 minutes"}`, () =>
-    deployStack(stackName, "app.yml", { AppSlug: slug, SharedStackName: sharedName, DomainName: domain ?? "", CertificateArn: certArn, GitHubSubject: subject })));
+  const out = await change(`${current ? "update" : "create"} stack ${stackName}${current ? "" : " (bucket, CloudFront, deploy role), which takes about 5 minutes"}`, () =>
+    deployStack(stackName, "site.yml", { DomainName: domain ?? "", CertificateArn: certArn, GitHubSubject: subject, ...(routes ? { AppRoutes: routes } : {}) }));
+  const host = domain ?? out?.DistributionDomainName;
   if (domain) {
-    if (out) await ensureCname(domain, out.DistributionDomainName, "so the address works");
+    if (out) await ensureCname(domain, out.DistributionDomainName, domain.split(".").slice(1).join("."), "so the address works");
     else await change(`DNS ${domain} CNAME to the new distribution (DNS only)`);
   }
-  // The role is set last because the workflow only deploys once it exists.
-  const variables = out
-    ? { AWS_REGION: region, WEB_BUCKET: bucket, WEB_FOLDER: out.Folder, WEB_DISTRIBUTION_ID: out.DistributionId, WEB_ORIGIN: out.Origin, AWS_DEPLOY_ROLE_ARN: out.DeployRoleArn }
-    : {};
-  await change(`set 6 repository variables on ${repo}`, () => {
-    for (const [k, v] of Object.entries(variables)) run("gh", ["variable", "set", k, "--repo", repo, "--body", v]);
+  // Set last, because the workflow deploys a branch once it is listed here.
+  await change(`list ${branch} -> ${host ?? "the new address"} in the WEB_SITES variable of ${repo}`, () => {
+    sites[branch] = { host, stack: stackName, region, bucket: out.BucketName, distribution: out.DistributionId, edge: out.DistributionDomainName, role: out.DeployRoleArn, routes: out.AppRoutes !== "false" };
+    run("gh", ["variable", "set", "WEB_SITES", "--repo", repo, "--body", JSON.stringify(sites)]);
   });
-  todo.push(`Commit the two project files and push to ${branch}. The push deploys the app.`);
+  todo.push(`Commit the project files and push them to ${branch}. The push deploys https://${host}.`);
   if (domain) todo.push(`After the deploy, run this script's check command with --domain ${domain}`);
 }
 
@@ -268,7 +258,7 @@ async function check() {
   expect(/no-cache|max-age=0/.test(home.headers.get("cache-control") ?? ""), `/ is checked for updates on every load (${home.headers.get("cache-control")})`);
   const http = await get("/", "http").catch(() => null);
   expect(http && [301, 302, 307, 308].includes(http.status), "http redirects to https, which WebXR needs");
-  const missing = await get("/host-xr-app-missing-file");
+  const missing = await get("/host-xr-app-check/missing.txt");
   expect(missing.status === 404, `a missing file returned ${missing.status}, expected 404`);
   const script = html.match(/src="(?:\.?\/)?(assets\/[^"]+\.js)"/)?.[1];
   if (script) {
@@ -285,12 +275,12 @@ async function check() {
 
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    zone: { type: "string" }, bucket: { type: "string" }, domain: { type: "string" }, slug: { type: "string" }, repo: { type: "string" },
-    branch: { type: "string" }, project: { type: "string" }, region: { type: "string" }, "shared-stack": { type: "string" },
+    zone: { type: "string" }, domain: { type: "string" }, name: { type: "string" }, repo: { type: "string" },
+    branch: { type: "string" }, project: { type: "string" }, region: { type: "string" }, "app-routes": { type: "string" },
     "change-domain": { type: "boolean" }, apply: { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
   opts = values;
-  const command = { shared, app, check }[positionals[0]];
+  const command = { account: setUpAccount, site: addSite, check }[positionals[0]];
   if (opts.help || !command) { console.log(USAGE); process.exit(opts.help ? 0 : 2); }
   await command();
   if (todo.length && opts.apply) console.log(`\nNext:\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join("\n")}`);

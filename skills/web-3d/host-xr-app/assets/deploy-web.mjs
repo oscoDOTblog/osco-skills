@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Publish a Vite build to its folder in the shared bucket, refresh CloudFront and check the live site.
-// Needs the AWS CLI and WEB_BUCKET, WEB_FOLDER, WEB_DISTRIBUTION_ID and WEB_ORIGIN.
+// Publish a Vite build to its S3 bucket, refresh CloudFront and compare the live site with the build.
+// Needs the AWS CLI and WEB_SITE, one site's entry from the repository variable WEB_SITES.
 //
 // Usage: node scripts/deploy-web.mjs [dist] [--dry-run]
 
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:https";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, sep } from "node:path";
 
@@ -33,6 +34,7 @@ export function listFiles(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile())
     .map((e) => relative(dir, join(e.parentPath ?? e.path, e.name)).split(sep).join("/"))
+    .filter((f) => !/(^|\/)(\.vite\/|\.DS_Store$|AGENTS\.md$|CLAUDE\.md$)/.test(f))
     .sort();
 }
 
@@ -79,30 +81,54 @@ function fail(message) {
 const aws = (...args) =>
   execFileSync("aws", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28, env: { ...process.env, AWS_PAGER: "" } });
 
-async function checkLive(origin, dist, files) {
-  const want = readFileSync(join(dist, "index.html"));
+// Connects straight to the distribution, so the check also works before the DNS record exists.
+export function get({ host, edge }, path) {
+  return new Promise((ok, no) => {
+    const req = request({ host: edge, servername: host, path, headers: { host }, timeout: 30000 }, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c)).on("error", no)
+        .on("end", () => ok({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
+    });
+    req.on("timeout", () => req.destroy(new Error("timed out"))).on("error", no).end();
+  });
+}
+
+async function checkFile(site, path, body, group, tries = 3) {
   let problem;
-  for (let i = 0; i < 20; i++) {
-    if (i) await new Promise((r) => setTimeout(r, 6000));
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 5000));
     try {
-      const res = await fetch(`${origin}/`, { redirect: "manual", signal: AbortSignal.timeout(20000) });
-      if (res.ok && want.equals(Buffer.from(await res.arrayBuffer()))) { problem = null; break; }
-      problem = `status ${res.status}, ${res.ok ? "but the page is not this build" : "expected 200"}`;
+      const res = await get(site, path);
+      if (res.status !== 200) problem = `returned ${res.status}`;
+      else if (!res.body.equals(body)) problem = "is not the file from this build";
+      else if (group.type && res.headers["content-type"] !== group.type) problem = `has type ${res.headers["content-type"]}, expected ${group.type}`;
+      else if (res.headers["cache-control"] !== group.cache) problem = `has cache-control ${res.headers["cache-control"]}, expected ${group.cache}`;
+      else return null;
     } catch (e) {
-      problem = e.cause?.message ?? e.message;
+      problem = `can't be reached: ${e.message}`;
     }
   }
-  if (problem) fail(`${origin}/ is not serving this build: ${problem}`);
-  // One file of each type shows whether paths and content types survived the upload.
-  const samples = new Map(files.map((f) => [extname(f).toLowerCase(), f]));
-  if (files.includes(".well-known/assetlinks.json")) samples.set("assetlinks", ".well-known/assetlinks.json");
-  for (const file of samples.values()) {
-    const res = await fetch(`${origin}/${file.split("/").map(encodeURIComponent).join("/")}`, { method: "HEAD", signal: AbortSignal.timeout(20000) });
-    const want = TYPES[extname(file).toLowerCase()];
-    if (!res.ok) fail(`${file} returned ${res.status}`);
-    if (want && res.headers.get("content-type") !== want) fail(`${file} has type ${res.headers.get("content-type")}, expected ${want}`);
-  }
-  console.log(`Live: ${origin}`);
+  return `${path} ${problem}`;
+}
+
+async function checkLive(site, dist, groups) {
+  const page = groups.find((g) => g.files.includes("index.html"));
+  const home = readFileSync(join(dist, "index.html"));
+  // The page goes first with more tries, because a new distribution can need a moment.
+  const first = await checkFile(site, "/", home, page, 12);
+  if (first) fail(`https://${site.host}${first}`);
+  const checks = groups.flatMap((g) => g.files.map((f) => [`/${f.split("/").map(encodeURIComponent).join("/")}`, f, g]));
+  if (site.routes) checks.push(["/deploy-web-route-check", "index.html", page]);
+  const problems = [];
+  const count = checks.length;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let c; (c = checks.shift()); ) {
+      const problem = await checkFile(site, c[0], readFileSync(join(dist, c[1])), c[2]);
+      if (problem) problems.push(problem);
+    }
+  }));
+  if (problems.length) fail(`The live site differs from the build:\n${problems.slice(0, 20).join("\n")}`);
+  return `Live at https://${site.host}, ${count} files checked`;
 }
 
 async function main() {
@@ -119,11 +145,10 @@ async function main() {
     return;
   }
 
-  const { WEB_BUCKET: bucket, WEB_FOLDER: folder, WEB_DISTRIBUTION_ID: distribution, WEB_ORIGIN: origin } = process.env;
-  for (const [k, v] of Object.entries({ WEB_BUCKET: bucket, WEB_FOLDER: folder, WEB_DISTRIBUTION_ID: distribution, WEB_ORIGIN: origin }))
-    if (!v) fail(`Set ${k}`);
-  // Old files are deleted inside this folder, so it must never be empty or point above one app.
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(folder)) fail(`WEB_FOLDER must be one folder name, got "${folder}"`);
+  let site;
+  try { site = JSON.parse(process.env.WEB_SITE); } catch { fail("Set WEB_SITE to this site's entry from the WEB_SITES repository variable"); }
+  const { bucket, distribution } = site;
+  for (const k of ["bucket", "distribution", "host", "edge"]) if (!site[k]) fail(`WEB_SITE has no ${k}`);
 
   const temp = mkdtempSync(join(tmpdir(), "deploy-web-"));
   try {
@@ -133,16 +158,16 @@ async function main() {
         mkdirSync(dirname(join(stage, f)), { recursive: true });
         copyFileSync(join(dist, f), join(stage, f));
       }
-      aws("s3", "cp", stage, `s3://${bucket}/${folder}/`, "--recursive", "--only-show-errors", "--cache-control", group.cache,
+      aws("s3", "cp", stage, `s3://${bucket}/`, "--recursive", "--only-show-errors", "--cache-control", group.cache,
         ...(group.type ? ["--content-type", group.type] : []));
     });
-    console.log(`Uploaded ${files.length} files to ${folder}/`);
+    console.log(`Uploaded ${files.length} files to ${bucket}`);
 
-    const listed = JSON.parse(aws("s3api", "list-objects-v2", "--bucket", bucket, "--prefix", `${folder}/`, "--output", "json", "--query", "Contents[].{key:Key,modified:LastModified}") || "[]") ?? [];
-    const old = stale(listed.map(({ key, modified }) => ({ file: key.slice(folder.length + 1), modified })), files);
+    const listed = JSON.parse(aws("s3api", "list-objects-v2", "--bucket", bucket, "--output", "json", "--query", "Contents[].{key:Key,modified:LastModified}") || "[]") ?? [];
+    const old = stale(listed.map(({ key, modified }) => ({ file: key, modified })), files);
     for (let i = 0; i < old.length; i += 1000) {
       const request = join(temp, "delete.json");
-      writeFileSync(request, JSON.stringify({ Quiet: true, Objects: old.slice(i, i + 1000).map((f) => ({ Key: `${folder}/${f}` })) }));
+      writeFileSync(request, JSON.stringify({ Quiet: true, Objects: old.slice(i, i + 1000).map((f) => ({ Key: f })) }));
       const result = aws("s3api", "delete-objects", "--bucket", bucket, "--delete", `file://${request}`, "--output", "json");
       const errors = result.trim() ? JSON.parse(result).Errors : null;
       if (errors?.length) fail(`Could not delete ${errors.map((e) => e.Key).join(", ")}`);
@@ -154,8 +179,9 @@ async function main() {
 
   const id = aws("cloudfront", "create-invalidation", "--distribution-id", distribution, "--paths", "/*", "--query", "Invalidation.Id", "--output", "text").trim();
   aws("cloudfront", "wait", "invalidation-completed", "--distribution-id", distribution, "--id", id);
-  await checkLive(origin.replace(/\/$/, ""), dist, files);
-  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `Deployed to ${origin}\n`, { flag: "a" });
+  const summary = await checkLive(site, dist, groups);
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`, { flag: "a" });
 }
 
 if (process.argv[1] && basename(process.argv[1]) === "deploy-web.mjs") await main();

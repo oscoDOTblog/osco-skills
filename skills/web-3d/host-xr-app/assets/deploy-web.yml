@@ -1,15 +1,16 @@
 name: Deploy web app
 
 on:
+  # Each branch deploys its own site. The sites are in the repository variable WEB_SITES.
   push:
-    branches: [__BRANCH__]
+    branches: [__BRANCHES__]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-web
+  group: deploy-web-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +40,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/__BRANCH__' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    if: github.ref_type == 'branch' && fromJSON(vars.WEB_SITES || '{}')[github.ref_name] != null
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -55,11 +56,8 @@ jobs:
           path: dist
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ fromJSON(vars.WEB_SITES)[github.ref_name].role }}
+          aws-region: ${{ fromJSON(vars.WEB_SITES)[github.ref_name].region }}
       - run: node scripts/deploy-web.mjs dist
         env:
-          WEB_BUCKET: ${{ vars.WEB_BUCKET }}
-          WEB_FOLDER: ${{ vars.WEB_FOLDER }}
-          WEB_DISTRIBUTION_ID: ${{ vars.WEB_DISTRIBUTION_ID }}
-          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          WEB_SITE: ${{ toJSON(fromJSON(vars.WEB_SITES)[github.ref_name]) }}
