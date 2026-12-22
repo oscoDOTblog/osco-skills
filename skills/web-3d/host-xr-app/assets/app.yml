@@ -1,0 +1,128 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One XR web app. A CloudFront distribution for its folder in the shared bucket, and a deploy role for its repository.
+
+Parameters:
+  AppSlug:
+    Type: String
+    AllowedPattern: '^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$'
+    Description: The app's folder in the shared bucket.
+  SharedStackName:
+    Type: String
+    Default: xr-sites
+  DomainName:
+    Type: String
+    Default: ''
+    Description: The app's own hostname. Empty serves it on the cloudfront.net hostname.
+  CertificateArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(arn:aws[a-z-]*:acm:us-east-1:.+)?$'
+    Description: Certificate covering DomainName. CloudFront only accepts certificates from us-east-1.
+  GitHubSubject:
+    Type: String
+    AllowedPattern: '^repo:[^*?]+:ref:refs/heads/[^*?]+$'
+    Description: The exact OIDC subject of the branch that may deploy.
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+
+Rules:
+  DomainNeedsCertificate:
+    RuleCondition: !Not [!Equals [!Ref DomainName, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: Set CertificateArn when DomainName is set.
+
+Resources:
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-s3'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub 'XR app ${AppSlug}'
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Origins:
+          - Id: app
+            DomainName:
+              Fn::ImportValue: !Sub '${SharedStackName}-BucketRegionalDomainName'
+            OriginPath: !Sub '/${AppSlug}'
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: app
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          # AWS managed policy CachingOptimized. It follows the Cache-Control header on each file.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          # AWS managed policy SecurityHeadersPolicy.
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub 'GitHub Actions deploys ${AppSlug}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: deploy-one-app
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub
+                  - 'arn:${AWS::Partition}:s3:::${Name}'
+                  - Name:
+                      Fn::ImportValue: !Sub '${SharedStackName}-BucketName'
+                Condition:
+                  StringLike:
+                    s3:prefix: !Sub '${AppSlug}/*'
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload]
+                Resource: !Sub
+                  - 'arn:${AWS::Partition}:s3:::${Name}/${AppSlug}/*'
+                  - Name:
+                      Fn::ImportValue: !Sub '${SharedStackName}-BucketName'
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+Outputs:
+  Origin:
+    Value: !If [HasDomain, !Sub 'https://${DomainName}', !Sub 'https://${Distribution.DomainName}']
+  Folder:
+    Value: !Ref AppSlug
+  DistributionId:
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Value: !GetAtt Distribution.DomainName
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn

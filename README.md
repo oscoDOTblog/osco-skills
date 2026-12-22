@@ -64,6 +64,7 @@ Each skill covers one job and works on its own:
 | Check an exported GLB file | [audit-xr-glb](#audit-xr-glb) |
 | Fix a slow or heavy app | [web-3d-perf-budget](#web-3d-perf-budget) |
 | Add gameplay, multiplayer or live data | [web-3d-live-experience](#web-3d-live-experience) |
+| Put an app online | [host-xr-app](#host-xr-app) |
 
 ### [direct-xr-art](skills/web-3d/direct-xr-art/SKILL.md)
 
@@ -111,4 +112,12 @@ Gameplay feel, multiplayer, live data, sharing, and post-launch planning for bro
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill web-3d-live-experience
+```
+
+### [host-xr-app](skills/web-3d/host-xr-app/SKILL.md)
+
+Host an IWSDK or other static Vite app on your own AWS account: private S3 bucket, CloudFront, Cloudflare DNS, and a GitHub Actions deploy on every push. One script sets up the account once, then adds each app with one command. It shows a plan before changing anything.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill host-xr-app
 ```
