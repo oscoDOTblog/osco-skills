@@ -1,0 +1,6 @@
+interface:
+  display_name: "Build VR Cockpit"
+  short_description: "Draft: grabbable wheel, levers and seated comfort"
+  default_prompt: "Use $build-vr-cockpit to add a grabbable steering wheel to this IWSDK project."
+policy:
+  allow_implicit_invocation: true

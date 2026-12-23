@@ -10,6 +10,7 @@ Implementation notes for each technique in the skill. APIs move quickly in three
 - [Shadows](#shadows)
 - [Stylized rendering](#stylized-rendering)
 - [Characters](#characters)
+- [Keeping frame rate steady](#keeping-frame-rate-steady)
 - [Device testing](#device-testing)
 
 ## Renderer setup
@@ -56,6 +57,50 @@ Baking into large textures is the trap to avoid: it either blows the download bu
 
 - Modular outfits: at load, merge the selected parts into one `SkinnedMesh` that shares one skeleton. This turns four or more draw calls into one, and costs well under a millisecond.
 - Procedural layers: add lean from turn rate, crouch from speed or charge, and foot or hand IK on top of the clip mixer. This gives responsiveness without authoring more clips.
+
+## Keeping frame rate steady
+
+**Quality levels.** Write them as a table so they are easy to review. For example:
+
+| Level | Draw distance | Scenery | Decoration |
+| --- | --- | --- | --- |
+| 0 | 170 m | Full near the route | Particles on |
+| 1 | 145 m | Near the route only | Half |
+| 2 | 120 m | 60% | Off |
+| 3 | 100 m | 35% | Off |
+
+- Raise fog density as draw distance falls, so nothing appears at the edge. A painted skyline in the fog color fills the gap.
+- To thin instanced scenery, shuffle the instances once, put the most important first, then lower `count`. Nothing needs rebuilding.
+- Start one level below the best on headsets, and let the governor climb.
+- Call `reset()` after loading or a scene change. Don't call `update()` while paused, during warm-up, or while the XR session's `visibilityState` isn't `visible`.
+- The governor sees frame rate only, so it can't tell a CPU problem from a GPU one. Use it as a safety net after profiling, not in place of it.
+
+**Warm-up.** `renderer.compileAsync( scene, camera )` builds shaders but doesn't upload every mesh and texture. Finish by drawing hidden and off-screen objects in small batches behind a loading screen:
+
+```js
+function* warmUp( scene, perFrame = 4 ) {
+
+	const list = [];
+	scene.traverse( ( o ) => { if ( o.isMesh ) list.push( o ); } );
+	for ( let i = 0; i < list.length; i += perFrame ) {
+
+		const batch = list.slice( i, i + perFrame ).map( ( o ) => [ o, o.visible, o.frustumCulled ] );
+		for ( const [ o ] of batch ) { o.visible = true; o.frustumCulled = false; }
+		yield; // render one frame here
+		for ( const [ o, visible, culled ] of batch ) { o.visible = visible; o.frustumCulled = culled; }
+
+	}
+
+}
+```
+
+Call `next()` once before each render until it reports `done`. A hidden parent still hides its children, and a `LOD` resets its levels every frame, so turn off the LOD's `autoUpdate` while its levels are being warmed.
+
+**Regular spikes** usually come from something that runs every few frames. Touge Sakura's author reported two on Quest 3: mirrors, which redraw the whole scene, and canvas textures uploaded every frame. Use static mirrors in VR, redraw a canvas only when its content changes, cap it at about 8 updates a second, and turn off its mipmaps.
+
+**Lights in a cockpit.** An interior fills most of both eyes, so per-pixel lights there are expensive. Swap to an unlit version of the material in VR with the shading painted or stepped in the shader.
+
+**`WebGPURenderer` in a headset.** The same author found that three.js 0.186 drew incorrectly on Quest 3 through WebXR projection layers and multiview, and used the plain WebGL layer. Test both on the device with your version before relying on either.
 
 ## Device testing
 
