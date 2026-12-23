@@ -42,6 +42,14 @@ The dtp-tunes visual system for web apps: quiet charcoal surfaces, one hot-pink 
 npx skills add oscoDOTblog/osco-skills --skill sway-styling-web
 ```
 
+### [manga-arcade-web](skills/design-systems/manga-arcade-web/SKILL.md)
+
+Manga arcade menus and HUDs: slanted paper plates, thick ink borders, hard shadows, and an orange-to-yellow selected bar. Includes framework-free CSS and a sample page.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill manga-arcade-web
+```
+
 ## AI workflows
 
 ### [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md)
@@ -59,11 +67,14 @@ Each skill covers one job and works on its own:
 | I want to | Skill |
 | --- | --- |
 | Decide or check how assets look | [direct-xr-art](#direct-xr-art) |
+| Give a scene an anime twilight look | [anime-dusk-xr](#anime-dusk-xr) |
 | Make a 3D model | [build-xr-assets](#build-xr-assets) |
 | Place models in a scene | [build-xr-worlds](#build-xr-worlds) |
 | Check an exported GLB file | [audit-xr-glb](#audit-xr-glb) |
 | Fix a slow or heavy app | [web-3d-perf-budget](#web-3d-perf-budget) |
 | Add gameplay, multiplayer or live data | [web-3d-live-experience](#web-3d-live-experience) |
+| Steer by tilting the phone | [add-tilt-controls](#add-tilt-controls) |
+| Build a cockpit with a grabbable wheel (draft) | [build-vr-cockpit](#build-vr-cockpit) |
 | Put an app online | [host-xr-app](#host-xr-app) |
 
 ### [direct-xr-art](skills/web-3d/direct-xr-art/SKILL.md)
@@ -72,6 +83,14 @@ Capture material values from a reference GLB and check new models for visual con
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill direct-xr-art
+```
+
+### [anime-dusk-xr](skills/web-3d/anime-dusk-xr/SKILL.md)
+
+Violet mist, a peach sunset, hard cel shading, and ink lines for Three.js and IWSDK scenes, with no real-time lights. Includes a shader module for `WebGLRenderer` and a demo scene. Not yet tested in a headset.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill anime-dusk-xr
 ```
 
 ### [build-xr-assets](skills/web-3d/build-xr-assets/SKILL.md)
@@ -100,7 +119,7 @@ npx skills add oscoDOTblog/osco-skills --skill audit-xr-glb
 
 ### [web-3d-perf-budget](skills/web-3d/web-3d-perf-budget/SKILL.md)
 
-Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones and Quest headsets: download, draw-call, and frame-time limits, choosing textures and shadows by cost, and testing on real devices. Based on patterns from Shopify's BFCM 2026 skate game.
+Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones and Quest headsets: download, draw-call, and frame-time limits, choosing textures and shadows by cost, stepping quality down when frames are missed, and testing on real devices. Based on patterns from Shopify's BFCM 2026 skate game.
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
@@ -112,6 +131,22 @@ Gameplay feel, multiplayer, live data, sharing, and post-launch planning for bro
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill web-3d-live-experience
+```
+
+### [add-tilt-controls](skills/web-3d/add-tilt-controls/SKILL.md)
+
+Tilt steering for phone browser games. Includes a dependency-free module that handles the iPhone permission prompt, both landscape directions, centering, smoothing, and falling back to on-screen controls.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill add-tilt-controls
+```
+
+### [build-vr-cockpit](skills/web-3d/build-vr-cockpit/SKILL.md)
+
+**Draft.** Seated VR cockpits with a wheel, levers, and shifter the player grabs by hand, plus vibration and motion comfort. Includes a wheel helper for one or two hands. Needs tuning in a headset.
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill build-vr-cockpit
 ```
 
 ### [host-xr-app](skills/web-3d/host-xr-app/SKILL.md)

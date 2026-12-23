@@ -7,7 +7,7 @@ description: "Set and hold performance limits for a whole browser 3D or WebXR ap
 
 Ship browser 3D that loads fast and holds frame rate on a mid-range phone or a standalone headset, not just on a dev laptop. The workflow is budget-first: decide the limits, design the content to fit them, and measure on real devices on every change.
 
-Patterns here are distilled from Shopify's BFCM 2026 skate game breakdown (three.js + React Three Fiber on the WebGPU renderer, multiplayer, under 20 MB, mobile-capable) and generalized. Details for each technique are in [techniques](references/techniques.md).
+Patterns here are distilled from Shopify's BFCM 2026 skate game breakdown (three.js + React Three Fiber on the WebGPU renderer, multiplayer, under 20 MB, mobile-capable) and generalized. The runtime adaptation patterns are informed by [Touge Sakura](https://github.com/ketan-ux/Initial-D) by ketan-ux (marked MIT in its package.json), a WebXR racer for Quest. Details for each technique are in [techniques](references/techniques.md).
 
 This skill covers the running app. If they are available, use audit-xr-glb to check individual model files, build-xr-worlds to batch and stream scenery, and web-3d-live-experience for physics, multiplayer and engagement.
 
@@ -50,9 +50,16 @@ Walk each ladder from the cheapest rung and stop at the first that looks good en
 - **Characters.** Merge modular parts (head, top, bottom, shoes) into one skinned mesh at load time, then layer procedural lean, crouch, and IK on top of baked clips.
 - **Headsets.** Every pixel is drawn for two eyes, so stay on the lowest rungs above. Prefer MSAA on the XR framebuffer and foveated rendering over full-screen post-processing passes, including outlines and SMAA. Check that the renderer you picked supports WebXR in the installed three.js version.
 
-## 4. Verify continuously on real devices
+## 4. Adapt while it runs
 
-1. Build a fixed benchmark path: a scripted camera flight or replayed input through the heaviest part of the scene. Include the largest crowd or prop count the app allows.
+Budgets keep the average down. These two handle the moments when a real device still falls behind. Details are in [techniques](references/techniques.md#keeping-frame-rate-steady).
+
+- **Step quality down when frames are missed.** Prepare three or four levels that trade draw distance, scenery density and decoration, and hide the shorter distance with fog. [frame-governor.mjs](scripts/frame-governor.mjs) picks the level from the measured frame rate. Never let it change anything that affects gameplay.
+- **Draw everything once before play starts.** The first time an object appears, its shader is built and its data is uploaded, which causes a visible hitch. Do that during a loading screen or countdown instead.
+
+## 5. Verify continuously on real devices
+
+1. Build a fixed benchmark path: a scripted camera flight or replayed input through the heaviest part of the scene. Include the largest crowd or prop count the app allows. Lock the quality level so runs are comparable.
 2. Run it on the floor devices on every merge, or on a loop against a dev build. Warm caches first and keep quality settings the same. Log median and 95th-percentile frame time, draw calls, triangles, and memory next to the commit, and check memory again after unloading.
 3. Count all render passes, and reset the renderer counters once per measured frame. Test shadows, reflections, transparency, and post effects one at a time to find the expensive one.
 4. For headsets, measure in stereo on the device before reporting headset performance. Report CPU time, GPU time, and overall frame pacing separately.

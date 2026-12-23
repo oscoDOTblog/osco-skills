@@ -1,0 +1,6 @@
+interface:
+  display_name: "Manga Arcade for Web"
+  short_description: "Slanted, inked arcade menus and HUDs"
+  default_prompt: "Use $manga-arcade-web to restyle this game menu and HUD."
+policy:
+  allow_implicit_invocation: true

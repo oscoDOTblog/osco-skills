@@ -1,0 +1,113 @@
+/* Manga arcade UI: slanted paper plates, ink borders, hard shadows, one hot
+   "selected" bar. Framework-free. Put class="manga" on a wrapper. */
+.manga {
+	--ma-ink: #0d0a12;
+	--ma-paper: #f7f4ee;
+	--ma-night: #141024;
+	--ma-panel: #1a1428;
+	--ma-hot: #ff5a00;
+	--ma-orange: #ff9a1a;
+	--ma-yellow: #ffd23f;
+	--ma-focus: #7ff3ff;
+	--ma-danger: #ff3b3b;
+	--ma-muted: #c9c3dc;
+	--ma-selected: linear-gradient(90deg, var(--ma-hot), var(--ma-orange) 55%, var(--ma-yellow));
+	--ma-display: "Kanit", "Arial Black", "Helvetica Neue", Impact, sans-serif;
+	--ma-body: "Kanit", system-ui, "Segoe UI", sans-serif;
+	--ma-slant: -12deg;
+	--ma-line: 3px;
+	--ma-drop: 5px;
+	background: var(--ma-night);
+	color: #fff;
+	font-family: var(--ma-body);
+}
+.manga *, .manga *::before, .manga *::after { box-sizing: border-box; }
+
+/* Display text: white, heavy, italic, inked */
+.ma-title {
+	margin: 0;
+	font: italic 900 clamp(1.5rem, 1rem + 2.4vw, 2.75rem)/0.95 var(--ma-display);
+	text-transform: uppercase;
+	color: #fff;
+	paint-order: stroke fill;
+	-webkit-text-stroke: 0.16em var(--ma-ink);
+	filter: drop-shadow(0.06em 0.09em 0 var(--ma-ink));
+}
+.ma-label { margin: 0 0 0.5rem; font: italic 800 1rem/1.1 var(--ma-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.ma-note { color: var(--ma-muted); font-size: 0.9375rem; line-height: 1.5; }
+
+/* Plate: the slanted shape sits behind the words, so text is not skewed */
+.ma-plate {
+	position: relative; isolation: isolate;
+	display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+	min-height: 44px; padding: 0.5rem 1.75rem;
+	border: 0; background: none; color: var(--ma-ink); text-decoration: none;
+	font: italic 800 1rem/1.15 var(--ma-display); text-transform: uppercase; letter-spacing: 0.02em;
+	cursor: pointer; transition: translate 80ms;
+}
+.ma-plate::before {
+	content: ""; position: absolute; inset: 0; z-index: -1;
+	transform: skewX(var(--ma-slant));
+	background: var(--ma-paper);
+	border: var(--ma-line) solid var(--ma-ink);
+	box-shadow: var(--ma-drop) var(--ma-drop) 0 var(--ma-ink);
+	transition: box-shadow 80ms;
+}
+.ma-plate:hover { translate: -2px -2px; }
+.ma-plate:hover::before { box-shadow: 7px 7px 0 var(--ma-ink); }
+.ma-plate:active { translate: 3px 3px; }
+.ma-plate:active::before { box-shadow: 2px 2px 0 var(--ma-ink); }
+.ma-plate:focus-visible { outline: none; }
+.ma-plate:focus-visible::before { outline: 3px solid var(--ma-focus); outline-offset: 4px; }
+
+/* Selected: hot bar plus an arrow, so it does not rely on color alone */
+.ma-plate:is(.is-primary, [aria-current="true"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])::before { background: var(--ma-selected); }
+.ma-plate:is([aria-current="true"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])::after {
+	content: ""; order: -1; width: 0.6em; height: 0.75em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.ma-plate:disabled, .ma-plate[aria-disabled="true"] { cursor: not-allowed; color: #4b4558; translate: none; }
+.ma-plate:disabled::before, .ma-plate[aria-disabled="true"]::before { background: #a7a1b5; box-shadow: none; }
+
+.ma-menu { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.ma-menu .ma-plate { width: 100%; justify-content: flex-start; text-align: start; }
+.ma-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+
+/* Comic card: dark panel, paper frame, halftone dots, hard shadow */
+.ma-card {
+	padding: 1.25rem;
+	background: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 7px 7px, var(--ma-panel);
+	border: var(--ma-line) solid var(--ma-paper);
+	box-shadow: 8px 8px 0 rgb(0 0 0 / 0.55);
+}
+
+/* Small slanted tag: key hints, badges, speaker names */
+.ma-tag {
+	display: inline-block; padding: 0 0.5em; transform: skewX(var(--ma-slant));
+	background: var(--ma-paper); color: var(--ma-ink); border: 2px solid var(--ma-ink); box-shadow: 2px 2px 0 var(--ma-ink);
+	font: italic 800 0.8125rem/1.5 var(--ma-display); text-transform: uppercase;
+}
+
+/* Meter: set --value from 0 to 1 */
+.ma-meter { height: 18px; transform: skewX(var(--ma-slant)); background: rgb(0 0 0 / 0.55); border: var(--ma-line) solid var(--ma-paper); overflow: hidden; }
+.ma-meter > i { display: block; height: 100%; transform-origin: 0 50%; scale: var(--value, 0) 1; background: var(--ma-selected); }
+
+/* Big changing numbers: fixed width so they do not wobble */
+.ma-number { font: italic 900 clamp(2.5rem, 2rem + 4vw, 5rem)/0.85 var(--ma-display); font-variant-numeric: tabular-nums; paint-order: stroke fill; -webkit-text-stroke: 0.1em var(--ma-ink); }
+
+/* Impact burst behind one word per screen at most */
+.ma-burst { position: relative; isolation: isolate; display: inline-block; padding: 1.5rem 2.75rem; }
+.ma-burst::before {
+	content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ma-selected);
+	clip-path: polygon(50% 0, 58% 15%, 72% 3%, 74% 19%, 93% 13%, 86% 32%, 100% 42%, 88% 54%, 98% 74%, 79% 73%, 78% 94%, 62% 81%, 50% 100%, 40% 82%, 23% 96%, 23% 75%, 3% 78%, 13% 56%, 0 44%, 14% 33%, 6% 13%, 26% 19%, 29% 3%, 42% 15%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ma-plate, .ma-plate::before { transition: none; }
+	.ma-plate:hover, .ma-plate:active { translate: none; }
+}
+@media (forced-colors: active) {
+	.ma-plate { border: 2px solid ButtonText; color: ButtonText; }
+	.ma-plate::before { display: none; }
+	.ma-plate:is([aria-current="true"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { border-width: 4px; }
+	.ma-plate:focus-visible { outline: 3px solid Highlight; }
+}

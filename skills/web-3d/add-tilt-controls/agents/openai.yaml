@@ -1,0 +1,6 @@
+interface:
+  display_name: "Add Tilt Controls"
+  short_description: "Steer a browser game by tilting the phone"
+  default_prompt: "Use $add-tilt-controls to add tilt steering with an on-screen fallback to this game."
+policy:
+  allow_implicit_invocation: true

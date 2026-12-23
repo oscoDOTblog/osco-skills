@@ -1,0 +1,6 @@
+interface:
+  display_name: "Anime Dusk XR"
+  short_description: "Cel-shaded violet twilight for Three.js and IWSDK"
+  default_prompt: "Use $anime-dusk-xr to give this scene an anime dusk look that suits Quest."
+policy:
+  allow_implicit_invocation: true
