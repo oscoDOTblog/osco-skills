@@ -1,0 +1,18 @@
+{
+	"options": { "closed": true, "width": 10 },
+	"layout": [
+		{ "straight": 230, "name": "Start straight" },
+		{ "turn": 90, "radius": 42, "name": "Turn 1" },
+		{ "straight": 91, "grade": 0.05 },
+		{ "turn": 70, "radius": 34 },
+		{ "turn": -70, "radius": 34, "grade": 0.03, "name": "Esses" },
+		{ "straight": 60 },
+		{ "turn": 178, "radius": 24, "grade": -0.03, "name": "Hairpin" },
+		{ "straight": 120, "grade": -0.05 },
+		{ "turn": -88, "radius": 40 },
+		{ "straight": 172 },
+		{ "turn": 90, "radius": 60 },
+		{ "turn": 90, "radius": 40, "name": "Last corner" },
+		{ "straight": 60 }
+	]
+}
