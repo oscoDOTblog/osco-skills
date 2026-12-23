@@ -12,7 +12,7 @@ Describe a track in a few lines and get everything a race needs from it. The [de
 - [traffic.mjs](scripts/traffic.mjs): slower cars to weave through
 - [check-track.mjs](scripts/check-track.mjs): finds problems and draws a map
 
-None of them has dependencies. Copy the ones you need into the project. The approach is informed by [Touge Sakura](https://github.com/ketan-ux/Initial-D) by ketan-ux (marked MIT in its package.json), with new code.
+None of them has dependencies. Copy the ones you need into the project, with their `.d.mts` files for TypeScript. The approach is informed by [Touge Sakura](https://github.com/ketan-ux/Initial-D) by ketan-ux (marked MIT in its package.json), with new code.
 
 ## 1. Write the layout
 

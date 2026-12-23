@@ -7,7 +7,7 @@ description: "Draft: give cars forgiving arcade handling that never spins out, f
 
 > **Draft.** Tested in simulation only. The numbers are starting points until people have driven with them in a headset and on a phone. See [What still needs finishing](#what-still-needs-finishing).
 
-Make a car anyone can drive right away, where getting faster is the challenge. Copy [arcade-car.mjs](scripts/arcade-car.mjs) into the project. It has no dependencies.
+Make a car anyone can drive right away, where getting faster is the challenge. Copy [arcade-car.mjs](scripts/arcade-car.mjs) into the project, plus its `.d.mts` file for TypeScript. It has no dependencies.
 
 ## The idea
 
@@ -27,7 +27,7 @@ const car = new ArcadeCar( tune( 0.3 ) ); // -1 all handling, 1 all power
 car.place( track.at( 0, 3 ) );
 let s = 0;
 
-// every simulation step, at a fixed rate
+// every step
 const here = track.at( s );
 car.update( { steer, throttle, brake }, dt, {
 	road: { heading: here.heading, bend: track.sample( track.curvature, s ) }, // steering help
@@ -40,7 +40,7 @@ s = wall.s;
 
 `track` is a `RaceTrack` from build-race-tracks. Without one, skip `road` and `keepOnRoad` and handle walls in the game.
 
-- Run it at a fixed step, such as 1/72 or 1/120 of a second, whatever the frame rate.
+- **Match the frame exactly.** Cut each rendered frame into equal steps of 1/60 of a second or less that add up to the frame time. A fixed 1/120 step that ignores the frame rate makes the world judder at speed, because 1/120 of a second at 288 km/h is 67 cm. Use a fixed step only if you also blend between steps when drawing.
 - Send every control (wheel, stick, keys, tilt) into the same `steer` value. Don't change the car per device. If one device needs help, raise `assist` for it.
 - Give computer cars the same `ArcadeCar`. Pass `steerFor: ( bend, speed ) => car.steerFor( bend, speed )` to `RivalDriver`.
 
