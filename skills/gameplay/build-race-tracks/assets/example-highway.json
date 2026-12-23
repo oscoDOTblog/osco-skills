@@ -1,0 +1,21 @@
+{
+	"options": { "closed": true, "width": 14, "easing": 60, "maxBank": 0.05, "grip": 1.5, "topSpeed": 80, "accel": 7, "braking": 12 },
+	"layout": [
+		{ "straight": 700, "name": "Bay straight" },
+		{ "turn": 40, "radius": 420 },
+		{ "straight": 200, "grade": 0.02 },
+		{ "turn": 65, "radius": 260, "grade": 0.015, "name": "Harbour bend" },
+		{ "straight": 350, "grade": -0.015 },
+		{ "turn": -25, "radius": 480, "grade": -0.02 },
+		{ "turn": 45, "radius": 360, "name": "Tower esses" },
+		{ "straight": 260 },
+		{ "turn": 60, "radius": 240, "name": "Junction" },
+		{ "straight": 600 },
+		{ "turn": 35, "radius": 500 },
+		{ "straight": 703, "grade": 0.015 },
+		{ "turn": 80, "radius": 230, "name": "Depot curve" },
+		{ "straight": 649, "grade": -0.015 },
+		{ "turn": 60, "radius": 300 },
+		{ "straight": 200 }
+	]
+}
