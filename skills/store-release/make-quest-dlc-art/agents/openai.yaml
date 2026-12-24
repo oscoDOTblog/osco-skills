@@ -1,0 +1,6 @@
+interface:
+  display_name: "Make Quest DLC Art"
+  short_description: "Make every store image for a Meta Quest add-on"
+  default_prompt: "Use $make-quest-dlc-art to make the logo, icon, covers and hero image for this game's new DLC pack."
+policy:
+  allow_implicit_invocation: true
