@@ -31,6 +31,7 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | [direct-xr-art](skills/xr-art/direct-xr-art/SKILL.md) | Decide how a set of 3D assets should look, and check new ones match |
 | [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
+| [build-avmt-objects](skills/xr-art/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props and matching cards for A Very Mandarin Time |
 | [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
 | [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
 
