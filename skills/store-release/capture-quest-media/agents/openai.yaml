@@ -1,0 +1,6 @@
+interface:
+  display_name: "Capture Quest Media"
+  short_description: "Take store screenshots and clips from the IWSDK emulator"
+  default_prompt: "Use $capture-quest-media to take five store screenshots and some trailer clips of this IWSDK game."
+policy:
+  allow_implicit_invocation: true

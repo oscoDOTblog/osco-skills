@@ -58,6 +58,8 @@ Controls, tracks, and what players do.
 | Skill | Use it to |
 | --- | --- |
 | [make-quest-dlc-art](skills/store-release/make-quest-dlc-art/SKILL.md) | Make the logo, icon, covers and hero image for a Meta Quest add-on |
+| [capture-quest-media](skills/store-release/capture-quest-media/SKILL.md) | Take store screenshots and trailer clips from the IWSDK emulator |
+| [cut-quest-trailer](skills/store-release/cut-quest-trailer/SKILL.md) | Plan and edit a Quest trailer around your own recordings |
 
 ## AI workflows
 
