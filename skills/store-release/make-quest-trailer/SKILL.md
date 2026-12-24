@@ -1,13 +1,13 @@
 ---
-name: cut-quest-trailer
-description: Plan and edit a Meta Quest store trailer from headset recordings, emulator clips and still images. Makes a list of moments for the user to record, shows a rough cut with labelled cards for missing shots, then exports an MP4 that fits Meta's format. Use when making, recutting or checking a Quest game trailer, or adding the user's own recordings to one. Not for capturing footage from the emulator, store screenshots or cover images.
+name: make-quest-trailer
+description: Make a Meta Quest store trailer from gameplay clips filmed in the IWSDK emulator, the user's own headset recordings and still images. Lists the moments for the user to record, shows a rough cut with labelled cards for missing shots, then exports an MP4 that fits Meta's format. Use for a Quest game trailer or gameplay video, B-roll, recutting or checking a trailer, or adding the user's own footage. Not for screenshots, covers or icons.
 ---
 
-# Cut Quest Trailer
+# Make Quest Trailer
 
-The user can record any moment themselves. Everything else can come from the emulator or stills, and one plan holds it all together.
+The user can record any moment themselves. The rest can be filmed in the emulator, and one plan holds it all together.
 
-The script needs Python 3.9+, ffmpeg with ffprobe, and Pillow 10.4+ for draft cards. Set SKILL to this directory.
+Editing needs Python 3.9+, ffmpeg with ffprobe, and Pillow 10.4+ for draft cards. Filming in the emulator needs an IWSDK project and Node 20+. Set SKILL to this directory.
 
 ## 1. Agree on the shots
 
@@ -19,6 +19,17 @@ Ask what the player should feel and which moments the user wants to record. Ask 
 4. **End on the logo** for about 3 seconds.
 
 Meta's [rules for trailers](https://developers.meta.com/vr/resources/asset-guidelines/): 30 seconds to 2 minutes, graphics and play that match the real game, logos only at the start and end, and no other platforms' logos or headsets. For a DLC pack, show what's in the pack.
+
+Then split the shots:
+
+| Film in the emulator | User records on a headset |
+| --- | --- |
+| Places, views, bosses and effects | Any moment they want to do themselves |
+| Simple aiming, shooting, grabbing and movement | Skilled, fast or funny play, and natural hand motion |
+| Shots that must match exactly between takes | Mixed reality, because the emulator shows a made-up room |
+| | Multiplayer, voices and game sound, because emulator clips are silent |
+
+Meta's rules don't mention emulators. Film only what a player can reach, with no invented scores, enemies or effects, and compare one clip with a real headset before submitting.
 
 ## 2. Write the plan
 
@@ -49,7 +60,9 @@ Save `trailer.json` next to the footage. Paths are relative to it.
 | `size`, `fps` | At the top level: `[2560, 1440]` at 30 by default. `[1920, 1080]` also works. Use 60 only if most footage is 60 |
 | `fadeIn`, `fadeOut` | At the top level, in seconds |
 
-The end card can be the cover or trailer cover from [make-quest-dlc-art](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/make-quest-dlc-art). For emulator clips, use [capture-quest-media](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/capture-quest-media).
+The end card can be the cover or trailer cover from [make-quest-dlc-art](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/make-quest-dlc-art).
+
+Now film the emulator shots with `scripts/capture.mjs`, following [emulator-clips.md](references/emulator-clips.md). Skip this if the user is recording everything or the game isn't built with IWSDK.
 
 ## 3. Show a rough cut before the user records
 
@@ -99,4 +112,4 @@ You can't judge music timing without hearing it, so ask the user to listen.
 
 Return the MP4, the plan and any notes the script printed. Say which shots came from the emulator and that the music rights are the user's to confirm. Leave uploading to the user unless they ask.
 
-The form also needs a trailer cover image, 2560 x 1440. `make-quest-dlc-art` makes it.
+The form also needs a trailer cover image, 2560 x 1440. `make-quest-dlc-art` makes it. For the five screenshots, use [take-quest-screenshots](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/take-quest-screenshots).

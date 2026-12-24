@@ -1,6 +1,0 @@
-interface:
-  display_name: "Cut Quest Trailer"
-  short_description: "Plan and edit a Quest trailer around your own recordings"
-  default_prompt: "Use $cut-quest-trailer to plan this game's store trailer, tell me what to record and cut it together."
-policy:
-  allow_implicit_invocation: true

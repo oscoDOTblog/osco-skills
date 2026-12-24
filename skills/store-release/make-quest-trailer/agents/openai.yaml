@@ -1,0 +1,6 @@
+interface:
+  display_name: "Make Quest Trailer"
+  short_description: "Film, plan and edit a Quest trailer with your own footage"
+  default_prompt: "Use $make-quest-trailer to plan this game's store trailer, film what you can, tell me what to record and cut it together."
+policy:
+  allow_implicit_invocation: true

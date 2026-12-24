@@ -118,4 +118,4 @@ python3 "$SKILL/scripts/dlc_art.py" check store --sheet store/review-sheet.jpg
 
 Return the eight PNGs, `dlc.json`, the source layers and the review sheet. Keep the sources out of the app's public or build folder. Say which art was generated, anything you couldn't check and which names the user should confirm. Leave uploading and submitting to the user unless they ask.
 
-The form also asks for a trailer video and screenshots. Use [cut-quest-trailer](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/cut-quest-trailer) and [capture-quest-media](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/capture-quest-media) for those.
+The form also asks for a trailer video and screenshots. Use [make-quest-trailer](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/make-quest-trailer) and [take-quest-screenshots](https://github.com/oscoDOTblog/osco-skills/tree/main/skills/store-release/take-quest-screenshots) for those.

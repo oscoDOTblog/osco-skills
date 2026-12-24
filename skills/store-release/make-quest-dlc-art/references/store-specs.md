@@ -39,7 +39,7 @@ Solid, with square corners and no transparency. It is the one image that doesn't
 | Screenshots | Five different 2560 x 1440 PNGs of real, unedited gameplay with no added text or logos. The covers can't be reused here |
 | Spatialized icon | Optional 512 x 512 pair: a solid background, and a transparent foreground with its art inside the middle 392 x 392 |
 
-These are app requirements. Make them for an add-on only if its form asks for them. `cut-quest-trailer` makes the trailer and `capture-quest-media` takes the screenshots.
+These are app requirements. Make them for an add-on only if its form asks for them. `make-quest-trailer` makes the trailer and `take-quest-screenshots` takes the screenshots.
 
 ## Timing
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Take store screenshots and trailer clips from the IWSDK emulator.
 // Usage (from the IWSDK project): node capture.mjs shots.json --out media [--only a,b] [--force]
+//        node capture.mjs check FOLDER     check five finished screenshots from any source
+// take-quest-screenshots and make-quest-trailer each carry this file so they install alone. Keep the copies identical.
 // Needs Node 20+, a running `iwsdk dev up` session, and ffmpeg for clips.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
@@ -135,7 +137,7 @@ class Emulator {
       const job = emu.waiting.get(msg.id);
       if (job) { emu.waiting.delete(msg.id); clearTimeout(job.timer); job.resolve(msg); }
     });
-    await emu.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'capture-quest-media', version: '1' } });
+    await emu.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'quest-store-capture', version: '1' } });
     emu.child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
     return emu;
   }
@@ -199,10 +201,28 @@ class Emulator {
 
 // 24-bit PNG means 8 bits per channel, RGB, no alpha.
 function pngProblem(bytes) {
-  if (bytes.toString('latin1', 1, 4) !== 'PNG') return 'is not a PNG';
+  if (bytes.length < 33 || bytes.toString('latin1', 1, 4) !== 'PNG') return 'is not a PNG';
   const [w, h, depth, type] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes[24], bytes[25]];
   if (w !== SIZE[0] || h !== SIZE[1]) return `is ${w}x${h}`;
   return depth === 8 && type === 2 ? null : 'is not a 24-bit RGB PNG';
+}
+
+const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+function checkFolder(folder) {
+  const names = readdirSync(folder).filter((n) => /\.(png|jpe?g|webp)$/i.test(n)).sort();
+  const seen = new Map();
+  let bad = 0;
+  for (const name of names) {
+    const bytes = readFileSync(join(folder, name));
+    const twin = seen.get(hashOf(bytes));
+    const problem = pngProblem(bytes) ?? (twin && `is the same as ${twin}`);
+    seen.set(hashOf(bytes), name);
+    bad += problem ? 1 : 0;
+    console.log(problem ? `FAIL  ${name} ${problem}` : `ok    ${name}`);
+  }
+  if (names.length !== 5) { bad++; console.log(`FAIL  ${names.length} screenshots, the store asks for 5`); }
+  return bad ? 1 : 0;
 }
 
 async function perform(emu, step) {
@@ -270,7 +290,7 @@ async function capture(emu, shot, { fps, settle }, out) {
       if (problem) fail(`${shot.name}: the capture ${problem}`);
       writeFileSync(file, bytes);
       console.log(`ok    ${file}`);
-      return { name: shot.name, hash: createHash('sha256').update(bytes).digest('hex') };
+      return { name: shot.name, hash: hashOf(bytes) };
     }
   } finally {
     // Never leave a trigger held, a half-written clip or a paused game behind.
@@ -289,8 +309,9 @@ async function main() {
       force: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     },
   });
+  if (positionals[0] === 'check' && positionals.length === 2) return checkFolder(positionals[1]);
   if (values.help || positionals.length !== 1 || !values.out) {
-    console.log('Usage: node capture.mjs shots.json --out DIR [--only name,name] [--project DIR] [--force]');
+    console.log('Usage: node capture.mjs shots.json --out DIR [--only name,name] [--project DIR] [--force]\n       node capture.mjs check DIR');
     return values.help ? 0 : 2;
   }
   const list = readShots(positionals[0]);
