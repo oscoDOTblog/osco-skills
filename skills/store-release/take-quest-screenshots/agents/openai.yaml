@@ -1,0 +1,6 @@
+interface:
+  display_name: "Take Quest Screenshots"
+  short_description: "Take the five store screenshots for an IWSDK game"
+  default_prompt: "Use $take-quest-screenshots to take the five Meta store screenshots of this IWSDK game."
+policy:
+  allow_implicit_invocation: true
