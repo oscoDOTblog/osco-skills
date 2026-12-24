@@ -1,0 +1,6 @@
+interface:
+  display_name: "Build Race Tracks"
+  short_description: "Turn a list of corners into a track with rivals"
+  default_prompt: "Use $build-race-tracks to make a three-corner circuit with two computer rivals."
+policy:
+  allow_implicit_invocation: true

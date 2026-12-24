@@ -1,6 +1,0 @@
-interface:
-  display_name: "Web 3D Performance Budget"
-  short_description: "Ship browser 3D that fits a mobile budget"
-  default_prompt: "Use $web-3d-perf-budget to set a performance budget for this three.js scene and bring it within budget on mobile."
-policy:
-  allow_implicit_invocation: true

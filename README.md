@@ -1,111 +1,66 @@
 # OSCO Skills
 
-Skills are grouped by use case under `skills/<use-case>/<skill-name>/`. Install commands use only the skill name, so they don't change when a skill moves between groups.
-
-- [Design systems](#design-systems): visual styles to apply to web apps
-- [AI workflows](#ai-workflows): planning, checking, and automating AI-assisted work
-- [Web 3D](#web-3d): three.js, React Three Fiber, WebGPU, and XR on the web
-
-To add a skill, put it in the use-case folder that fits, or create a new one, and add an entry under that heading here.
-
-## Design systems
-
-### [sao-main-menu-web](skills/design-systems/sao-main-menu-web/SKILL.md)
-
-Sword Art Online launcher and dashboard styling: light panels on charcoal, angular cuts, and HP-bar statuses. Previously installed as `sao-ux-web`; use the new name in install commands and skill references.
+Install any skill by name:
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill sao-main-menu-web
+npx skills add oscoDOTblog/osco-skills --skill <name>
 ```
 
-### [sao-menu-icons](skills/design-systems/sao-menu-icons/SKILL.md)
+You can list several names after `--skill`. Install only what a project needs, because every installed skill adds to what the agent reads.
 
-Round two-tone SVG icons in the Sword Art Online menu style. Includes 25 original starter glyphs, drawing rules for new ones, and a dependency-free script that builds every state: selected, idle, light, dark, confirm, and cancel, for light and dark pages.
+**Jump to:** [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [AI workflows](#ai-workflows)
 
-```sh
-npx skills add oscoDOTblog/osco-skills --skill sao-menu-icons
-```
+## Web styles
 
-### [sao-motion-lab-web](skills/design-systems/sao-motion-lab-web/SKILL.md)
+A complete look for menus, dashboards and pages.
 
-Link Start's visual style for any website: near-black and warm-ivory themes, restrained amber accents, bold titles, and small monospace labels.
+| Skill | The look |
+| --- | --- |
+| [manga-arcade-web](skills/design-systems/manga-arcade-web/SKILL.md) | Manga arcade racer: slanted plates, ink borders, orange selected bar |
+| [sao-main-menu-web](skills/design-systems/sao-main-menu-web/SKILL.md) | Sword Art Online launcher: light panels on charcoal, HP-bar statuses |
+| [sao-menu-icons](skills/design-systems/sao-menu-icons/SKILL.md) | Round two-tone SVG icons to match, with 25 starter glyphs |
+| [sao-motion-lab-web](skills/design-systems/sao-motion-lab-web/SKILL.md) | Link Start: near-black or warm ivory, small amber accents |
+| [sway-styling-web](skills/design-systems/sway-styling-web/SKILL.md) | dtp-tunes: quiet charcoal with one hot-pink accent |
 
-```sh
-npx skills add oscoDOTblog/osco-skills --skill sao-motion-lab-web
-```
+## XR art
 
-### [sway-styling-web](skills/design-systems/sway-styling-web/SKILL.md)
+Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 
-The dtp-tunes visual system for web apps: quiet charcoal surfaces, one hot-pink accent, compact system typography, and responsive layout and component recipes.
+| Skill | Use it to |
+| --- | --- |
+| [direct-xr-art](skills/xr-art/direct-xr-art/SKILL.md) | Decide how a set of 3D assets should look, and check new ones match |
+| [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
+| [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
+| [build-avmt-objects](skills/xr-art/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props and matching cards for A Very Mandarin Time |
+| [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
+| [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
 
-```sh
-npx skills add oscoDOTblog/osco-skills --skill sway-styling-web
-```
+## Gameplay
+
+Controls, tracks, and what players do.
+
+| Skill | Use it to |
+| --- | --- |
+| [add-tilt-controls](skills/gameplay/add-tilt-controls/SKILL.md) | Steer by tilting a phone, with an on-screen fallback |
+| [build-vr-cockpit](skills/gameplay/build-vr-cockpit/SKILL.md) (draft) | Build a seated VR cockpit with a grabbable wheel and levers |
+| [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits or roads with a racing line and computer rivals |
+| [web-3d-live-experience](skills/gameplay/web-3d-live-experience/SKILL.md) | Plan game feel, multiplayer, live data and sharing |
+
+## Performance and hosting
+
+| Skill | Use it to |
+| --- | --- |
+| [web-3d-perf-budget](skills/performance-hosting/web-3d-perf-budget/SKILL.md) | Set speed and size limits, and fix a slow 3D app |
+| [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an app online with S3, CloudFront, Cloudflare and GitHub Actions |
 
 ## AI workflows
 
-### [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md)
-
-Challenge assumptions, turn vague requirements into pass/fail checks, and verify AI-assisted work before automating recurring tasks.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill stress-test-ai-work
-```
-
-## Web 3D
-
-### [web-3d-perf-budget](skills/web-3d/web-3d-perf-budget/SKILL.md)
-
-Budget-first workflow for browser 3D (three.js, React Three Fiber, WebGPU) that holds up on phones: draw-call, texture, shadow, character, physics, multiplayer, and engagement patterns distilled from Shopify's BFCM 2026 skate game, plus a dependency-free GLB budget checker for CI.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill web-3d-perf-budget
-```
-
-### [direct-xr-art](skills/web-3d/direct-xr-art/SKILL.md)
-
-Capture material values from a reference GLB and check new models for visual consistency. Includes example profiles for GateBoss tools and Tideline street props, plus guidance for comparing shape, scale, and readability.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill direct-xr-art
-```
-
-### [build-xr-assets](skills/web-3d/build-xr-assets/SKILL.md)
-
-Generate editable Blender models from Python recipes. Export GLBs at multiple detail levels, check attachment points, and keep collision meshes separate from visible geometry.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill build-xr-assets
-```
-
-### [build-xr-worlds](skills/web-3d/build-xr-worlds/SKILL.md)
-
-Populate Three.js and WebXR scenes with repeatable scenery. Includes a JavaScript helper for seeded placement, path clearance, and stable detail transitions as the camera moves.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill build-xr-worlds
-```
-
-### [audit-xr-glb](skills/web-3d/audit-xr-glb/SKILL.md)
-
-Preview GLBs in Chromium with Three.js and Python Playwright. Check dimensions, attachment points, draw calls, and triangle counts across detail levels before testing on a headset.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill audit-xr-glb
-```
-
-### [build-avmt-objects](skills/web-3d/build-avmt-objects/SKILL.md)
-
-Create original Mandarin vocabulary props and matching text-free cards for [A Very Mandarin Time](https://github.com/oscoDOTblog/atos-avmt). Includes editable apple and book recipes, a proposed ink-inspired palette, and a Blender 4.x renderer for static GLBs. Use the shared Web 3D skills above for batch exports, material checks and browser previews.
-
-```sh
-npx skills add oscoDOTblog/osco-skills --skill build-avmt-objects
-```
-
-Example request with Astra 6.3 High selected in your client
-
-> Use $build-avmt-objects to make 水 and 茶 as a matched pair. Show how a learner can tell them apart without color or text. Deliver editable Blender files, GLBs and transparent cards for review.
-
-| 苹果 | 书 |
+| Skill | Use it to |
 | --- | --- |
-| ![Apple with a folded leaf](skills/web-3d/build-avmt-objects/assets/apple.png) | ![Indigo thread-bound book](skills/web-3d/build-avmt-objects/assets/book.png) |
+| [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
+
+## Adding or moving a skill
+
+Skills live in `skills/<group>/<name>/`. Put a new one in the group that fits and add one row to its table. Keep the details in its `SKILL.md`. Skill names must stay the same when they move, because installs use the name.
+
+Previously `sao-ux-web`: use `sao-main-menu-web`.

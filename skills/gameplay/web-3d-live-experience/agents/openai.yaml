@@ -1,0 +1,6 @@
+interface:
+  display_name: "Web 3D Live Experience"
+  short_description: "Build gameplay, multiplayer and live data for web 3D"
+  default_prompt: "Use $web-3d-live-experience to plan the multiplayer, live data and player assists for this three.js game."
+policy:
+  allow_implicit_invocation: true

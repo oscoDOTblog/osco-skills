@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manga arcade sample</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/latin-800-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/latin-900-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/latin-400.css">
+<link rel="stylesheet" href="manga-arcade.css">
+<style>
+	body { margin: 0; min-height: 100vh; }
+	main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2.5rem; max-width: 1040px; margin: auto; padding: 2rem 1.5rem 3rem; align-items: start; }
+	header { grid-column: 1 / -1; }
+	.stats { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body class="manga">
+<main>
+	<header class="ma-burst" style="justify-self: start"><h1 class="ma-title">Night Courier</h1></header>
+	<nav aria-label="Main menu">
+		<ul class="ma-menu">
+			<li><button class="ma-plate" aria-current="true">Start delivery</button></li>
+			<li><button class="ma-plate">Time trial</button></li>
+			<li><button class="ma-plate">Workshop</button></li>
+			<li><button class="ma-plate" disabled>VR mode (no headset)</button></li>
+			<li><button class="ma-plate">Settings</button></li>
+		</ul>
+	</nav>
+	<section class="ma-card" aria-label="Current run">
+		<div class="stats"><div><p class="ma-label">Speed</p><span class="ma-number">128</span> <span class="ma-tag">km/h</span></div><span class="ma-tag">x3 chain</span></div>
+		<p class="ma-label">Boost</p>
+		<div class="ma-meter" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" style="--value: .68"><i></i></div>
+		<p class="ma-note">Hold <span class="ma-tag">Space</span> to slide. Longer slides fill the boost bar.</p>
+		<div class="ma-row"><button class="ma-plate is-primary">Go</button><button class="ma-plate">Back</button></div>
+	</section>
+</main>
+</body>
+</html>
