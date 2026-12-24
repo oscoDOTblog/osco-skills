@@ -8,7 +8,7 @@ npx skills add oscoDOTblog/osco-skills --skill <name>
 
 You can list several names after `--skill`. Install only what a project needs, because every installed skill adds to what the agent reads.
 
-**Jump to:** [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [AI workflows](#ai-workflows)
+**Jump to:** [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [Store release](#store-release) · [AI workflows](#ai-workflows)
 
 ## Web styles
 
@@ -52,6 +52,12 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [web-3d-perf-budget](skills/performance-hosting/web-3d-perf-budget/SKILL.md) | Set speed and size limits, and fix a slow 3D app |
 | [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an app online with S3, CloudFront, Cloudflare and GitHub Actions |
+
+## Store release
+
+| Skill | Use it to |
+| --- | --- |
+| [make-quest-dlc-art](skills/store-release/make-quest-dlc-art/SKILL.md) | Make the logo, icon, covers and hero image for a Meta Quest add-on |
 
 ## AI workflows
 
