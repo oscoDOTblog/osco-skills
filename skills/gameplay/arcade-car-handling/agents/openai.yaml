@@ -1,0 +1,6 @@
+interface:
+  display_name: "Arcade Car Handling"
+  short_description: "Draft: forgiving cars that never spin out"
+  default_prompt: "Use $arcade-car-handling to make this game's car easier to control at high speed."
+policy:
+  allow_implicit_invocation: true

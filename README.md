@@ -43,7 +43,8 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [add-tilt-controls](skills/gameplay/add-tilt-controls/SKILL.md) | Steer by tilting a phone, with an on-screen fallback |
 | [build-vr-cockpit](skills/gameplay/build-vr-cockpit/SKILL.md) (draft) | Build a seated VR cockpit with a grabbable wheel and levers |
-| [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits or roads with a racing line and computer rivals |
+| [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits, roads or highways with traffic and computer rivals |
+| [arcade-car-handling](skills/gameplay/arcade-car-handling/SKILL.md) (draft) | Make cars forgiving and hard to lose control of |
 | [web-3d-live-experience](skills/gameplay/web-3d-live-experience/SKILL.md) | Plan game feel, multiplayer, live data and sharing |
 
 ## Performance and hosting

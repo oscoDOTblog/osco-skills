@@ -316,20 +316,22 @@ export class RaceTrack {
 	/**
 	 * Triangles for a ribbon that follows the road: the surface, a painted line,
 	 * a kerb or a verge. Edges are metres right of centre. Build long tracks in
-	 * pieces with start and end, so off-screen parts can be skipped.
+	 * pieces with start and end, so off-screen parts can be skipped. For a wall,
+	 * use the same left and right and a different liftRight.
 	 */
-	ribbon( { left = - this.width / 2, right = this.width / 2, lift = 0, start = 0, end = this.length, step = 2 } = {} ) {
+	ribbon( { left = - this.width / 2, right = this.width / 2, lift = 0, liftRight = lift, start = 0, end = this.length, step = 2 } = {} ) {
 
 		const rows = Math.max( 1, Math.ceil( ( end - start ) / step ) );
 		const position = new Float32Array( ( rows + 1 ) * 6 ), uv = new Float32Array( ( rows + 1 ) * 4 ), index = new Uint32Array( rows * 6 );
+		const across = Math.hypot( right - left, liftRight - lift ) || 1;
 		for ( let r = 0; r <= rows; r ++ ) {
 
 			const s = start + ( end - start ) * r / rows;
-			for ( const [ c, side ] of [ [ 0, left ], [ 1, right ] ] ) {
+			for ( const [ c, side, up ] of [ [ 0, left, lift ], [ 1, right, liftRight ] ] ) {
 
 				const p = this.at( s, side );
-				position.set( [ p.x, p.y + lift, p.z ], ( r * 2 + c ) * 3 );
-				uv.set( [ c, s / ( right - left ) ], ( r * 2 + c ) * 2 );
+				position.set( [ p.x, p.y + up, p.z ], ( r * 2 + c ) * 3 );
+				uv.set( [ c, s / across ], ( r * 2 + c ) * 2 );
 
 			}
 
@@ -338,6 +340,32 @@ export class RaceTrack {
 		}
 
 		return { position, uv, index };
+
+	}
+
+	/** Lane markings as one set of triangles, in the same form as ribbon(). */
+	dashes( { side = 0, thickness = 0.15, dash = 6, gap = 10, lift = 0.02, start = 0, end = this.length } = {} ) {
+
+		const position = [], uv = [], index = [];
+		for ( let s = start; s + dash <= end; s += dash + gap ) {
+
+			const r = this.ribbon( { left: side - thickness / 2, right: side + thickness / 2, lift, start: s, end: s + dash, step: 3 } );
+			const base = position.length / 3;
+			position.push( ...r.position );
+			uv.push( ...r.uv );
+			for ( const i of r.index ) index.push( base + i );
+
+		}
+
+		return { position: new Float32Array( position ), uv: new Float32Array( uv ), index: new Uint32Array( index ) };
+
+	}
+
+	/** Middle of each lane, in metres right of centre, left to right. */
+	lanes( count, { shoulder = 1 } = {} ) {
+
+		const wide = ( this.width - shoulder * 2 ) / count;
+		return Array.from( { length: count }, ( _, i ) => ( i - ( count - 1 ) / 2 ) * wide );
 
 	}
 
@@ -360,6 +388,7 @@ export function seeded( seed ) {
 
 export const STYLES = {
 	technical: { straight: [ 40, 130 ], radius: [ 22, 70 ], turn: [ 35, 110 ], hairpins: 0.18, grade: [ - 0.08, - 0.03 ], spread: 80 },
+	highway: { straight: [ 200, 600 ], radius: [ 260, 700 ], turn: [ 12, 42 ], hairpins: 0, grade: [ - 0.025, 0.025 ], spread: 60 },
 	flowing: { straight: [ 90, 300 ], radius: [ 90, 320 ], turn: [ 15, 65 ], hairpins: 0, grade: [ - 0.04, 0.03 ], spread: 65 }
 };
 
