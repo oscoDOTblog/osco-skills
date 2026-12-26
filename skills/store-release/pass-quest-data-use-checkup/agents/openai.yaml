@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pass Quest Data Use Checkup"
+  short_description: "Get Meta's approval for in-app purchases"
+  default_prompt: "Use $pass-quest-data-use-checkup to prepare this game's privacy policy and Data Use Checkup answers for in-app purchases."
+policy:
+  allow_implicit_invocation: true

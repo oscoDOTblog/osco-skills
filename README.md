@@ -60,6 +60,7 @@ Controls, tracks, and what players do.
 | [make-quest-dlc-art](skills/store-release/make-quest-dlc-art/SKILL.md) | Make the logo, icon, covers and hero image for a Meta Quest add-on |
 | [take-quest-screenshots](skills/store-release/take-quest-screenshots/SKILL.md) | Take the five store screenshots for an IWSDK game |
 | [make-quest-trailer](skills/store-release/make-quest-trailer/SKILL.md) | Film, plan and edit a trailer, including your own recordings |
+| [pass-quest-data-use-checkup](skills/store-release/pass-quest-data-use-checkup/SKILL.md) | Get Meta's approval for in-app purchases: privacy policy, form answers and checks |
 
 ## AI workflows
 
