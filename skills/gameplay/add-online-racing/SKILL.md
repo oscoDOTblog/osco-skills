@@ -21,7 +21,7 @@ Stop after any step: ghosts need no server, the leaderboard needs no rooms. The 
 
 ## 1. Put the physics into a sim
 
-Write one file without graphics that exports `sim` and `setups`. The contract is at the top of [replay.mjs](scripts/replay.mjs), the smallest example is [the demo's](assets/demo/sim.mjs), and [arcade-car-sim.mjs](assets/arcade-car-sim.mjs) wraps the car of arcade-car-handling on a track of build-race-tracks.
+Write one file without graphics that exports `sim` and `setups`. The contract is at the top of [replay.mjs](scripts/replay.mjs), the smallest example is [the demo's](assets/demo/sim.mjs), and [arcade-car-sim.mjs](assets/arcade-car-sim.mjs) wraps the car of arcade-car-handling on a track of build-race-tracks, if those skills are available.
 
 - **Steps of equal length.** `replay.mjs` makes them. The physics must not see the frame time.
 - **Everything that can change the drive is an input or part of the setup:** steering help, automatic braking, the chosen car.
