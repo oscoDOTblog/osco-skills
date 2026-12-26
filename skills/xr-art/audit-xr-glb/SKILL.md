@@ -14,7 +14,7 @@ This skill covers individual model files. For frame time, whole-scene limits or 
 node "$SKILL/scripts/glb-budget.mjs" lod0.glb lod1.glb --per-file --max-tris 5000 --max-draws 4
 ```
 
-Use --per-file for LOD levels or unrelated models. Omit it when the files load together and share one limit. Take limits from the project. The numbers above are examples. Exit 1 means over a limit and 2 means unreadable input. For CI, copy the script into the project and run it there.
+Use --per-file for LOD levels or unrelated models. Omit it when the files load together and share one limit. Take limits from the project. The numbers above are examples. Counts are for one eye, so double them before comparing with web-3d-perf-budget's Quest limits. Exit 1 means over a limit and 2 means unreadable input. For CI, copy the script into the project and run it there.
 
 3. For ordinary self-contained GLBs run the browser preview, scripts/check.py with scripts/render.js in the same directory. Use a trusted local Three.js installation, Python Playwright and Chromium with WebGL. Pass --browser with a Chromium executable if Playwright has no bundled browser. If needed use a disposable environment with the project's pinned Three.js version. Keep project dependencies unchanged during standalone inspection.
 
