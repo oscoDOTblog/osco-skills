@@ -2,14 +2,21 @@ async ({url, shots}) => {
   const T = await import("three")
   const {GLTFLoader} = await import("/examples/jsm/loaders/GLTFLoader.js")
   const {RoomEnvironment} = await import("/examples/jsm/environments/RoomEnvironment.js")
-  const model = (await new GLTFLoader().loadAsync(url)).scene
+  const {KTX2Loader} = await import("/examples/jsm/loaders/KTX2Loader.js")
+  const {MeshoptDecoder} = await import("/examples/jsm/libs/meshopt_decoder.module.js")
+  const renderer = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true})
+  const ktx2 = new KTX2Loader().setTranscoderPath("/examples/jsm/libs/basis/").detectSupport(renderer)
+  const model = (await new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder).loadAsync(url)).scene
   model.updateMatrixWorld(true)
 
   // World-space vertices, so framing follows the real outline and not a loose box.
-  const points = [], materials = new Set(), v = new T.Vector3()
+  const points = [], materials = new Set(), pictures = new Map(), v = new T.Vector3()
   model.traverse(o => {
     if (!o.isMesh) return
-    for (const m of [].concat(o.material)) materials.add(m)
+    for (const m of [].concat(o.material)) {
+      materials.add(m)
+      for (const t of Object.values(m)) if (t?.isTexture && t.image) pictures.set(t.source.uuid, t.image.width * t.image.height)
+    }
     const p = o.geometry.attributes.position
     const copies = o.isInstancedMesh ? o.count : 1
     const step = Math.max(1, Math.floor(p.count * copies / 200000))
@@ -28,7 +35,6 @@ async ({url, shots}) => {
   const radius = size.length() / 2
   if (!(radius > 0 && Number.isFinite(radius))) throw Error("The model has no visible geometry")
 
-  const renderer = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true})
   renderer.toneMapping = T.NeutralToneMapping
   renderer.shadowMap.enabled = true
   const scene = new T.Scene()
@@ -82,6 +88,8 @@ async ({url, shots}) => {
     renderer.render(scene, camera)
     images.push(renderer.domElement.toDataURL("image/png").split(",")[1])
   }
-  return {images, triangles, drawCalls: calls, materials: materials.size,
+  const texels = [...pictures.values()].reduce((a, b) => a + b, 0)
+  return {images, triangles, drawCalls: calls, materials: materials.size, textures: pictures.size, texels,
+    seeThrough: [...materials].filter(m => m.transparent || m.transmission > 0).map(m => m.name || "unnamed"),
     metres: size.toArray().map(n => +n.toFixed(3))}
 }

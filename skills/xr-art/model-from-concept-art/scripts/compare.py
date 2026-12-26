@@ -7,13 +7,18 @@
 
 Needs Python Playwright, Pillow, Chromium or Chrome, and a local three package.
 """
-import argparse, base64, io, json, shutil, sys
+import argparse, base64, io, json, math, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 
 HERE = Path(__file__).parent
 PAPER, INK, OUTLINE = (52, 58, 70), (236, 238, 242), (255, 45, 149)
 PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
+SERVED = {".js": "text/javascript", ".wasm": "application/wasm"}
+SCENE = dict(maxTriangles=750_000, maxDrawCalls=200)  # Quest, both eyes, from web-3d-perf-budget
+LIMITS = dict(maxTriangles=("triangles", "triangles"), maxDrawCalls=("drawCalls", "draw calls"),
+              maxTextureMB=("textureMB", "MB of textures as KTX2"), maxSeeThrough=("seeThroughCount", "see-through materials"))
+QUEST_3_PIXEL = math.radians(1 / 25)  # about 25 pixels per degree
 
 
 class Problem(Exception):
@@ -40,8 +45,8 @@ def render(glb, shots, three, browser):
             route.fulfill(body=page_html, content_type="text/html")
         elif path == "model.glb":
             route.fulfill(path=str(glb), content_type="model/gltf-binary")
-        elif file.is_relative_to(three) and file.suffix == ".js" and file.is_file():
-            route.fulfill(path=str(file), content_type="text/javascript")
+        elif file.is_relative_to(three) and file.suffix in SERVED and file.is_file():
+            route.fulfill(path=str(file), content_type=SERVED[file.suffix])
         else:
             route.abort()
 
@@ -100,15 +105,39 @@ def grid(cells, columns, gap=10):
     return out
 
 
-def load_target(path):
+def read_json(path):
     try:
-        t = json.loads(path.read_text())
+        data = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as e:
         raise Problem(f"Could not read {path}: {e}")
+    if not isinstance(data, dict):
+        raise Problem(f"{path} should hold one JSON object")
+    return data
+
+
+def with_project(t, path):
+    """Fill in what the target leaves out from the project's settings for this role."""
+    if not t.get("project"):
+        t["scene"] = {**SCENE, **t.get("scene", {})}
+        return t
+    file = path.parent / t["project"]
+    project = read_json(file)
+    rounds = project.get("concepts", {}).get("rounds", [1])
+    if not rounds or not all(type(n) is int and n > 0 for n in rounds):
+        raise Problem(f"concepts.rounds in {file.name} should list the pictures per round, such as [4, 3, 1]")
+    roles = project.get("roles", {})
+    if roles and t.get("role") not in roles:
+        raise Problem(f"Set role in {path.name} to one of: {', '.join(roles)}")
+    return {**roles.get(t.get("role"), {}), **t, "scene": {**SCENE, **project.get("scene", {})}}
+
+
+def load_target(path):
+    t = with_project(read_json(path), path)
     image = path.parent / t.get("concept", "")
     if not image.is_file():
         raise Problem(f"The concept image {image} doesn't exist. The path is relative to {path.name}")
-    art = ImageOps.exif_transpose(Image.open(image)).convert("RGB")
+    art = ImageOps.exif_transpose(Image.open(image)).convert("RGBA")
+    art = Image.alpha_composite(Image.new("RGBA", art.size, PAPER + (255,)), art).convert("RGB")
     crop = t.get("crop", [0, 0, 1, 1])
     if len(crop) != 4 or not (0 <= crop[0] < crop[2] <= 1 and 0 <= crop[1] < crop[3] <= 1):
         raise Problem("crop must be [left, top, right, bottom] as fractions from 0 to 1")
@@ -201,15 +230,19 @@ def cmd_round(a):
         sheet.paste(below, (0, top.height - 10))
     sheet.paste(top, (0, 0))
     sheet.save(folder / "sheet.png")
-    limits = dict(triangles="maxTriangles", drawCalls="maxDrawCalls")
-    over = [f"{report[k]} {n}, limit {t[m]}" for (k, m), n in zip(limits.items(), ("triangles", "draw calls"))
-            if t.get(m) and report.get(k, 0) > t[m]]
+    if "texels" in report:
+        # Mipmaps add a third. KTX2 takes about 1 byte per pixel on the GPU, PNG and JPEG take 4.
+        report["textureMB"] = round(report["texels"] * 4 / 3 / 2**20, 1)
+        report["seeThroughCount"] = len(report["seeThrough"])
+    over = [f"{report[k]} {label}, limit {t[limit]}" for limit, (k, label) in LIMITS.items()
+            if t.get(limit) is not None and report.get(k, 0) > t[limit]]
     (folder / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"Round {number}: open {folder / 'sheet.png'}")
     if "triangles" in report:
         change = f" ({report['triangles'] - last['triangles']:+d})" if last and "triangles" in last else ""
         print(f"{report['triangles']} triangles{change}, {report['drawCalls']} draw calls, "
               f"{report['materials']} materials, {' x '.join(map(str, report['metres']))} m (width x height x depth)")
+        print_quest(t, report)
     if t.get("mustHave"):
         print("Answer yes or no for each, from the sheet:")
         for i, line in enumerate(t["mustHave"], 1):
@@ -217,6 +250,23 @@ def cmd_round(a):
     if over:
         print("OVER THE LIMIT: " + "; ".join(over), file=sys.stderr)
     return int(bool(over))
+
+
+def print_quest(t, report):
+    copies, scene = t.get("copies", 1), t["scene"]
+    calls = report["drawCalls"] * 2 * (1 if t.get("instanced") else copies)
+    triangles = report["triangles"] * 2 * copies
+    print(f"Quest, {copies} in view, both eyes: {calls} of {scene['maxDrawCalls']} draw calls "
+          f"({calls / scene['maxDrawCalls']:.0%}), {triangles} of {scene['maxTriangles']} triangles "
+          f"({triangles / scene['maxTriangles']:.0%})")
+    if report["textures"]:
+        print(f"{report['textures']} textures: {report['textureMB']} MB in memory as KTX2, "
+              f"{report['textureMB'] * 4:.1f} MB if left as PNG or JPEG")
+    if report["seeThrough"]:
+        print(f"See-through, so slow on a headset: {', '.join(report['seeThrough'])}")
+    if t.get("viewFrom"):
+        print(f"From {t['viewFrom']} m, one Quest 3 pixel covers {t['viewFrom'] * QUEST_3_PIXEL * 1000:.1f} mm. "
+              "Smaller details won't show")
 
 
 def cmd_colors(a):

@@ -26,15 +26,38 @@ A complete look for menus, dashboards and pages.
 
 Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 
+**Which one do I use?**
+
+| You want to | Start with |
+| --- | --- |
+| Turn a picture or idea into an object | model-from-concept-art |
+| Make a simple prop without a picture to match | build-xr-assets |
+| Set the look of a game, or check that new models fit it | direct-xr-art |
+| Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
+| Make a word for A Very Mandarin Time | build-avmt-objects, which runs the others |
+
+The four that work together on one object:
+
+```sh
+npx skills add oscoDOTblog/osco-skills --skill model-from-concept-art direct-xr-art build-xr-assets audit-xr-glb
+```
+
+Each project sets its own number of concept rounds and its Meta Quest limits in one [project.json](skills/xr-art/model-from-concept-art/assets/project.json).
+
 | Skill | Use it to |
 | --- | --- |
 | [direct-xr-art](skills/xr-art/direct-xr-art/SKILL.md) | Decide how a set of 3D assets should look, and check new ones match |
 | [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
 | [model-from-concept-art](skills/xr-art/model-from-concept-art/SKILL.md) | Turn concept art into a 3D model, refined in rounds until it matches |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
-| [build-avmt-objects](skills/xr-art/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props and matching cards for A Very Mandarin Time |
 | [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
 | [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
+
+### For one project
+
+| Skill | Use it to |
+| --- | --- |
+| [build-avmt-objects](skills/xr-art/avmt/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props and matching cards for A Very Mandarin Time |
 
 ## Gameplay
 
@@ -71,6 +94,6 @@ Controls, tracks, and what players do.
 
 ## Adding or moving a skill
 
-Skills live in `skills/<group>/<name>/`. Put a new one in the group that fits and add one row to its table. Keep the details in its `SKILL.md`. Skill names must stay the same when they move, because installs use the name.
+Skills live in `skills/<group>/<name>/`, or `skills/<group>/<project>/<name>/` when only one project needs them. Put a new one in the group that fits and add one row to its table. Never put a skill inside another skill's folder, because the installer then hides it. Keep the details in its `SKILL.md`. Skill names must stay the same when they move, because installs use the name.
 
 Previously `sao-ux-web`: use `sao-main-menu-web`.
