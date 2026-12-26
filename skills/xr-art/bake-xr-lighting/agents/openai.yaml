@@ -1,0 +1,6 @@
+interface:
+  display_name: "Bake XR Lighting"
+  short_description: "Soft shadows and bounced light at almost no cost"
+  default_prompt: "Use $bake-xr-lighting to bake the light of this scene and light the player's hands with it."
+policy:
+  allow_implicit_invocation: true
