@@ -57,7 +57,7 @@ Write each must-have so the answer is a plain yes or no. "Hood lifted at the fro
 
 ## 3. Block it in and match the camera
 
-Build the object from a few plain shapes at real size. Use build-xr-assets for the recipe and export if it's available. The front faces +Z in the GLB, which is -Y in Blender. Then find the angle:
+Build the object from a few plain shapes at real size. For the recipe and export, use build-xr-assets for simple props or build-xr-hero-assets for detailed objects seen up close, if they're available. The front faces +Z in the GLB, which is -Y in Blender. Then find the angle:
 
 ```sh
 python3 "$SKILL/scripts/compare.py" views blockout.glb --out views.png
