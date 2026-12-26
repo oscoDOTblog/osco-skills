@@ -32,6 +32,7 @@ Implementation notes for each technique in the skill. APIs move quickly in three
 
 - KTX2 (Basis Universal) stays compressed on the GPU, which cuts VRAM and avoids the main-thread decode stalls that PNG and JPEG cause at load time.
 - Convert with glTF Transform: `npx @gltf-transform/cli etc1s in.glb out.glb` for color maps, `uastc` for normal maps. Both need the KTX-Software `ktx` CLI installed.
+- Compress models before they go into the app. IWSDK copies files from `public/` as they are. Its older `@iwsdk/vite-plugin-gltf-optimizer` skips KTX2 with only a warning if `ktx` isn't installed, including on a build server.
 - Load with `KTX2Loader`: set the transcoder path and call `detectSupport(renderer)` before loading.
 - Compress geometry with Meshopt (`EXT_meshopt_compression`) or Draco, and check the decoder's size against what it saves.
 
