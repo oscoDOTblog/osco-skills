@@ -1,0 +1,6 @@
+interface:
+  display_name: "Playtest Web Game"
+  short_description: "A robot that plays a 3D game and flags glitches"
+  default_prompt: "Use $playtest-web-game to drive my game to the finish and show me every place that looks wrong."
+policy:
+  allow_implicit_invocation: true
