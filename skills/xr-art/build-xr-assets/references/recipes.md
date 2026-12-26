@@ -1,6 +1,6 @@
 # Authoring recipes
 
-Use Blender 4.x. Copy the following pattern into the editable project recipe and adapt scale, shape, style and behavior to the actual request. Keep dimensions and anchors outside the level-specific mesh construction.
+Use Blender 4.x or later. Copy the following pattern into the editable project recipe and adapt scale, shape, style and behavior to the actual request. Keep dimensions and anchors outside the level-specific mesh construction.
 
 ```python
 import bpy
@@ -14,7 +14,9 @@ def build(level, rng):
             obj.data.materials.append(mat)
     def surface(name,color):
         m=bpy.data.materials.new(name)
-        m.diffuse_color=(*color,1)
+        m.use_nodes=True
+        shader=m.node_tree.nodes['Principled BSDF']
+        shader.inputs['Base Color'].default_value=(*color,1)
         return m
     wood=surface('walnut',(.16,.052,.021))
     brass=surface('brass',(.83,.41,.075))
@@ -27,6 +29,8 @@ def build(level, rng):
         bpy.ops.object.empty_add(type='PLAIN_AXES',location=(0,0,z))
         bpy.context.object.name='SOCKET_'+name
 ```
+
+Set colors on the Principled BSDF node as above. Blender 5 ignores `diffuse_color` when it exports, so the model comes out gray.
 
 This is a small interface example. Refine silhouettes, material response, rings, bevels, wear placement, asymmetric details and palm clearance to suit the brief. Hide the proxy collection for authoring previews. The saved Blender source includes proxies. Each export separates them.
 
