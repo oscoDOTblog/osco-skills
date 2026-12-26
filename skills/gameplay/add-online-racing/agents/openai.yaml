@@ -1,0 +1,6 @@
+interface:
+  display_name: "Add Online Racing"
+  short_description: "Ghosts, a checked leaderboard and two-player races"
+  default_prompt: "Use $add-online-racing to add ghosts and a cheat-resistant leaderboard to my racing game."
+policy:
+  allow_implicit_invocation: true
