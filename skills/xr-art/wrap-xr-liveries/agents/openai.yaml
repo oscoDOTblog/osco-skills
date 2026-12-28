@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wrap XR Liveries"
+  short_description: "Paint liveries and decals onto vehicles, and swap them"
+  default_prompt: "Use $wrap-xr-liveries to paint this artwork onto my car and make the livery swappable."
+policy:
+  allow_implicit_invocation: true
