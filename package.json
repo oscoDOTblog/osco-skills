@@ -1,0 +1,30 @@
+{
+  "name": "osco-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config website/vite.config.ts",
+    "build": "vue-tsc --noEmit -p website/tsconfig.json && vite build --config website/vite.config.ts",
+    "preview": "vite preview --config website/vite.config.ts",
+    "test": "python3 workflows/check.py && node --test website/tests/*.test.mjs",
+    "predev": "node website/catalog.mjs",
+    "prebuild": "node website/catalog.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@lucide/vue": "1.96.0",
+    "three": "0.180.0",
+    "vue": "3.5.48",
+    "vue-router": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vue-tsc": "3.4.5",
+    "yaml": "2.9.1"
+  }
+}

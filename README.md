@@ -1,5 +1,7 @@
 # OSCO Skills
 
+[Website setup and preview](website/README.md)
+
 Install any skill by name:
 
 ```sh
