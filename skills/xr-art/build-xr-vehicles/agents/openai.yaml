@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build XR Vehicles"
+  short_description: "Model a car and check its dimensions and wheel pivots"
+  default_prompt: "Use $build-xr-vehicles to build an editable sedan from these reference views."
