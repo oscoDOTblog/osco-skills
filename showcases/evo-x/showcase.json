@@ -9,6 +9,44 @@
     "v4-near"
   ],
   "workflow": "xr-vehicle-production",
+  "references": {
+    "title": "Where we started",
+    "note": "The in-game screenshots this project began with. The character on the car is Hoshimi Miyabi by HoYoverse.",
+    "images": [
+      {
+        "file": "reference-1.webp",
+        "alt": "Front of the car in the garage"
+      },
+      {
+        "file": "reference-2.webp",
+        "alt": "Left side"
+      },
+      {
+        "file": "reference-3.webp",
+        "alt": "Right side"
+      },
+      {
+        "file": "reference-4.webp",
+        "alt": "Rear, seen from the right"
+      },
+      {
+        "file": "reference-5.webp",
+        "alt": "Rear"
+      },
+      {
+        "file": "reference-6.webp",
+        "alt": "Rear, seen from the left"
+      },
+      {
+        "file": "reference-7.webp",
+        "alt": "Left side and roof from above"
+      },
+      {
+        "file": "reference-8.webp",
+        "alt": "Right side and roof from above"
+      }
+    ]
+  },
   "branches": [
     {
       "id": "astra",

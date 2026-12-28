@@ -26,6 +26,7 @@ export function studies() {
       ...(branch(m)?.finishes ?? study.finishes ?? []).flatMap((f) => [m.id + '-' + f.id + '.webp', m.id + '-' + f.id + '-gloss.webp']),
       ...(m.relief ? [m.id + '-relief.webp'] : []),
     ])
+    files.push(...(study.references?.images ?? []).map((image) => image.file))
     return { ...study, id, files: files.map((name) => 'studies/' + id + '/' + name) }
   })
 }
