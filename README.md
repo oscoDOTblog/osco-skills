@@ -50,6 +50,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
 | [bake-xr-lighting](skills/xr-art/bake-xr-lighting/SKILL.md) | Bake soft shadows and bounced light, also for things that move |
 | [model-from-concept-art](skills/xr-art/model-from-concept-art/SKILL.md) | Turn concept art into a 3D model, refined in rounds until it matches |
+| [build-xr-vehicles](skills/xr-art/build-xr-vehicles/SKILL.md) | Build a measured sport sedan with steering pivots and check the exported wheels |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
 | [build-xr-hero-assets](skills/xr-art/build-xr-hero-assets/SKILL.md) | Make a detailed centerpiece model, or shrink a heavy one, and bake it for a headset |
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |

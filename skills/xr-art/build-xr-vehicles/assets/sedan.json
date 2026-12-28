@@ -1,0 +1,12 @@
+{
+  "length": 4.5,
+  "width": 1.81,
+  "height": 1.48,
+  "wheelbase": 2.65,
+  "track": 1.545,
+  "radius": 0.335,
+  "tire_width": 0.235,
+  "paint": [0.47, 0.50, 0.54],
+  "wing": true,
+  "pods": false
+}
