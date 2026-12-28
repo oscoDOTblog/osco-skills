@@ -13,7 +13,7 @@ Draw original glyphs. Use reference images for style only: don't trace or extrac
 
 ## Workflow
 
-1. **Check the starter set.** `assets/glyphs/` has bell, book, calendar, camera, check, chest, clock, cross, crown, cube, flame, gem, headset, heart, home, key, lock, mic, monitor, music, potion, server, shield, tower, and trophy.
+1. **Check the starter set.** `assets/glyphs/` has bell, book, calendar, camera, check, chest, clock, cross, crown, cube, flame, gem, headset, heart, home, key, lock, mic, monitor, music, pot, potion, server, shield, tower, and trophy.
 2. **Draw what's missing** as `<name>.svg` in a glyph folder in the user's project, following the rules below. Open two or three starter glyphs first to match their weight.
 3. **Validate and preview.** Fix everything `--check` reports, then look at the sheet:
 

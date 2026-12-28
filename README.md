@@ -31,7 +31,7 @@ A complete look for menus, dashboards and pages.
 | --- | --- |
 | [manga-arcade-web](skills/design-systems/manga-arcade-web/SKILL.md) | Manga arcade racer: slanted plates, ink borders, orange selected bar |
 | [sao-main-menu-web](skills/design-systems/sao-main-menu-web/SKILL.md) | Sword Art Online launcher: light panels on charcoal, HP-bar statuses |
-| [sao-menu-icons](skills/design-systems/sao-menu-icons/SKILL.md) | Round two-tone SVG icons to match, with 25 starter glyphs |
+| [sao-menu-icons](skills/design-systems/sao-menu-icons/SKILL.md) | Round two-tone SVG icons to match, with 26 starter glyphs |
 | [sao-motion-lab-web](skills/design-systems/sao-motion-lab-web/SKILL.md) | Link Start: near-black or warm ivory, small amber accents |
 | [sway-styling-web](skills/design-systems/sway-styling-web/SKILL.md) | dtp-tunes: quiet charcoal with one hot-pink accent |
 
