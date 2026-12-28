@@ -5,6 +5,7 @@
     python wrap.py guide  car-uv.glb out/guide details.json                  -> blank pictures of every side, to draw on
     python wrap.py apply  car-uv.glb out/heron car-heron.glb                 -> a copy of the model that wears the livery
 
+Layers with "raise" also give _normal.png, so sunken door gaps catch the light. paint takes shade=shade.png, soft shadows on the same UVs.
 material=paint is the default. Give several with commas or a pattern: material=Paint_L,Paint_R or "material=Paint_*". They share one picture.
 Needs numpy, scipy, opencv-python and cairocffi. All sizes are metres on the model. GLB axes: +Z front, +Y up, +X the car's own left."""
 import fnmatch, json, math, os, struct, sys
@@ -126,18 +127,19 @@ def compact(j, blob):
 def apply(src, livery, dst, material="paint"):
     """The livery's pictures inside the GLB, for viewers, audits and cars that never change paint."""
     j, blob = load(src); names = match(j, material); parts(j, blob, material); j.setdefault("images", []); j.setdefault("textures", []); j.setdefault("samplers", []).append(dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)); tex = []
-    for n in ("base", "orm"):
+    for n in ("base", "orm", "normal"):
+        if n == "normal" and not os.path.exists(f"{livery}_normal.png"): continue
         b = open(f"{livery}_{n}.png", "rb").read(); blob += b"\0" * (-len(blob) % 4); j["bufferViews"].append(dict(buffer=0, byteOffset=len(blob), byteLength=len(b))); blob += b; j["images"].append(dict(bufferView=len(j["bufferViews"]) - 1, mimeType="image/png", name=n)); j["textures"].append(dict(sampler=len(j["samplers"]) - 1, source=len(j["images"]) - 1)); tex.append(dict(index=len(j["textures"]) - 1))
-    for i in names: j["materials"][i]["pbrMetallicRoughness"] = dict(baseColorTexture=tex[0], metallicRoughnessTexture=tex[1])
+    for i in names: j["materials"][i]["pbrMetallicRoughness"] = dict(baseColorTexture=tex[0], metallicRoughnessTexture=tex[1]); j["materials"][i].update(dict(normalTexture=tex[2]) if len(tex) > 2 else {})
     save(dst, j, blob); print(dst)
 
 
 # ---------------------------------------------------------------- where every texel sits on the car
 def texels(ps, size):
-    pos = np.full((size, size, 3), np.nan, np.float32); nor = np.zeros((size, size, 3), np.float32); part = np.full((size, size), -1, np.int16); clash = 0
+    pos = np.full((size, size, 3), np.nan, np.float32); nor = np.zeros((size, size, 3), np.float32); part = np.full((size, size), -1, np.int16); tri = np.zeros((size, size), np.int32); clash = 0
     for k, p in enumerate(ps):
         if p["U"] is None: raise SystemExit("wrap: the painted part has no UVs. Run unwrap first")
-        for t in p["T"]:
+        for ti, t in enumerate(p["T"]):
             u = p["U"][t] * size - .5; x0, y0 = np.maximum(np.ceil(u.min(0) - .5), 0).astype(int); x1, y1 = np.minimum(np.floor(u.max(0) + .5), size - 1).astype(int)
             if x1 < x0 or y1 < y0: continue
             (ax, ay), (bx, by), (cx, cy) = u; d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
@@ -145,9 +147,9 @@ def texels(ps, size):
             X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); a = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / d; b = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / d; c = 1 - a - b; low = np.minimum(np.minimum(a, b), c)
             hit = low >= -1e-6; edge = (low >= -.5 / max(1.0, math.sqrt(abs(d)) / 2)) & ~hit & np.isnan(pos[y0:y1 + 1, x0:x1 + 1, 0]); clash += int((hit & (low > .05) & (part[y0:y1 + 1, x0:x1 + 1] >= 0) & (nor[y0:y1 + 1, x0:x1 + 1] != 0).any(-1) & (np.linalg.norm(np.nan_to_num(pos[y0:y1 + 1, x0:x1 + 1]) - (a[..., None] * p["P"][t[0]] + b[..., None] * p["P"][t[1]] + c[..., None] * p["P"][t[2]]), axis=-1) > .05)).sum())
             for h in (edge, hit):
-                w = np.stack([a[h], b[h], c[h]], 1); pos[y0:y1 + 1, x0:x1 + 1][h] = w @ p["P"][t]; nor[y0:y1 + 1, x0:x1 + 1][h] = w @ p["N"][t]; part[y0:y1 + 1, x0:x1 + 1][h] = k
+                w = np.stack([a[h], b[h], c[h]], 1); pos[y0:y1 + 1, x0:x1 + 1][h] = w @ p["P"][t]; nor[y0:y1 + 1, x0:x1 + 1][h] = w @ p["N"][t]; part[y0:y1 + 1, x0:x1 + 1][h] = k; tri[y0:y1 + 1, x0:x1 + 1][h] = ti
     if clash > size: print(f"WARNING: {clash} texels are shared by different places, probably mirrored UVs. Lettering will come out backwards on one side. Run unwrap")
-    return pos, nor / (np.linalg.norm(nor, axis=-1, keepdims=True) + 1e-9), part
+    return pos, nor / (np.linalg.norm(nor, axis=-1, keepdims=True) + 1e-9), part, tri
 
 
 # ---------------------------------------------------------------- drawing
@@ -157,12 +159,13 @@ def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2
 
 class Side:
     """A flat picture of one side in metres. Colour and gloss are drawn together."""
-    def __init__(s, box, ppm): s.box, s.ppm = box, ppm; s.w, s.h = (int(math.ceil((box[i + 2] - box[i]) * ppm)) for i in (0, 1)); s.surf = [C.ImageSurface(C.FORMAT_ARGB32, s.w, s.h) for _ in range(2)]
+    def __init__(s, box, ppm): s.box, s.ppm = box, ppm; s.w, s.h = (int(math.ceil((box[i + 2] - box[i]) * ppm)) for i in (0, 1)); s.surf = [C.ImageSurface(C.FORMAT_ARGB32, s.w, s.h) for _ in range(3)]
 
     def pens(s, L):
         for k, f in enumerate(s.surf):
+            if k == 2 and "raise" not in L: continue
             c = C.Context(f); c.scale(s.ppm, -s.ppm); c.translate(-s.box[0], -s.box[3]); c.set_line_join(C.LINE_JOIN_ROUND); c.set_line_cap(C.LINE_CAP_ROUND)
-            yield k, c, (lambda key="color": rgb(L.get(key, "#ffffff")) if k == 0 else [1.0, L.get("rough", .35), L.get("metal", 0.0)])
+            yield k, c, (lambda key="color": rgb(L.get(key, "#ffffff")) if k == 0 else [1.0, L.get("rough", .35), L.get("metal", 0.0)] if k == 1 else [min(1, max(0, .5 + L["raise"] / 20))] * 3)
 
     def draw(s, L, flip, folder):
         g = -1 if flip else 1
@@ -211,8 +214,8 @@ def path(c, pts, r, closed):
 
 
 # ---------------------------------------------------------------- paint
-def paint(src, out, files, material="paint", size=2048, guide=False):
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); j, blob = load(src); ps = parts(j, blob, material); pos, nor, part = texels(ps, size); on = part >= 0; V = pos[on]; N = nor[on]; K = part[on]
+def paint(src, out, files, material="paint", size=2048, guide=False, shade=None):
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); j, blob = load(src); ps = parts(j, blob, material); pos, nor, part, tri = texels(ps, size); on = part >= 0; V = pos[on]; N = nor[on]; K = part[on]
     names = [p["name"] for p in ps]; docs = [(json.load(open(f)), os.path.dirname(os.path.abspath(f))) for f in files]; layers = sorted(((L, d) for D, d in docs for L in D["layers"]), key=lambda q: q[0].get("over", 0)); allP = np.concatenate([p["P"] for p in ps])
     col = np.full((len(V), 3), .5, np.float32); orm = np.tile(np.float32([1, .35, 0]), (len(V), 1)); r = np.random.default_rng(1)
     for L, _ in layers:                                                              # colour that follows the body: solid or fading
@@ -221,7 +224,7 @@ def paint(src, out, files, material="paint", size=2048, guide=False):
         if L["type"] == "fade": t = smooth(L["from"], L["to"], V[:, "xyz".index(L.get("axis", "y"))])[:, None]; c = c * (1 - t) + np.array(rgb(L["color2"])) * t; c = c[m]
         col[m] = c; orm[m] = [1, L.get("rough", .35), L.get("metal", 0)]
         if L.get("flake"): col[m] *= 1 + L["flake"] * r.standard_normal((m.sum(), 1)).clip(-2, 2)
-    ppm = max(500, size / 4); own = np.isin(K, [i for i, n in enumerate(names) if n in docs[0][0].get("parts", names)]); face = np.stack([N @ np.array(VIEWS[v][0], float) for v in ORDER], 1); flat = {}
+    ppm = max(500, size / 4); own = np.isin(K, [i for i, n in enumerate(names) if n in docs[0][0].get("parts", names)]); face = np.stack([N @ np.array(VIEWS[v][0], float) for v in ORDER], 1); flat = {}; bumps = np.zeros((len(V), 3), np.float32); relief = not guide and any("raise" in L for L, _ in layers)
     for level in sorted({L.get("over", 0) for L, _ in layers}):                      # artwork first on every side, then what lies above it: windows, lamps, seams
         for i, v in enumerate(ORDER):
             todo = [q for q in layers if q[0].get("over", 0) == level and q[0]["type"] not in ("fill", "fade") and v in np.atleast_1d(q[0]["on"])]
@@ -232,8 +235,17 @@ def paint(src, out, files, material="paint", size=2048, guide=False):
             if guide: continue
             rest = np.delete(face, i, 1).max(1); a = own * (smooth(.22, .30, face[:, i]) if level < 1 else smooth(-.09, -.03, face[:, i] - rest))      # artwork wraps round corners, windows and lamps stay on their own side
             k = a > 0; x, y = ((V[k] @ rt - box[0]) * ppm - .5).astype(np.float32), ((box[3] - V[k] @ up) * ppm - .5).astype(np.float32)
+            if relief:
+                S.surf[2].flush(); im = np.frombuffer(S.surf[2].get_data(), np.uint8).reshape(S.h, S.surf[2].get_stride())[:, :S.w * 4].reshape(S.h, S.w, 4).astype(np.float32); hgt = cv2.GaussianBlur((im[..., 0] - im[..., 3] * .5) * (20e-3 / 255), (0, 0), 1.7 * ppm / 450); gx, gy = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, scale=ppm / 8), -cv2.Sobel(hgt, cv2.CV_32F, 0, 1, scale=ppm / 8)
+                g = grab(np.dstack([gx, gy, gx, gy]), x, y); bumps[k] += (g[:, :1] * rt + g[:, 1:2] * up) * a[k, None]
             for q, f in ((col, S.surf[0]), (orm, S.surf[1])):
                 f.flush(); im = np.frombuffer(f.get_data(), np.uint8).reshape(S.h, f.get_stride())[:, :S.w * 4].reshape(S.h, S.w, 4); px = grab(im, x, y) / 255; q[k] = q[k] * (1 - px[:, 3:] * a[k, None]) + px[:, 2::-1] * a[k, None]
+    if relief: normals(f"{out}_normal.png", ps, on, pos, nor, part, tri, bumps, size)
+    elif os.path.exists(f"{out}_normal.png") and not guide: os.remove(f"{out}_normal.png")      # left from an earlier run
+    if shade and not guide:                                                                        # soft shadows baked by the car's own recipe, same UVs
+        a = cv2.imread(shade, cv2.IMREAD_GRAYSCALE)
+        if a is None: raise SystemExit(f"wrap: cannot read {shade}")
+        a = cv2.resize(a, (size, size)); col *= a[on][:, None] / 255
     for v, Ss in flat.items():                                                       # flat proof of each side
         c = C.Context(Ss[0].surf[0]); [(c.set_source_surface(S.surf[0]), c.paint()) for S in Ss[1:]]; Ss[0].surf[0].write_to_png(f"{out}_{v}.png")
     if guide: return
@@ -241,6 +253,18 @@ def paint(src, out, files, material="paint", size=2048, guide=False):
     for q, n in ((col, "base"), (orm, "orm")):
         a = np.zeros((size, size, 3), np.float32); a[on] = q; a = a[near[0], near[1]]; cv2.imwrite(f"{out}_{n}.png", (a[..., ::-1].clip(0, 1) * 255 + .5).astype(np.uint8))
     print(f"{out}_base.png, {100 * on.mean():.0f} % of the picture used")
+
+
+def normals(path, ps, on, pos, nor, part, tri, bumps, size):
+    """Tangent-space normal map (glTF convention) of the raised and sunken layers. Belongs to the car, not to one livery."""
+    N, K, I = nor[on], part[on], tri[on]; U, W = np.zeros_like(N), np.zeros_like(N)
+    for k, p in enumerate(ps):
+        T = p["T"]; e1, e2 = p["P"][T[:, 1]] - p["P"][T[:, 0]], p["P"][T[:, 2]] - p["P"][T[:, 0]]; d1, d2 = p["U"][T[:, 1]] - p["U"][T[:, 0]], p["U"][T[:, 2]] - p["U"][T[:, 0]]
+        a, b, c = (e1 * e1).sum(1), (e1 * e2).sum(1), (e2 * e2).sum(1); D = a * c - b * b + 1e-24; g1, g2 = (c[:, None] * e1 - b[:, None] * e2) / D[:, None], (a[:, None] * e2 - b[:, None] * e1) / D[:, None]; m = K == k
+        U[m] = (g1 * d1[:, :1] + g2 * d2[:, :1])[I[m]]; W[m] = -(g1 * d1[:, 1:] + g2 * d2[:, 1:])[I[m]]                 # directions in which the picture runs right and up
+    U -= N * (U * N).sum(1, keepdims=True); W -= N * (W * N).sum(1, keepdims=True); s = np.sqrt(np.maximum((U * U).sum(1), (W * W).sum(1)))[:, None] + 1e-9; U /= s; W /= s
+    n = -(bumps - N * (bumps * N).sum(1, keepdims=True)); a, b, c, x, y = (U * U).sum(1), (U * W).sum(1), (W * W).sum(1), (n * U).sum(1), (n * W).sum(1); D = a * c - b * b + 1e-9
+    q = np.stack([(c * x - b * y) / D, (a * y - b * x) / D, np.ones(len(N))], 1); q /= np.linalg.norm(q, axis=1, keepdims=True); im = np.full((size, size, 3), (.5, .5, 1), np.float32); im[on] = q * .5 + .5; _, near = ndimage.distance_transform_edt(~on, return_indices=True); im = im[near[0], near[1]]; cv2.imwrite(path, (im[..., ::-1] * 255 + .5).astype(np.uint8))
 
 
 def grab(im, x, y):

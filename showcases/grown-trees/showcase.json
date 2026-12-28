@@ -1,0 +1,36 @@
+{
+  "title": "Grown trees",
+  "label": "Plants",
+  "kind": "set",
+  "default": "birch",
+  "compare": [
+    "birch",
+    "spruce"
+  ],
+  "workflow": "concept-to-xr-asset",
+  "footnote": "These are the close levels. Each tree also comes with three simpler ones. Both are scaled to fit the view.",
+  "models": [
+    {
+      "id": "birch",
+      "provider": "claude",
+      "made": "2026-12-26T20:02:08Z",
+      "triangles": 20000,
+      "sourceBytes": 1328792,
+      "bytes": 517548,
+      "title": "Birch",
+      "note": "Grown from rules, with every leaf a small triangle instead of a see-through picture.",
+      "skill": "grow-xr-plants"
+    },
+    {
+      "id": "spruce",
+      "provider": "claude",
+      "made": "2026-12-26T20:02:08Z",
+      "triangles": 12852,
+      "sourceBytes": 702480,
+      "bytes": 239720,
+      "title": "Spruce",
+      "note": "The same generator with conifer branches.",
+      "skill": "grow-xr-plants"
+    }
+  ]
+}

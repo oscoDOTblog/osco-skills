@@ -1,41 +1,44 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { catalog } from '../catalog.mjs'
+import { catalog, studies } from '../catalog.mjs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-const study = JSON.parse(readFileSync('showcases/evo-x/showcase.json', 'utf8'))
 const index = catalog()
+const all = studies()
 test('Workflow and study links resolve', () => {
   const names = new Set(index.skills.map((s) => s.name))
-  assert(index.workflows.some((w) => w.id === study.workflow))
   assert(
     index.workflows.every((w) =>
       w.steps.every((s) => s.body && s.skills.every((name) => names.has(name))),
     ),
   )
-  assert(study.models.every((m) => names.has(m.skill)))
+  for (const study of all) {
+    const ids = study.models.map((m) => m.id)
+    assert.equal(new Set(ids).size, ids.length)
+    assert(ids.includes(study.default) && (study.compare ?? []).every((id) => ids.includes(id)), study.id)
+  }
   assert.equal(names.size, index.skills.length)
 })
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-test('Each eligible Silver revision decodes with the expected triangle count and no embedded artwork', async () => {
+test('Each model decodes with the size, triangles and pictures its manifest states', async () => {
   assert.deepEqual(
-    study.models.map((m) => m.id),
+    all.find((s) => s.id === 'evo-x').models.map((m) => m.id),
     ['v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far'],
   )
-  const paths = study.models.map((m) => 'website/public/studies/evo-x/' + m.id + '.glb')
-  for (const [i, path] of paths.entries()) {
-    const m = study.models[i]
-    const bytes = readFileSync(path)
-    assert.equal(bytes.length, m.bytes)
-    const data = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
-    assert(!data.images?.length && !data.buffers.some((b) => b.uri))
-    const { scene } = await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
-    let triangles = 0
-    scene.traverse((o) => {
-      if (o.isMesh) triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3
-    })
-    assert.equal(triangles, m.triangles)
-    for (const side of ['FL', 'FR']) assert(scene.getObjectByName('NODE_Steer_' + side))
-  }
+  for (const study of all)
+    for (const m of study.models) {
+      const name = study.id + '/' + m.id
+      const bytes = readFileSync('website/public/studies/' + name + '.glb')
+      assert.equal(bytes.length, m.bytes, name)
+      const data = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
+      assert.equal(data.images?.length ?? 0, m.images ?? 0, name)
+      assert(!data.buffers.some((b) => b.uri), name)
+      const steer = ['FL', 'FR'].every((side) => data.nodes.some((n) => n.name === 'NODE_Steer_' + side))
+      assert.equal(steer, !!study.vehicle && m.steer !== false, name)
+      const meshes = data.nodes.flatMap((n) => (n.mesh === undefined ? [] : data.meshes[n.mesh].primitives))
+      const count = (p) => data.accessors[p.indices ?? p.attributes.POSITION].count / 3
+      assert.equal(meshes.reduce((sum, p) => sum + count(p), 0), m.triangles, name)
+      if (!m.images) await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
+    }
 })

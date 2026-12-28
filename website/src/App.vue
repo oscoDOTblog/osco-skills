@@ -18,6 +18,8 @@ import {
 } from '@lucide/vue'
 import catalog from './catalog.json'
 import Study from './Study.vue'
+import Timeline from './Timeline.vue'
+import { studies } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const route = useRoute()
 const repo = 'https://github.com/oscoDOTblog/osco-skills'
@@ -73,6 +75,7 @@ const skill = computed(() =>
 const flow = computed(() =>
   route.name === 'workflow' ? workflows.find((w) => w.id === route.params.id) : undefined,
 )
+const study = computed(() => studies.find((s) => s.id === route.params.study))
 const related = computed(() =>
   workflows.filter((w) => w.steps.some((step) => step.skills.includes(skill.value?.name ?? ''))),
 )
@@ -106,10 +109,10 @@ watch(
         {
           skills: 'Skills',
           workflows: 'Workflows',
-          study: 'Evo X',
-          sample: 'Night Heron',
-          compare: 'Compare Evo X',
-        } as Record<string, string>
+          showcases: 'Showcase',
+          study: study.value?.title,
+          compare: study.value && 'Compare ' + study.value.title,
+        } as Record<string, string | undefined>
       )[String(route.name)]
     document.title = name ? name + ' · OSCO Skills' : 'OSCO Skills'
   },
@@ -135,7 +138,7 @@ watch(
         <RouterLink to="/workflows" :class="{ active: route.path.startsWith('/workflows') }"
           >Workflows</RouterLink
         >
-        <RouterLink :to="showcase + 'v4'" :class="{ active: route.path.startsWith('/showcases') }"
+        <RouterLink to="/showcases" :class="{ active: route.path.startsWith('/showcases') }"
           >Showcase</RouterLink
         >
       </nav>
@@ -276,10 +279,23 @@ watch(
         /></RouterLink>
       </template>
     </section>
-    <Study v-else-if="route.name === 'study' || route.name === 'compare' || route.name === 'sample'" />
+    <section v-else-if="route.name === 'showcases'">
+      <div class="eyebrow">Generated models</div>
+      <h1>Showcase<em>.</em></h1>
+      <p>Every model made with these skills, newest first. Pick a provider, or open a model to turn it.</p>
+      <Timeline />
+    </section>
+    <Study v-else-if="route.name === 'study' || route.name === 'compare'" :key="String(route.params.study)" />
     <section v-else>
       <h1>Page not found</h1>
       <RouterLink class="btn" to="/">Back to overview</RouterLink>
+    </section>
+    <section v-if="route.name === 'home'" class="strip">
+      <div class="spread">
+        <h2>Latest models</h2>
+        <RouterLink class="textlink" to="/showcases">View timeline <ArrowRight /></RouterLink>
+      </div>
+      <Timeline :limit="4" />
     </section>
   </main>
   <footer class="wrap">

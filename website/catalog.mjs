@@ -12,6 +12,22 @@ function list(folder, filename) {
     .sort()
 }
 
+export const providers = ['claude', 'codex']
+/** Every showcases/<id>/showcase.json with the public files it needs. */
+export function studies() {
+  return list('showcases', 'showcase.json').map((path) => {
+    const id = basename(dirname(path))
+    const study = JSON.parse(text(path))
+    const files = study.models.flatMap((m) => [
+      m.id + '.glb',
+      m.id + '-card.webp',
+      ...(study.finishes ?? []).flatMap((f) => [m.id + '-' + f.id + '.webp', m.id + '-' + f.id + '-gloss.webp']),
+      ...(m.relief ? [m.id + '-relief.webp'] : []),
+    ])
+    return { ...study, id, files: files.map((name) => 'studies/' + id + '/' + name) }
+  })
+}
+
 export function catalog() {
   const readme = text('README.md')
   const skills = list('skills', 'SKILL.md').map((path) => {
@@ -47,12 +63,19 @@ export function catalog() {
     })
     return { ...data, intro, steps, path: guide }
   })
-  const { models } = JSON.parse(text('showcases/evo-x/showcase.json'))
-  const count = models.filter((m) =>
-    existsSync(new URL('website/public/studies/evo-x/' + m.id + '.glb', root)),
-  ).length
-  if (count !== models.length) throw Error('Incomplete Evo X study')
-  const allowed = new Set(['third-party.txt', ...models.map((m) => 'studies/evo-x/' + m.id + '.glb')])
+  const allowed = new Set(['third-party.txt'])
+  for (const study of studies()) {
+    if (!workflows.some((w) => w.id === study.workflow)) throw Error('Unknown workflow in ' + study.id)
+    for (const file of study.files) {
+      if (!existsSync(new URL('website/public/' + file, root))) throw Error('Missing ' + file)
+      allowed.add(file)
+    }
+    for (const m of study.models) {
+      if (!names.has(m.skill)) throw Error('Unknown skill in ' + study.id + '/' + m.id)
+      if (!providers.includes(m.provider) || Number.isNaN(Date.parse(m.made)))
+        throw Error('Add a provider and a date to ' + study.id + '/' + m.id)
+    }
+  }
   for (const path of readdirSync(new URL('website/public/', root), {
     recursive: true,
     withFileTypes: true,

@@ -62,10 +62,12 @@ python "$SKILL/scripts/wrap.py" apply car-uv.glb out/heron car-heron.glb
 | `text` | `on`, `at`, `text`, `font`, `height`, `slant`, `outline` |
 | `shape`, `line`, `disc` | `on`, `points` or `at` and `r`, `color`, `width`, `round` |
 
-All take `rough` and `metal`. Drawn layers also take `opacity` and `over`, and images and text take `turn`. `on` is `left`, `right`, `top`, `front` or `rear`.
+All take `rough` and `metal`. Drawn layers also take `opacity`, `over` and `raise`, and images and text take `turn`. `on` is `left`, `right`, `top`, `front` or `rear`.
 
 - **Positions are meters as seen on that side.** On the left side, minus is towards the front. On top, front is up.
 - **Both sides at once:** `"on": ["left", "right"]` mirrors artwork so it faces forwards on both, but keeps lettering readable.
+- **Depth:** `"raise": -4` sinks a layer by 4 mm, up to 10 mm either way. Use it for door gaps and window edges in `details.json`. `paint` then also writes `_normal.png`, which belongs to the car and is the same for every livery.
+- **Soft shadows:** `paint` takes `shade=shade.png`, a grayscale picture on the same UVs that darkens the paint around wheels and openings. Bake it once per car.
 - **Install the fonts you name.** A missing one is replaced by a default without a warning. The example uses Anton, Archivo Black and Fira Sans.
 
 ## 4. Artwork
@@ -85,6 +87,7 @@ livery.wear( heronTexture );
 ```
 
 - Compress the finished picture to KTX2, and load only the liveries on screen.
+- If the car has a `_normal.png`, `apply` a plain livery first and load that GLB. `wear` then swaps the paint and keeps the depth.
 - Player and rival can share one GLB with different paint.
 - Projected lamps don't glow. Put lit parts in their own mesh.
 

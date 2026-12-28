@@ -1,0 +1,23 @@
+{
+  "title": "Racing helmet",
+  "label": "Detailed asset",
+  "kind": "set",
+  "default": "helmet",
+  "workflow": "concept-to-xr-asset",
+  "footnote": "This is the close level with 1024-pixel textures. The recipe also makes two simpler levels.",
+  "models": [
+    {
+      "id": "helmet",
+      "provider": "claude",
+      "made": "2026-12-26T20:02:08Z",
+      "triangles": 21369,
+      "sourceBytes": 1236396,
+      "bytes": 573228,
+      "title": "Helmet with a hinged visor",
+      "note": "Reduced from 401,662 triangles, with the lost detail baked into its textures.",
+      "skill": "build-xr-hero-assets",
+      "images": 3,
+      "turn": 180
+    }
+  ]
+}

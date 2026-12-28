@@ -10,9 +10,9 @@ const routes = [
   ['skill', '/skills/:id'],
   ['workflows', '/workflows'],
   ['workflow', '/workflows/:id'],
-  ['compare', '/showcases/evo-x/compare/:a/:b'],
-  ['sample', '/showcases/night-heron'],
-  ['study', '/showcases/evo-x/:a?'],
+  ['showcases', '/showcases'],
+  ['compare', '/showcases/:study/compare/:a/:b'],
+  ['study', '/showcases/:study/:a?'],
   ['missing', '/:pathMatch(.*)*'],
 ]
 const router = createRouter({
@@ -20,7 +20,8 @@ const router = createRouter({
   routes: routes.map(([name, path]) => ({ name, path, component: App })),
   scrollBehavior(to, from, saved) {
     if (saved) return saved
-    if (to.path === from.path || [to.name, from.name].every((n) => n === 'study' || n === 'compare'))
+    const inside = [to.name, from.name].every((n) => n === 'study' || n === 'compare')
+    if (to.path === from.path || (inside && to.params.study === from.params.study))
       return false
     return { top: 0 }
   },

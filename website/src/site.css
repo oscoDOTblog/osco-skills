@@ -675,6 +675,79 @@ input[type='range'] {
 .fine {
   margin-top: 22px;
 }
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 64px;
+  margin-top: 30px;
+}
+.timeline:not(.short)::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--line);
+}
+.timeline.short {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 26px;
+}
+.timeline.single::before,
+.timeline.single .moment::after {
+  display: none;
+}
+.timeline.single .moment.card {
+  grid-column: auto;
+}
+.day {
+  grid-column: 1 / -1;
+  justify-self: center;
+  position: relative;
+  font-size: 18px;
+  padding: 10px 18px;
+  margin: 18px 0 6px;
+  background: var(--bg);
+}
+.moment {
+  position: relative;
+  padding: 0 20px 18px;
+}
+.timeline:not(.short) .claude {
+  grid-column: 1;
+}
+.timeline:not(.short) .codex {
+  grid-column: 2;
+}
+.timeline:not(.short) .moment::after {
+  content: '';
+  position: absolute;
+  top: 44px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.timeline:not(.short) .claude::after {
+  right: -37px;
+}
+.timeline:not(.short) .codex::after {
+  left: -37px;
+}
+.moment img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card.moment > .mono {
+  margin-top: 0;
+  line-height: 1.6;
+}
+.moment .mono b {
+  margin: 0 8px 0 0;
+  color: var(--amber);
+}
 @media (max-width: 1000px) {
   .workflows,
   .skills {
@@ -700,7 +773,31 @@ input[type='range'] {
     height: 80%;
   }
 }
+@media (max-width: 1000px) {
+  .timeline.short {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (max-width: 760px) {
+  .timeline:not(.short) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 24px;
+  }
+  .timeline:not(.short)::before {
+    left: 4px;
+  }
+  .timeline:not(.short) .moment {
+    grid-column: 1;
+  }
+  .timeline:not(.short) .moment::after {
+    left: -25px;
+    right: auto;
+  }
+  .day {
+    justify-self: start;
+    padding-left: 0;
+  }
+
   .wrap {
     width: calc(100% - 36px);
   }
@@ -823,6 +920,7 @@ input[type='range'] {
   }
 }
 @media (max-width: 540px) {
+  .timeline.short,
   .grid {
     grid-template-columns: 1fr;
   }
