@@ -1,0 +1,60 @@
+{
+  "title": "Lancer Evolution X",
+  "workflow": "xr-vehicle-production",
+  "models": [
+    {
+      "id": "v1",
+      "triangles": 58226,
+      "sourceBytes": 1602744,
+      "bytes": 337608,
+      "title": "Proportion study",
+      "note": "Start at the wheel arches. The first pass established the stance, glass outline and wing with an opaque cabin.",
+      "skill": "build-xr-vehicles"
+    },
+    {
+      "id": "v2",
+      "triangles": 150856,
+      "sourceBytes": 4048544,
+      "bytes": 870000,
+      "title": "Working cockpit",
+      "note": "The cabin gained seats, instruments and a steering wheel. Inspect the pillars and look through the glass as you turn the wheels.",
+      "skill": "model-from-concept-art"
+    },
+    {
+      "id": "v3",
+      "triangles": 159680,
+      "sourceBytes": 4283788,
+      "bytes": 922200,
+      "title": "Surface refinement",
+      "note": "Trace the hood creases and rear quarters. A new roof profile, reshaped bumpers and refined wheel spokes raised the geometry cost.",
+      "skill": "direct-xr-art"
+    },
+    {
+      "id": "v4-near",
+      "triangles": 49282,
+      "sourceBytes": 1475840,
+      "bytes": 267312,
+      "title": "XR optimization",
+      "note": "The close model keeps the cockpit and steering. Compare it with V3 at the same angle to see where simplification preserved the silhouette.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v4-mid",
+      "triangles": 23243,
+      "sourceBytes": 717860,
+      "bytes": 143012,
+      "title": "Mid distance",
+      "note": "Smaller trim, cabin hardware and grille details give way to larger surfaces.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v4-far",
+      "triangles": 9824,
+      "sourceBytes": 314712,
+      "bytes": 68444,
+      "title": "Far distance",
+      "note": "The far model keeps the wheel pivots and silhouette while dropping most cabin parts and small labels.",
+      "skill": "audit-xr-glb"
+    }
+  ]
+}

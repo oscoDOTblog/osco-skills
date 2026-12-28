@@ -1,0 +1,6 @@
+node_modules/
+dist/
+website/src/catalog.json
+*.local
+.DS_Store
+
