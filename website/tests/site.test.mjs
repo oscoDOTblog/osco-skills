@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { catalog } from '../catalog.mjs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -24,13 +24,6 @@ test('Each eligible Silver revision decodes with the expected triangle count and
     ['v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far'],
   )
   const paths = study.models.map((m) => 'website/public/studies/evo-x/' + m.id + '.glb')
-  if (!index.hasStudy) {
-    assert(paths.every((p) => !existsSync(p)))
-    const bytes = readFileSync('skills/xr-art/wrap-xr-liveries/assets/example/sedan.glb')
-    const { scene } = await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
-    assert(scene.getObjectByName('body'))
-    return
-  }
   for (const [i, path] of paths.entries()) {
     const m = study.models[i]
     const bytes = readFileSync(path)

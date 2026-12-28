@@ -23,7 +23,6 @@ const route = useRoute()
 const repo = 'https://github.com/oscoDOTblog/osco-skills'
 const refName = import.meta.env.VITE_SOURCE_REF || 'main'
 const source = (file: string) => repo + '/blob/' + refName + '/' + file
-const sampleWire = ref(false)
 const showcase = '/showcases/evo-x/'
 const light = ref(document.documentElement.dataset.theme === 'light')
 function toggle() {
@@ -33,7 +32,7 @@ function toggle() {
     localStorage.setItem('osco-theme', value)
   } catch {}
 }
-const { skills, workflows, hasStudy } = catalog
+const { skills, workflows } = catalog
 const icons: Record<string, typeof Box> = {
   'xr-vehicle-production': CarFront,
   'concept-to-xr-asset': Box,
@@ -52,7 +51,7 @@ const rev = ref(4),
   query = ref(''),
   filter = ref(''),
   copied = ref('')
-const selection = computed(() => (!hasStudy ? 'sample' : rev.value === 4 ? 'v4-near' : 'v' + rev.value))
+const selection = computed(() => (rev.value === 4 ? 'v4-near' : 'v' + rev.value))
 const filtered = computed(() =>
   skills
     .filter(
@@ -104,10 +103,13 @@ watch(
       skill.value?.title ||
       flow.value?.title ||
       (
-        { skills: 'Skills', workflows: 'Workflows', study: 'Evo X', compare: 'Compare Evo X' } as Record<
-          string,
-          string
-        >
+        {
+          skills: 'Skills',
+          workflows: 'Workflows',
+          study: 'Evo X',
+          sample: 'Night Heron',
+          compare: 'Compare Evo X',
+        } as Record<string, string>
       )[String(route.name)]
     document.title = name ? name + ' · OSCO Skills' : 'OSCO Skills'
   },
@@ -133,9 +135,7 @@ watch(
         <RouterLink to="/workflows" :class="{ active: route.path.startsWith('/workflows') }"
           >Workflows</RouterLink
         >
-        <RouterLink
-          :to="hasStudy ? showcase + 'v4' : showcase"
-          :class="{ active: route.path.startsWith('/showcases') }"
+        <RouterLink :to="showcase + 'v4'" :class="{ active: route.path.startsWith('/showcases') }"
           >Showcase</RouterLink
         >
       </nav>
@@ -163,18 +163,12 @@ watch(
       <div class="exhibit">
         <div class="art">
           <div class="ring"></div>
-          <Studio :a="selection" :wire="sampleWire" hero />
+          <Studio :a="selection" hero />
           <span class="hint"><Orbit /> Drag to orbit</span>
         </div>
         <div class="artfoot">
-          <RouterLink :to="hasStudy ? showcase + selection : showcase"
-            >{{ hasStudy ? 'Evo X' : 'Night Heron' }} <ArrowUpRight
-          /></RouterLink>
-          <div v-if="!hasStudy" class="pills">
-            <button :aria-pressed="!sampleWire" @click="sampleWire = false">Solid</button
-            ><button :aria-pressed="sampleWire" @click="sampleWire = true">Wireframe</button>
-          </div>
-          <div v-else class="pills">
+          <RouterLink :to="showcase + selection">Evo X <ArrowUpRight /></RouterLink>
+          <div class="pills">
             <button v-for="i in 4" :key="i" @click="rev = i" :aria-pressed="rev === i">V{{ i }}</button>
           </div>
         </div>
@@ -246,14 +240,18 @@ watch(
       <h1>{{ skill?.title || flow?.title }}<em>.</em></h1>
       <p>{{ skill?.description || flow?.intro }}</p>
       <div v-if="flow?.id === 'xr-vehicle-production'" class="feature">
-        <RouterLink class="btn primary" :to="hasStudy ? showcase + 'compare/v3/v4-near' : showcase"
-          >{{ hasStudy ? 'Compare V3 and V4' : 'See the vehicle study' }} <ArrowRight
+        <RouterLink class="btn primary" :to="showcase + 'compare/v3/v4-near'"
+          >Compare V3 and V4 <ArrowRight
+        /></RouterLink>
+      </div>
+      <div class="feature" v-if="skill?.name === 'wrap-xr-liveries'">
+        <RouterLink class="btn primary" to="/showcases/night-heron"
+          >Inspect Night Heron <ArrowRight
         /></RouterLink>
       </div>
       <h2>Install {{ install.length > 1 ? install.length + ' skills' : 'skill' }}</h2>
       <div class="command">
-        <code>{{ command }}</code
-        ><button class="btn" @click="copy">
+        <code>{{ command }}</code><button class="btn" @click="copy">
           <Check v-if="copied" /><Copy v-else />{{ copied || 'Copy' }}
         </button>
       </div>
@@ -278,7 +276,7 @@ watch(
         /></RouterLink>
       </template>
     </section>
-    <Study v-else-if="route.name === 'study' || route.name === 'compare'" />
+    <Study v-else-if="route.name === 'study' || route.name === 'compare' || route.name === 'sample'" />
     <section v-else>
       <h1>Page not found</h1>
       <RouterLink class="btn" to="/">Back to overview</RouterLink>

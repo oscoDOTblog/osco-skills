@@ -2,7 +2,6 @@
 import { computed, ref, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
-import { hasStudy } from './catalog.json'
 import showcase from '../../showcases/evo-x/showcase.json'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
@@ -33,7 +32,7 @@ function reset() {
 }
 </script>
 <template>
-  <section v-if="!hasStudy" class="study">
+  <section v-if="route.name === 'sample'" class="study">
     <div class="eyebrow">Vehicle production / Sample sedan</div>
     <h1>Night Heron<em>.</em></h1>
     <p>
@@ -51,16 +50,10 @@ function reset() {
     <div class="stage" :class="{ night: dusk }">
       <Studio ref="viewer" a="sample" :wire="wire" :dusk="dusk" />
     </div>
-    <h2>Evo X development notes</h2>
-    <p class="fine">
-      These figures describe the separate Silver Evo X study. The model above is the public sample sedan.
-    </p>
-    <article class="step" v-for="m in models" :key="m.id">
-      <span class="mono">{{ label(m.id) }} / {{ m.triangles.toLocaleString('en-US') }} triangles</span>
-      <h2>{{ m.title }}</h2>
-      <p>{{ m.note }}</p>
-      <RouterLink class="textlink" :to="'/skills/' + m.skill">{{ m.skill }} <ArrowRight /></RouterLink>
-    </article>
+    <div class="tags feature">
+      <RouterLink to="/skills/wrap-xr-liveries">wrap-xr-liveries</RouterLink>
+      <RouterLink to="/showcases/evo-x/v4">See Evo X revisions <ArrowRight /></RouterLink>
+    </div>
   </section>
   <section v-else-if="a && (!route.params.b || b)" class="study">
     <div class="spread">
@@ -144,6 +137,9 @@ function reset() {
       Source sizes refer to the original Silver exports. The viewer uses Meshopt-compressed copies. V4
       near has 69% fewer triangles than V3. These figures describe geometry, not headset performance.
     </p>
+    <RouterLink class="line" to="/showcases/night-heron"
+      >Next study · Night Heron livery <ArrowRight
+    /></RouterLink>
   </section>
   <section v-else>
     <h1>Unknown revision</h1>

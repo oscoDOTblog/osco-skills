@@ -3,4 +3,4 @@ dist/
 website/src/catalog.json
 *.local
 .DS_Store
-website/public/studies/
+

@@ -11,6 +11,7 @@ const routes = [
   ['workflows', '/workflows'],
   ['workflow', '/workflows/:id'],
   ['compare', '/showcases/evo-x/compare/:a/:b'],
+  ['sample', '/showcases/night-heron'],
   ['study', '/showcases/evo-x/:a?'],
   ['missing', '/:pathMatch(.*)*'],
 ]

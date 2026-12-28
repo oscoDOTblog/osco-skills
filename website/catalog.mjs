@@ -51,8 +51,22 @@ export function catalog() {
   const count = models.filter((m) =>
     existsSync(new URL('website/public/studies/evo-x/' + m.id + '.glb', root)),
   ).length
-  if (count && count !== models.length) throw Error('Incomplete Evo X study')
-  return { skills, workflows, hasStudy: count > 0 }
+  if (count !== models.length) throw Error('Incomplete Evo X study')
+  const allowed = new Set(['third-party.txt', ...models.map((m) => 'studies/evo-x/' + m.id + '.glb')])
+  for (const path of readdirSync(new URL('website/public/', root), {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!path.isFile()) continue
+    const relative = path.parentPath
+      .replaceAll('\\', '/')
+      .split('/website/public')
+      .pop()
+      .replace(/^\//, '')
+    const name = relative ? relative + '/' + path.name : path.name
+    if (!allowed.has(name)) throw Error('Unexpected public file: ' + name)
+  }
+  return { skills, workflows }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const data = catalog()
