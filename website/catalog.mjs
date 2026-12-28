@@ -69,6 +69,8 @@ export function catalog() {
   const allowed = new Set(['third-party.txt'])
   for (const study of studies()) {
     if (!workflows.some((w) => w.id === study.workflow)) throw Error('Unknown workflow in ' + study.id)
+    if (study.frameScale !== undefined && !(Number.isFinite(study.frameScale) && study.frameScale > 0))
+      throw Error('Invalid camera scale in ' + study.id)
     for (const file of study.files) {
       if (!existsSync(new URL('website/public/' + file, root))) throw Error('Missing ' + file)
       allowed.add(file)
@@ -79,6 +81,13 @@ export function catalog() {
     for (const m of study.models) {
       if (study.branches && !(m.version > 0 && study.branches.some((b) => b.id === m.branch)))
         throw Error('Add a branch and a version to ' + study.id + '/' + m.id)
+      if (m.compareWith !== undefined &&
+          (m.compareWith === m.id || !study.models.some((other) => other.id === m.compareWith)))
+        throw Error('Unknown comparison for ' + study.id + '/' + m.id)
+      if (m.blend !== undefined &&
+          (!/^[a-z0-9-]+[.]blend$/.test(m.blend) ||
+            !existsSync(new URL('showcases/' + study.id + '/source/' + m.blend, root))))
+        throw Error('Missing Blender master for ' + study.id + '/' + m.id)
       if (!names.has(m.skill)) throw Error('Unknown skill in ' + study.id + '/' + m.id)
       if (!providers.includes(m.provider) || Number.isNaN(Date.parse(m.made)))
         throw Error('Add a provider and a date to ' + study.id + '/' + m.id)

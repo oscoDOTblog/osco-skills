@@ -735,6 +735,15 @@ input[type='range'] {
   border: 1px dashed var(--line);
   border-radius: 8px;
 }
+.model-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.covers img:only-child {
+  transform: none;
+}
 .covers {
   display: flex;
 }

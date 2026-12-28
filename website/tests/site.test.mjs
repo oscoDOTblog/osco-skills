@@ -46,3 +46,15 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
       if (!m.images) await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
     }
 })
+test('Challenger comparisons preserve finish and detail and link the matching master', () => {
+  const study = all.find((s) => s.id === 'challenger')
+  assert.equal(study.references.images.length, 11)
+  assert.equal(study.models.length, 12)
+  for (const version of [1, 2])
+    for (const finish of ['amiya', 'silver'])
+      for (const level of ['near', 'mid', 'far']) {
+        const model = study.models.find((m) => m.id === `v${version}-${finish}-${level}`)
+        assert.equal(model.blend, `v${version}-${finish}.blend`)
+        assert.equal(model.compareWith, `v${3 - version}-${finish}-${level}`)
+      }
+})

@@ -229,7 +229,7 @@ onMounted(() => {
   function distance() {
     const { width, height } = shape()
     if (!study.vehicle) return Math.max(6.4, (6.4 * height) / Math.max(1, width))
-    return Math.max(
+    return (study.frameScale ?? 1) * Math.max(
       props.angle === 4 ? 11.5 : props.hero ? 6.25 : 6.7,
       ((props.hero ? 10.9 : 11.5) * height) / Math.max(1, width),
     )

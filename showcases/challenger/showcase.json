@@ -1,0 +1,268 @@
+{
+  "title": "Challenger",
+  "label": "Muscle coupe",
+  "intro": "Compare two revisions of the Dodge Challenger. Look through the spokes, follow the contours of the twin hood scoops or switch to Silver to study the body without the Amiya wrap.",
+  "vehicle": true,
+  "frameScale": 1.16,
+  "default": "v2-amiya-near",
+  "compare": [
+    "v1-amiya-near",
+    "v2-amiya-near"
+  ],
+  "workflow": "xr-vehicle-production",
+  "references": {
+    "title": "Where we started",
+    "note": "Eleven in-game garage views supplied for this study. The wrap features Amiya from Arknights by Hypergryph.",
+    "images": [
+      {
+        "file": "reference-1.webp",
+        "alt": "Front three-quarter view with twin scoops"
+      },
+      {
+        "file": "reference-2.webp",
+        "alt": "Tail lights and rear bumper lettering"
+      },
+      {
+        "file": "reference-3.webp",
+        "alt": "Driver’s door and front wheel"
+      },
+      {
+        "file": "reference-4.webp",
+        "alt": "Gold clock markings around the left rear arch"
+      },
+      {
+        "file": "reference-5.webp",
+        "alt": "Driver’s side rear quarter and spoiler"
+      },
+      {
+        "file": "reference-6.webp",
+        "alt": "Passenger side from the rear"
+      },
+      {
+        "file": "reference-7.webp",
+        "alt": "Passenger door and right front wheel"
+      },
+      {
+        "file": "reference-8.webp",
+        "alt": "Front grille and four headlights"
+      },
+      {
+        "file": "reference-9.webp",
+        "alt": "Hood artwork seen from above"
+      },
+      {
+        "file": "reference-10.webp",
+        "alt": "Roof lettering from the driver’s side"
+      },
+      {
+        "file": "reference-11.webp",
+        "alt": "Roof and trunk from the passenger side"
+      }
+    ]
+  },
+  "branches": [
+    {
+      "id": "codex",
+      "provider": "codex",
+      "model": "Codex",
+      "short": "Blender",
+      "title": "Challenger",
+      "cover": "v2-amiya-near"
+    }
+  ],
+  "footnote": "The proportions are estimates from screenshots. Some reflections remain in the wrap. GLBs use Meshopt compression. Each finish and revision has one editable Blender master at Near detail, shared by the three download options. Headset performance remains untested.",
+  "models": [
+    {
+      "id": "v1-amiya-near",
+      "triangles": 62764,
+      "sourceBytes": 2807740,
+      "bytes": 1127484,
+      "images": 1,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Amiya Near",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-amiya.blend",
+      "compareWith": "v2-amiya-near",
+      "title": "First wrap",
+      "note": "Follow the artwork from the driver’s door to the rear arch. The two sides use separate views to keep the lettering readable.",
+      "skill": "wrap-xr-liveries"
+    },
+    {
+      "id": "v1-amiya-mid",
+      "triangles": 31220,
+      "sourceBytes": 1299572,
+      "bytes": 456520,
+      "images": 1,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Amiya Mid",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-amiya.blend",
+      "compareWith": "v2-amiya-mid",
+      "title": "Simplified surfaces",
+      "note": "Compare the cabin and the wheel openings with Near detail. The wheel centers and steering pivots stay in place.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v1-amiya-far",
+      "triangles": 15174,
+      "sourceBytes": 586960,
+      "bytes": 183664,
+      "images": 1,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Amiya Far",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-amiya.blend",
+      "compareWith": "v2-amiya-far",
+      "title": "Silhouette study",
+      "note": "Zoom out to judge the roofline and wide stance with the fewest triangles in the first revision.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v1-silver-near",
+      "triangles": 62764,
+      "sourceBytes": 2072592,
+      "bytes": 352720,
+      "images": 0,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Silver Near",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-silver.blend",
+      "compareWith": "v2-silver-near",
+      "title": "Stance and proportions",
+      "note": "Check the long hood, shoulder line and short rear deck. Turn the wheels to inspect the space inside the arches.",
+      "skill": "build-xr-vehicles"
+    },
+    {
+      "id": "v1-silver-mid",
+      "triangles": 31220,
+      "sourceBytes": 1041016,
+      "bytes": 179936,
+      "images": 0,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Silver Mid",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-silver.blend",
+      "compareWith": "v2-silver-mid",
+      "title": "Simplified surfaces",
+      "note": "Compare the cabin and the wheel openings with Near detail. The wheel centers and steering pivots stay in place.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v1-silver-far",
+      "triangles": 15174,
+      "sourceBytes": 504704,
+      "bytes": 93084,
+      "images": 0,
+      "branch": "codex",
+      "version": 1,
+      "variant": "Silver Far",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v1-silver.blend",
+      "compareWith": "v2-silver-far",
+      "title": "Silhouette study",
+      "note": "Zoom out to judge the roofline and wide stance with the fewest triangles in the first revision.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v2-amiya-near",
+      "triangles": 66488,
+      "sourceBytes": 3000024,
+      "bytes": 1201256,
+      "images": 1,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Amiya Near",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-amiya.blend",
+      "compareWith": "v1-amiya-near",
+      "title": "A closer look",
+      "note": "Inspect the hood from above. The artwork follows the raised scoops, with dark recesses beneath their openings. Look behind the spokes for drilled rotors and red calipers.",
+      "skill": "wrap-xr-liveries"
+    },
+    {
+      "id": "v2-amiya-mid",
+      "triangles": 33208,
+      "sourceBytes": 1359500,
+      "bytes": 469196,
+      "images": 1,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Amiya Mid",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-amiya.blend",
+      "compareWith": "v1-amiya-mid",
+      "title": "Revised wheel faces",
+      "note": "Compare the five curved spokes and gold rim edges from the side. Try steering to see how the wheel clears the fender.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v2-amiya-far",
+      "triangles": 15214,
+      "sourceBytes": 581160,
+      "bytes": 182336,
+      "images": 1,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Amiya Far",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-amiya.blend",
+      "compareWith": "v1-amiya-far",
+      "title": "Distance pass",
+      "note": "Look at the grille, hood scoops and rear lights from a distance. Compare their outlines against the first pass.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v2-silver-near",
+      "triangles": 66488,
+      "sourceBytes": 2195556,
+      "bytes": 359332,
+      "images": 0,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Silver Near",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-silver.blend",
+      "compareWith": "v1-silver-near",
+      "title": "Front fascia and brakes",
+      "note": "Look into the four lamp bowls and the lower intake, then orbit to the rear to see the revised diffuser and light bars.",
+      "skill": "build-xr-vehicles"
+    },
+    {
+      "id": "v2-silver-mid",
+      "triangles": 33208,
+      "sourceBytes": 1092288,
+      "bytes": 184364,
+      "images": 0,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Silver Mid",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-silver.blend",
+      "compareWith": "v1-silver-mid",
+      "title": "Revised wheel faces",
+      "note": "Compare the five curved spokes and gold rim edges from the side. Try steering to see how the wheel clears the fender.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v2-silver-far",
+      "triangles": 15214,
+      "sourceBytes": 498536,
+      "bytes": 91424,
+      "images": 0,
+      "branch": "codex",
+      "version": 2,
+      "variant": "Silver Far",
+      "made": "2026-12-28T22:08:59Z",
+      "blend": "v2-silver.blend",
+      "compareWith": "v1-silver-far",
+      "title": "Distance pass",
+      "note": "Look at the grille, hood scoops and rear lights from a distance. Compare their outlines against the first pass.",
+      "skill": "optimize-xr-vehicles"
+    }
+  ]
+}
