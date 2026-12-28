@@ -43,6 +43,8 @@ Read [modeling.md](references/modeling.md) for which tool suits which shape and 
 blender -b --factory-startup --python-exit-code 1 -P "$SKILL/assets/example_helmet.py" -- out/helmet review=1
 ```
 
+If a rigid sedan needs separate paint slots or live wheel pivots, keep a copy before baking. Use optimize-xr-vehicles on that copy. The single-material bake below cannot preserve independent livery slots.
+
 ## 3. Bake
 
 ```sh

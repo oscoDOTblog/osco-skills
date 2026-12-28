@@ -1,0 +1,28 @@
+{
+  "id": "quest-store-release",
+  "title": "Quest store release",
+  "steps": [
+    {
+      "title": "Inventory the release",
+      "skills": [
+        "pass-quest-data-use-checkup"
+      ],
+      "acceptance": "Each answer has supporting evidence or an explicit unresolved question."
+    },
+    {
+      "title": "Capture the build",
+      "skills": [
+        "take-quest-screenshots",
+        "make-quest-trailer"
+      ],
+      "acceptance": "Verify media dimensions, duration and claims against the current submission brief."
+    },
+    {
+      "title": "Check add-ons and hand over",
+      "skills": [
+        "make-quest-dlc-art"
+      ],
+      "acceptance": "Confirm file sizes, product identity and any remaining approvals. Submission is a separate action."
+    }
+  ]
+}

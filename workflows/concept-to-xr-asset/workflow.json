@@ -1,0 +1,31 @@
+{
+  "id": "concept-to-xr-asset",
+  "title": "Concept to XR asset",
+  "steps": [
+    {
+      "title": "Set the target",
+      "skills": [
+        "model-from-concept-art",
+        "direct-xr-art"
+      ],
+      "acceptance": "Scale, silhouette and required details are explicit."
+    },
+    {
+      "title": "Build and revise",
+      "skills": [
+        "build-xr-assets",
+        "model-from-concept-art"
+      ],
+      "acceptance": "Compare the chosen round against the target in a matched view."
+    },
+    {
+      "title": "Verify the export",
+      "skills": [
+        "audit-xr-glb",
+        "build-xr-gallery",
+        "direct-xr-art"
+      ],
+      "acceptance": "Bounds, orientation and project budgets pass. Record any untested views or devices."
+    }
+  ]
+}

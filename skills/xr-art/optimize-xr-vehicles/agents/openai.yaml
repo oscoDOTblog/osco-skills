@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimize XR Vehicles"
+  short_description: "Reduce a rigid sedan while retaining moving assemblies"
+  default_prompt: "Use $optimize-xr-vehicles to reduce a rigid sedan while retaining moving assemblies."

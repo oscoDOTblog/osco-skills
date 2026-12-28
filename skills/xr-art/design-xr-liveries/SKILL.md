@@ -1,6 +1,6 @@
 ---
 name: design-xr-liveries
-description: "Lay out racing stripes, sponsor lettering and illustrated itasha wraps across multiple 3D car panels. Use for side-specific decals, reference projection, UV checks and clean versus wrapped Blender or GLB variants."
+description: "Calibrate side-specific artwork to measured stations on a Blender master. Use for left/right photo matching, panel strip charts, an asymmetric UV test or paired clean and projected exports. For general paint, decals or runtime texture swaps use wrap-xr-liveries."
 ---
 
 # Design XR liveries

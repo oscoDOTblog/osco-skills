@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build XR Gallery"
+  short_description: "Compare local GLB revisions with one shared camera"
+  default_prompt: "Use $build-xr-gallery to compare local GLB revisions with one shared camera."

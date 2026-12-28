@@ -1,0 +1,31 @@
+{
+  "id": "avmt-vocabulary-production",
+  "title": "AVMT vocabulary production",
+  "steps": [
+    {
+      "title": "Select a contrast set",
+      "skills": [
+        "build-avmt-objects",
+        "direct-xr-art"
+      ],
+      "acceptance": "Each word maps to a distinct object and stable project ID."
+    },
+    {
+      "title": "Model the set",
+      "skills": [
+        "model-from-concept-art",
+        "build-xr-assets",
+        "build-avmt-objects"
+      ],
+      "acceptance": "Each exported model remains recognizable without captions."
+    },
+    {
+      "title": "Verify cards and models",
+      "skills": [
+        "audit-xr-glb",
+        "build-avmt-objects"
+      ],
+      "acceptance": "The word, GLB and matching card agree for every item and budget results are recorded."
+    }
+  ]
+}

@@ -139,3 +139,5 @@ the best round.
 3. Check the file with audit-xr-glb. Then look at it in the app at real size, in the headset if it's for VR. A model can match its picture and still feel wrong up close.
 4. **First object of a set?** Once the user approves it, save its colors and materials as the project's style rules with direct-xr-art, and point `style` at them. The next concepts start from there.
 5. Hand over the GLB, its source, the concept, `target.json` and the history strip. Say which must-haves are still no, which sides were guessed and what wasn't tested.
+
+For each accepted round preserve the editable source and exported model under a stable revision ID. Record the largest visible mismatch, what changed and which camera verifies it. Compare two rounds in build-xr-gallery at equal scale. Keep review-only references separate from publishable files.

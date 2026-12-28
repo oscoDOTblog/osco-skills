@@ -1,0 +1,52 @@
+{
+  "id": "xr-vehicle-production",
+  "title": "XR vehicle production",
+  "steps": [
+    {
+      "title": "Lock the reference",
+      "skills": [
+        "direct-xr-art",
+        "model-from-concept-art"
+      ],
+      "acceptance": "Axles and roofline align in a fixed camera. A clean master can be shared separately from private references."
+    },
+    {
+      "title": "Build the clean car",
+      "skills": [
+        "build-xr-vehicles"
+      ],
+      "acceptance": "The reimport check and static clearance sweep pass. Record any missing interior or suspension work."
+    },
+    {
+      "title": "Choose the finish",
+      "skills": [
+        "design-xr-liveries",
+        "wrap-xr-liveries"
+      ],
+      "acceptance": "The projection preserves pivots and has readable lettering on both sides, or the clean paint selector covers every intended panel."
+    },
+    {
+      "title": "Produce the levels",
+      "skills": [
+        "optimize-xr-vehicles",
+        "wrap-xr-liveries"
+      ],
+      "acceptance": "Compare levels.json with project limits. Verify wheel pivots and socket positions on every delivered level, including any post-wrap export."
+    },
+    {
+      "title": "Compare and iterate",
+      "skills": [
+        "build-xr-gallery",
+        "audit-xr-glb"
+      ],
+      "acceptance": "The GLB audit passes in near-to-far order. Document triangle counts, bytes, renderer calls, visual regressions and work still needed."
+    },
+    {
+      "title": "Review in the target app",
+      "skills": [
+        "web-3d-perf-budget"
+      ],
+      "acceptance": "State whether hardware testing actually ran. Publish only explicitly approved assets and check older embedded viewers for private content."
+    }
+  ]
+}
