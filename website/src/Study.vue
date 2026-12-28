@@ -2,17 +2,23 @@
 import { computed, ref, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
-import showcase from '../../showcases/evo-x/showcase.json'
+import { studies, providers, label } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
   route = useRoute()
-const models = showcase.models
-const find = (id: unknown) => models.find((m) => m.id === id || (id === 'v4' && m.id === 'v4-near'))
-const a = computed(() => find(route.params.a || 'v4')),
+const study = studies.find((s) => s.id === route.params.study)
+const next = studies[(studies.indexOf(study!) + 1) % studies.length]
+const models = study?.models ?? []
+const find = (id: unknown) => models.find((m) => m.id === id || m.id === id + '-near')
+const a = computed(() => find(route.params.a || study?.default)),
   b = computed(() => find(route.params.b))
-const base = '/showcases/evo-x/'
+const base = '/showcases/' + study?.id + '/'
 const path = (x: string, y?: string) => base + (y ? 'compare/' + x + '/' + y : x)
-const label = (id: string) => id.replace('-', ' · ').toUpperCase()
+const pair = study?.compare
+const steers = computed(
+  () => study?.vehicle && [a.value, b.value].some((m) => m && m.steer !== false),
+)
+const finish = ref(study?.finishes?.[0].id)
 const wire = ref(false),
   dusk = ref(false),
   split = ref(false),
@@ -32,36 +38,13 @@ function reset() {
 }
 </script>
 <template>
-  <section v-if="route.name === 'sample'" class="study">
-    <div class="eyebrow">Vehicle production / Sample sedan</div>
-    <h1>Night Heron<em>.</em></h1>
-    <p>
-      Inspect the painted sedan from wrap-xr-liveries. Drag to orbit, scroll to zoom or switch to
-      wireframe to follow the mesh.
-    </p>
-    <div class="toolbar">
-      <button class="btn" :aria-pressed="wire" @click="wire = !wire"><Boxes /> Wireframe</button>
-      <button class="btn" :aria-pressed="dusk" @click="dusk = !dusk"><SunMoon /> Dusk</button>
-      <button class="btn" @click="reset"><RotateCcw /> Reset</button>
-      <RouterLink class="btn" :to="'/workflows/' + showcase.workflow"
-        >View workflow <ArrowRight
-      /></RouterLink>
-    </div>
-    <div class="stage" :class="{ night: dusk }">
-      <Studio ref="viewer" a="sample" :wire="wire" :dusk="dusk" />
-    </div>
-    <div class="tags feature">
-      <RouterLink to="/skills/wrap-xr-liveries">wrap-xr-liveries</RouterLink>
-      <RouterLink to="/showcases/evo-x/v4">See Evo X revisions <ArrowRight /></RouterLink>
-    </div>
-  </section>
-  <section v-else-if="a && (!route.params.b || b)" class="study">
+  <section v-if="study && a && (!route.params.b || b)" class="study">
     <div class="spread">
       <div>
-        <div class="eyebrow">Study 01 / Silver</div>
-        <h1>{{ showcase.title }}<em>.</em></h1>
+        <div class="eyebrow">{{ study.label }}</div>
+        <h1>{{ study.title }}<em>.</em></h1>
       </div>
-      <RouterLink class="btn" :to="'/workflows/' + showcase.workflow"
+      <RouterLink class="btn" :to="'/workflows/' + study.workflow"
         >View workflow <ArrowRight
       /></RouterLink>
     </div>
@@ -75,9 +58,10 @@ function reset() {
         </select>
       </label>
       <RouterLink
+        v-if="pair"
         class="btn"
         :class="{ on: b }"
-        :to="b ? path(a.id) : path(a.id === 'v3' ? 'v3' : a.id, a.id === 'v3' ? 'v4-near' : 'v3')"
+        :to="b ? path(a.id) : path(a.id, a.id === pair[0] ? pair[1] : pair[0])"
         ><Columns2 /> {{ b ? 'Single view' : 'Compare' }}</RouterLink
       >
       <button v-if="b" class="btn" :aria-pressed="split" @click="split = !split">
@@ -87,6 +71,8 @@ function reset() {
     <div class="stage" :class="{ even: b && !split, night: dusk }">
       <Studio
         ref="viewer"
+        :study="study.id"
+        :finish="finish"
         :a="a.id"
         :b="b?.id"
         :angle="angle"
@@ -104,14 +90,19 @@ function reset() {
           {{ s }}
         </option>
       </select>
-      <label>Steer <input v-model.number="turn" type="range" min="-30" max="30" /> {{ turn }}°</label>
+      <select v-if="study.finishes" v-model="finish" aria-label="Paint">
+        <option v-for="f in study.finishes" :value="f.id" :key="f.id">{{ f.title }}</option>
+      </select>
+      <label v-if="steers">Steer <input v-model.number="turn" type="range" min="-30" max="30" /> {{ turn }}°</label>
       <button class="btn" :aria-pressed="wire" @click="wire = !wire"><Boxes /> Wireframe</button>
       <button class="btn" :aria-pressed="dusk" @click="dusk = !dusk"><SunMoon /> Dusk</button>
       <button class="btn" @click="reset"><RotateCcw /> Reset</button>
     </div>
     <div class="revisions">
       <article v-for="(m, i) in b ? [a, b] : [a]" :key="i">
-        <span class="mono">{{ i ? 'B' : 'A' }} / {{ label(m.id) }}</span>
+        <span class="mono"
+          >{{ i ? 'B' : 'A' }} / {{ label(m.id) }} / {{ providers[m.provider] }}</span
+        >
         <h2>{{ m.title }}</h2>
         <p>{{ m.note }}</p>
         <div class="numbers">
@@ -122,7 +113,7 @@ function reset() {
         <RouterLink class="textlink" :to="'/skills/' + m.skill">{{ m.skill }} <ArrowRight /></RouterLink>
       </article>
     </div>
-    <h2>Revision history</h2>
+    <h2>{{ study.kind === 'revisions' ? 'Revision history' : 'In this set' }}</h2>
     <RouterLink
       class="line"
       v-for="m in models"
@@ -133,16 +124,14 @@ function reset() {
       <span class="mono">{{ label(m.id) }}</span><strong>{{ m.title }}</strong
       ><span>{{ m.triangles.toLocaleString('en-US') }} tris</span><ArrowRight />
     </RouterLink>
-    <p class="fine">
-      Source sizes refer to the original Silver exports. The viewer uses Meshopt-compressed copies. V4
-      near has 69% fewer triangles than V3. These figures describe geometry, not headset performance.
-    </p>
-    <RouterLink class="line" to="/showcases/night-heron"
-      >Next study · Night Heron livery <ArrowRight
+    <p class="fine">{{ study.footnote }}</p>
+    <RouterLink class="line" to="/showcases">Back to the timeline <ArrowRight /></RouterLink>
+    <RouterLink class="line" :to="'/showcases/' + next.id"
+      >Next study · {{ next.title }} <ArrowRight
     /></RouterLink>
   </section>
   <section v-else>
-    <h1>Unknown revision</h1>
-    <RouterLink :to="base + 'v4'" class="btn">Open V4</RouterLink>
+    <h1>Unknown model</h1>
+    <RouterLink to="/showcases" class="btn">Open the timeline</RouterLink>
   </section>
 </template>

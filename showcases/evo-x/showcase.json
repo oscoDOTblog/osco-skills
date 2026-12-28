@@ -1,9 +1,20 @@
 {
   "title": "Lancer Evolution X",
+  "label": "Silver",
+  "kind": "revisions",
+  "vehicle": true,
+  "default": "v4-near",
+  "compare": [
+    "v3",
+    "v4-near"
+  ],
   "workflow": "xr-vehicle-production",
+  "footnote": "Source sizes refer to the original Silver exports. The viewer uses Meshopt-compressed copies. V4 near has 69% fewer triangles than V3. These figures describe geometry, not headset performance.",
   "models": [
     {
       "id": "v1",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 58226,
       "sourceBytes": 1602744,
       "bytes": 337608,
@@ -13,6 +24,8 @@
     },
     {
       "id": "v2",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 150856,
       "sourceBytes": 4048544,
       "bytes": 870000,
@@ -22,6 +35,8 @@
     },
     {
       "id": "v3",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 159680,
       "sourceBytes": 4283788,
       "bytes": 922200,
@@ -31,6 +46,8 @@
     },
     {
       "id": "v4-near",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 49282,
       "sourceBytes": 1475840,
       "bytes": 267312,
@@ -40,6 +57,8 @@
     },
     {
       "id": "v4-mid",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 23243,
       "sourceBytes": 717860,
       "bytes": 143012,
@@ -49,6 +68,8 @@
     },
     {
       "id": "v4-far",
+      "provider": "codex",
+      "made": "2026-12-28T16:07:45Z",
       "triangles": 9824,
       "sourceBytes": 314712,
       "bytes": 68444,

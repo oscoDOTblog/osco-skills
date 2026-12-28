@@ -16,10 +16,25 @@ The static build lands in root `dist/`. Use the hosting recipe's app-route fallb
 
 - The catalog generator runs before dev and build. Restart dev after editing skills or workflows. It reads skill front matter, the first heading, README summaries, workflow manifests and their guides. It rejects duplicate skill names and dangling steps.
 - The site includes skill summaries and installation commands. Full instructions link to GitHub. Set VITE_SOURCE_REF to the commit when previewing unmerged content. The install CLI reads the public repository's default branch.
-- The Night Heron study uses the existing sedan from wrap-xr-liveries. The Night Heron texture is a WebP copy of the skill's sample color map. Reproduce the PNG with the skill's paint command at size=2048 using the bundled sedan.glb, details.json and heron.json.
-- The Silver Evo X history lives in `showcases/evo-x/showcase.json`. Source and web sizes are decimal bytes. V4 has three levels. Six Silver web exports are tracked under `website/public/studies/evo-x/`. No source archives, wrapped Evo X models or embedded galleries are required.
-- The six filenames are the manifest IDs with a .glb extension. Run the tests, then rebuild. Partial sets fail. The viewer expects a shared origin, metres, +Y up and +Z forward. The example web copies use Meshopt with retained triangle counts.
+- Every generated model lives in a study: one folder in `showcases/` with a showcase.json. The timeline at /showcases, the filters and the study pages are built from these files.
+- Sizes are decimal bytes. The viewer expects a shared origin, metres, +Y up and +Z forward for vehicles. Other objects are scaled to fit. The web copies use Meshopt with retained triangle counts and carry no pictures, unless `images` states how many.
+- Night Heron V2 can be rebuilt with `showcases/night-heron/recipe/make.sh`. V1 is the sample of wrap-xr-liveries. The apple, book, helmet and trees come from the example commands of their skills.
 - The catalog generator checks the public file list before Vite copies it to the build. Never publish a local review build or add unapproved files to the deployment environment. Use a clean checkout for public builds.
+
+## Add a model
+
+1. Add the model to the showcase.json of its study, or create `showcases/<id>/showcase.json`. No website code changes.
+2. Give it a `provider` (`claude` or `codex`) and `made`, the UTC time it was first committed. To add another provider, extend the lists in `website/catalog.mjs` and `website/src/studies.ts`.
+3. Put the files in `website/public/studies/<id>/`. They must match the manifest exactly, or the build fails.
+
+| File | Needed |
+| --- | --- |
+| `<model>.glb` | Always |
+| `<model>-card.webp` | Always, 640 × 400 with transparency |
+| `<model>-<finish>.webp`, `<model>-<finish>-gloss.webp` | For each of the study's `finishes`. They go on the material called `paint` |
+| `<model>-relief.webp` | With `"relief": true` |
+
+Use `"kind": "revisions"` for versions of one thing and `"set"` for a group. `"vehicle": true` turns on wheel shadows and the steering slider. Add `"steer": false` to a car without `NODE_Steer_FL` and `NODE_Steer_FR`, and `"turn": 180` to an object that faces backwards.
 
 ## Review
 

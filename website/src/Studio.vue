@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import heronUrl from './night-heron.webp'
-import sampleUrl from '../../skills/xr-art/wrap-xr-liveries/assets/example/sedan.glb?url'
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { studies } from './studies'
 
 const props = withDefaults(
   defineProps<{
+    study?: string
+    finish?: string
     a: string
     b?: string
     hero?: boolean
@@ -19,7 +20,7 @@ const props = withDefaults(
     angle?: number
     split?: boolean
   }>(),
-  { turn: 0, angle: 0 },
+  { study: 'evo-x', turn: 0, angle: 0 },
 )
 const canvas = ref<HTMLCanvasElement>()
 const status = ref('Loading model…'),
@@ -47,6 +48,7 @@ onMounted(() => {
   controls.maxPolarAngle = Math.PI / 2 - 0.01
   controls.minDistance = 2
   controls.maxDistance = 28
+  const study = studies.find((s) => s.id === props.study)!
   controls.target.set(0, 0.73, 0)
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = T.ACESFilmicToneMapping
@@ -79,8 +81,10 @@ onMounted(() => {
     plane.rotation.x = -Math.PI / 2
     scene.add(plane)
   }
-  shadow(0, 0, 3.6, 6.8)
-  for (const x of [-0.77, 0.77]) for (const z of [-1.36, 1.29]) shadow(x, z, 0.8, 1.1)
+  if (study.vehicle) {
+    shadow(0, 0, 3.6, 6.8)
+    for (const x of [-0.77, 0.77]) for (const z of [-1.36, 1.29]) shadow(x, z, 0.8, 1.1)
+  } else shadow(0, 0, 3.4, 3.4)
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const cache = new Map<string, Promise<T.Group>>()
   let disposed = false,
@@ -91,35 +95,67 @@ onMounted(() => {
       if (o instanceof T.Mesh) {
         o.geometry.dispose()
         for (const mat of [o.material].flat()) {
-          mat.map?.dispose()
+          for (const value of Object.values(mat)) if (value instanceof T.Texture) value.dispose()
           mat.dispose()
         }
       }
     })
   }
+  const folder = '/studies/' + study.id + '/'
+  // Objects of any size fill the same space and stand on the ground.
+  function fit(model: T.Group, id: string) {
+    model.rotation.y = ((study.models.find((m) => m.id === id)?.turn ?? 0) * Math.PI) / 180
+    const box = new T.Box3().setFromObject(model),
+      size = box.getSize(new T.Vector3()),
+      middle = box.getCenter(new T.Vector3())
+    const scale = 2.5 / Math.max(size.y, Math.hypot(size.x, size.z))
+    model.scale.multiplyScalar(scale)
+    model.position.set(-middle.x * scale, -box.min.y * scale, -middle.z * scale)
+    model.userData.height = size.y * scale
+  }
+  const pictures = new Map<string, Promise<T.Texture>>()
+  function picture(name: string, color = false) {
+    if (!pictures.has(name))
+      pictures.set(
+        name,
+        new T.TextureLoader().loadAsync(folder + name + '.webp').then((texture) => {
+          if (color) texture.colorSpace = T.SRGBColorSpace
+          texture.flipY = false
+          texture.anisotropy = 4
+          return texture
+        }),
+      )
+    return pictures.get(name)!
+  }
+  async function dress(model: T.Group, id: string) {
+    if (!props.finish) return
+    const skin = id + '-' + props.finish,
+      relief = study.models.find((m) => m.id === id)?.relief
+    const [map, gloss, bump] = await Promise.all([
+      picture(skin, true),
+      picture(skin + '-gloss'),
+      relief ? picture(id + '-relief') : null,
+    ])
+    return () =>
+      model.traverse((o) => {
+        if (!(o instanceof T.Mesh) || o.material.name !== 'paint') return
+        Object.assign(o.material, { map, roughnessMap: gloss, metalnessMap: gloss })
+        Object.assign(o.material, { normalMap: bump, roughness: 1, metalness: 1 })
+        o.material.normalScale.set(1, -1)
+        o.material.color.set(0xffffff)
+        o.material.needsUpdate = true
+      })
+  }
   async function get(id: string) {
     if (!cache.has(id)) {
-      const source = id === 'sample' ? sampleUrl : '/studies/evo-x/' + id + '.glb'
-      const url = (window as Window & { oscoModels?: Record<string, string> }).oscoModels?.[id] ?? source
+      const own = (window as Window & { oscoModels?: Record<string, string> }).oscoModels
+      const url = (study.id === 'evo-x' && own?.[id]) || folder + id + '.glb'
       cache.set(
         id,
         loader
           .loadAsync(url)
-          .then(async ({ scene: model }) => {
-            if (id === 'sample') {
-              const skin = await new T.TextureLoader().loadAsync(heronUrl)
-              skin.colorSpace = T.SRGBColorSpace
-              skin.flipY = false
-              skin.anisotropy = 4
-              model.traverse((o) => {
-                if (o instanceof T.Mesh && o.material.name === 'paint') {
-                  o.material.map = skin
-                  o.material.color.set(0xffffff)
-                  o.material.metalness = 0.3
-                  o.material.roughness = 0.29
-                }
-              })
-            }
+          .then(({ scene: model }) => {
+            if (!study.vehicle) fit(model, id)
             if (disposed) free(model)
             return model
           })
@@ -190,6 +226,7 @@ onMounted(() => {
   let fitted = 1
   function distance() {
     const { width, height } = shape()
+    if (!study.vehicle) return Math.max(6.4, (6.4 * height) / Math.max(1, width))
     return Math.max(
       props.angle === 4 ? 11.5 : props.hero ? 6.25 : 6.7,
       ((props.hero ? 10.9 : 11.5) * height) / Math.max(1, width),
@@ -230,11 +267,19 @@ onMounted(() => {
     status.value = 'Loading model…'
     failed.value = false
     try {
-      const loaded = await Promise.all([props.a, ...(props.b ? [props.b] : [])].map(get))
+      const ids = [props.a, ...(props.b ? [props.b] : [])]
+      const loaded = await Promise.all(ids.map(get))
+      const paint = await Promise.all(loaded.map((model, i) => dress(model, ids[i])))
       if (disposed || ticket !== sequence) return
+      paint.forEach((apply) => apply?.())
       models.forEach((o) => scene.remove(o))
       models = loaded
       models.forEach((o) => scene.add(o))
+      if (!study.vehicle) {
+        const middle = Math.max(...models.map((o) => o.userData.height)) / 2
+        camera.position.y += middle - controls.target.y
+        controls.target.y = middle
+      }
       resize()
       pose()
       status.value = ''
@@ -254,7 +299,7 @@ onMounted(() => {
   reset()
   reload()
   const stops = [
-    watch(() => [props.a, props.b], reload),
+    watch(() => [props.a, props.b, props.finish], reload),
     watch(() => [props.wire, props.turn, props.dusk], pose),
     watch(() => props.angle, reset),
     watch(() => props.split, resize),
@@ -268,6 +313,7 @@ onMounted(() => {
     models.forEach((o) => scene.remove(o))
     cache.forEach((p) => p.then(free).catch(() => {}))
     cache.clear()
+    pictures.forEach((p) => p.then((texture) => texture.dispose()).catch(() => {}))
     free(scene)
     shadowMap.dispose()
     sky.dispose()
@@ -276,7 +322,7 @@ onMounted(() => {
 })
 </script>
 <template>
-  <canvas ref="canvas" aria-label="Vehicle study. Drag to rotate the view." />
+  <canvas ref="canvas" aria-label="3D model. Drag to rotate the view." />
   <div v-if="status" class="loading">
     {{ status }} <button v-if="failed" @click="reload">Retry</button>
   </div>

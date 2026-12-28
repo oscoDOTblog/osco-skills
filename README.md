@@ -1,6 +1,6 @@
 # OSCO Skills
 
-[Website setup and preview](website/README.md)
+[Website setup and preview](website/README.md) · [Add a model to the showcase](website/README.md#add-a-model)
 
 Install any skill by name:
 

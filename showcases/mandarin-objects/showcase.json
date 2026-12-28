@@ -1,0 +1,36 @@
+{
+  "title": "Mandarin objects",
+  "label": "A Very Mandarin Time",
+  "kind": "set",
+  "default": "apple",
+  "compare": [
+    "apple",
+    "book"
+  ],
+  "workflow": "avmt-vocabulary-production",
+  "footnote": "Each object is scaled to fit the view, so sizes can’t be compared.",
+  "models": [
+    {
+      "id": "apple",
+      "provider": "claude",
+      "made": "2026-12-21T00:31:13Z",
+      "triangles": 704,
+      "sourceBytes": 18076,
+      "bytes": 10460,
+      "title": "Apple, 苹果",
+      "note": "One of the first two vocabulary props, with a silhouette that still reads on a small card.",
+      "skill": "build-avmt-objects"
+    },
+    {
+      "id": "book",
+      "provider": "claude",
+      "made": "2026-12-21T00:31:13Z",
+      "triangles": 1192,
+      "sourceBytes": 84508,
+      "bytes": 27552,
+      "title": "Book, 书",
+      "note": "The second vocabulary prop, in the same ink-inspired palette.",
+      "skill": "build-avmt-objects"
+    }
+  ]
+}
