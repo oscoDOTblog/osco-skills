@@ -1,0 +1,126 @@
+{
+ "layers": [
+  {
+   "type": "fade",
+   "axis": "y",
+   "from": 0.3,
+   "to": 0.86,
+   "color": "#0f6f76",
+   "color2": "#06080c",
+   "rough": 0.24,
+   "metal": 0.35,
+   "flake": 0.035
+  },
+  {
+   "type": "fill",
+   "parts": [
+    "wing",
+    "mirror"
+   ],
+   "color": "#17a09f",
+   "rough": 0.24,
+   "metal": 0.35,
+   "flake": 0.035
+  },
+  {
+   "type": "image",
+   "on": [
+    "left",
+    "right"
+   ],
+   "file": "heron.png",
+   "at": [
+    0.54,
+    0.59
+   ],
+   "width": 3.24,
+   "rough": 0.3
+  },
+  {
+   "type": "text",
+   "on": [
+    "left",
+    "right"
+   ],
+   "at": [
+    -0.555,
+    0.285
+   ],
+   "text": "NIGHT HERON",
+   "font": "Archivo Black",
+   "height": 0.052,
+   "slant": 14,
+   "color": "#f3efe2"
+  },
+  {
+   "type": "image",
+   "on": "top",
+   "file": "emblem.png",
+   "at": [
+    0,
+    1.52
+   ],
+   "width": 0.5,
+   "turn": 0,
+   "rough": 0.3
+  },
+  {
+   "type": "text",
+   "on": "top",
+   "at": [
+    0,
+    -0.32
+   ],
+   "text": "27",
+   "font": "Anton",
+   "height": 0.62,
+   "slant": 8,
+   "color": "#f3efe2"
+  },
+  {
+   "type": "line",
+   "on": "top",
+   "points": [
+    [
+     -0.36,
+     0.3
+    ],
+    [
+     0.36,
+     0.3
+    ]
+   ],
+   "color": "#f5a637",
+   "width": 0.022
+  },
+  {
+   "type": "line",
+   "on": "top",
+   "points": [
+    [
+     -0.36,
+     -0.94
+    ],
+    [
+     0.36,
+     -0.94
+    ]
+   ],
+   "color": "#f5a637",
+   "width": 0.022
+  },
+  {
+   "type": "text",
+   "on": "rear",
+   "at": [
+    0,
+    0.655
+   ],
+   "text": "NIGHT HERON",
+   "font": "Archivo Black",
+   "height": 0.05,
+   "slant": 14,
+   "color": "#f3efe2"
+  }
+ ]
+}

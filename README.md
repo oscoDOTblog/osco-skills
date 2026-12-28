@@ -34,6 +34,7 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | Make a simple prop without a picture to match | build-xr-assets |
 | Set the look of a game, or check that new models fit it | direct-xr-art |
 | Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
+| Put artwork, numbers or team colors on a car | wrap-xr-liveries |
 | Make a word for A Very Mandarin Time | build-avmt-objects, which runs the others |
 
 The four that work together on one object:
@@ -55,6 +56,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [build-xr-hero-assets](skills/xr-art/build-xr-hero-assets/SKILL.md) | Make a detailed centerpiece model, or shrink a heavy one, and bake it for a headset |
 | [design-xr-liveries](skills/xr-art/design-xr-liveries/SKILL.md) | Map artwork across car panels, check its orientation and export a separate livery |
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
+| [wrap-xr-liveries](skills/xr-art/wrap-xr-liveries/SKILL.md) | Paint a livery onto a car so it runs across the doors, and swap it in the game |
 | [grow-xr-plants](skills/xr-art/grow-xr-plants/SKILL.md) | Grow trees and grass, and fill a scene with thousands of them |
 | [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
 | [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
