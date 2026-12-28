@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- A tiny driving game that shows how the hooks are connected. Open with ?test for the robot. ?fault=<name> builds in a mistake that the robot has to find. -->
+<html lang="en">
+<meta charset="utf-8"><title>Example game</title><style>html, body { margin: 0; height: 100%; overflow: hidden; background: #223 } canvas { display: block }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" } }</script>
+<script type="module">
+	import * as THREE from 'three';
+	const query = new URLSearchParams( location.search ), fault = query.get( 'fault' ), renderer = new THREE.WebGLRenderer( { antialias: true } ), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera( 70, 1, .1, 900 ); document.body.append( renderer.domElement );
+	scene.background = new THREE.Color( 0x9fc4dc ); scene.fog = new THREE.Fog( 0x9fc4dc, 120, 600 ); scene.add( new THREE.HemisphereLight( 0xdfefff, 0x5a6a48, 2.4 ) ); const sun = new THREE.DirectionalLight( 0xfff0d0, 2 ); sun.position.set( 3, 5, 2 ); scene.add( sun );
+
+	// ---- a road along a wave
+	const LENGTH = 600, road = ( s ) => ( { x: 26 * Math.sin( s / 55 ), z: - s } ), bend = ( s ) => Math.atan2( 26 / 55 * Math.cos( s / 55 ), 1 ), lambert = ( color, o ) => new THREE.MeshLambertMaterial( { color, ...o } );
+	const strip = ( half, y, color, from = - 20, to = LENGTH + 60, more = {} ) => { const v = [], q = []; for ( let s = from, i = 0; s <= to; s += 4, i ++ ) { const p = road( s ), a = bend( s ); v.push( p.x - half * Math.cos( a ), y, p.z - half * Math.sin( a ), p.x + half * Math.cos( a ), y, p.z + half * Math.sin( a ) ); if ( i ) q.push( 2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i ); } const g = new THREE.BufferGeometry(); g.setAttribute( 'position', new THREE.Float32BufferAttribute( v, 3 ) ); g.setIndex( q ); g.computeVertexNormals(); return new THREE.Mesh( g, lambert( color, { side: THREE.DoubleSide, ...more } ) ); };
+	const ground = new THREE.Group(); for ( let i = 0; i < 8; i ++ ) { if ( fault === 'hole' && i === 4 ) continue; const m = new THREE.Mesh( new THREE.PlaneGeometry( 1600, 100 ), lambert( 0x6f8a4c ) ); m.rotation.x = - Math.PI / 2; m.position.set( 0, 0, 50 - i * 100 ); ground.add( m ); } const far = new THREE.Mesh( new THREE.PlaneGeometry( 1600, 1600 ), lambert( 0x6f8a4c ) ); far.rotation.x = - Math.PI / 2; far.position.set( 0, 0, - 1500 ); const behind = far.clone(); behind.position.z = 900; ground.add( far, behind ); scene.add( ground );
+	const asphalt = strip( 5, .05, 0x3c3f45 ), line = strip( .12, .08, 0xf2f0e6 ); scene.add( asphalt, line ); if ( fault === 'fighting' ) scene.add( strip( 4.5, .05, 0xb04a3a, 280, 330 ) );
+	const trees = new THREE.InstancedMesh( new THREE.ConeGeometry( 1.6, 6, 8 ), lambert( 0x2f5a35 ), 240 ), M = new THREE.Matrix4(); for ( let i = 0; i < 240; i ++ ) { const s = i * 2.7, p = road( s ), side = ( i % 2 ? 1 : - 1 ) * ( 9 + ( i * 7 ) % 11 ); trees.setMatrixAt( i, M.makeTranslation( p.x + side, 3, p.z ) ); } scene.add( trees );
+	if ( fault === 'heavy' ) { const p = road( 420 ); for ( let i = 0; i < 260; i ++ ) { const m = new THREE.Mesh( new THREE.SphereGeometry( 1, 64, 48 ), lambert( 0xc08040 ) ); m.position.set( p.x + ( i % 26 - 13 ) * 2.4, 1 + Math.floor( i / 26 ) * 2.4, p.z - 60 ); scene.add( m ); } }
+
+	// ---- the car
+	const car = { s: 0, d: 0, x: 0, y: 0, z: 0, heading: bend( 0 ), speed: 0, finished: false }, keys = new Set(), waste = []; const reset = ( s = 0 ) => { const p = road( s ); Object.assign( car, { s, d: 0, x: p.x, z: p.z, heading: bend( s ), speed: 0, finished: false } ); if ( fault === 'leak' ) { const t = new THREE.DataTexture( new Uint8Array( 4 ), 1, 1 ); t.needsUpdate = true; renderer.initTexture( t ); waste.push( t, Array.from( { length: 2e5 }, Math.random ) ); } }; reset();
+	addEventListener( 'keydown', ( e ) => { keys.add( e.code ); if ( fault === 'key' && e.code === 'KeyJ' ) null.jump(); } ); addEventListener( 'keyup', ( e ) => keys.delete( e.code ) ); addEventListener( 'blur', () => keys.clear() );
+	const pad = () => [ ...navigator.getGamepads() ].find( Boolean ), input = () => { const g = pad(), steer = ( keys.has( 'ArrowRight' ) ? 1 : 0 ) - ( keys.has( 'ArrowLeft' ) ? 1 : 0 ) || ( g?.axes[ 0 ] ?? 0 ); return { steer, throttle: Math.max( keys.has( 'ArrowUp' ) ? 1 : 0, g?.buttons[ 7 ]?.value ?? 0 ), brake: Math.max( keys.has( 'ArrowDown' ) ? 1 : 0, g?.buttons[ 6 ]?.value ?? 0 ) }; };
+	function update( dt ) { const q = input(); car.speed = Math.max( 0, car.speed + ( q.throttle * 8 * ( 1 - car.speed / 34 ) - q.brake * 14 - .6 ) * dt ); car.heading += q.steer * dt * Math.min( 1.1, 14 / Math.max( car.speed, 1 ) ) * Math.min( 1, car.speed / 4 ); car.x += Math.sin( car.heading ) * car.speed * dt; car.z -= Math.cos( car.heading ) * car.speed * dt; car.s = - car.z; car.d = ( car.x - road( car.s ).x ) * Math.cos( bend( car.s ) ); if ( Math.abs( car.d ) > 6 ) car.speed *= 1 - 1.5 * dt; if ( fault === 'stuck' && car.s > 200 ) { car.s = 200; car.z = - 200; car.speed = 0; } if ( fault === 'number' && car.s > 200 ) car.speed = Math.sqrt( - 1 ); if ( car.s > LENGTH ) car.finished = true; }
+	const size = () => { renderer.setSize( innerWidth, innerHeight ); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; if ( fault !== 'size' ) addEventListener( 'resize', size ); size();
+	let last = 0; renderer.setAnimationLoop( ( t ) => { const dt = ( t - last ) / 1000; last = t; update( fault === 'gap' ? dt : Math.min( dt, .1 ) ); camera.position.set( car.x, 1.4, car.z ); camera.rotation.set( 0, - car.heading, 0 ); scene.visible = ! ( fault === 'black' && car.s > 290 && car.s < 310 ); if ( fault === 'black' ) scene.background.set( scene.visible ? 0x9fc4dc : 0 ); renderer.render( scene, camera ); } );
+
+	// ---- the robot
+	if ( query.has( 'test' ) ) ( await import( './test-hooks.mjs' ) ).installTestHooks( {
+		renderer, scene, camera, restart: () => reset(),
+		state: () => ( { x: car.x, y: 0, z: car.z, heading: car.heading, speed: car.speed, progress: car.s, finished: car.finished } ),
+		places: { start: 0, bend: 90, middle: 300, bridge: 420, end: 560 }, go: ( s ) => reset( s ),
+		want: () => { const ahead = car.s + 6 + car.speed * .5, p = road( ahead ), e = Math.atan2( p.x - car.x, car.z - p.z ) - car.heading; return { steer: e * 4, throttle: car.speed < 24 ? 1 : 0, brake: car.speed > 28 ? 1 : 0 }; },
+		parts: { ground, asphalt, trees }
+	} );
+</script>
+</html>

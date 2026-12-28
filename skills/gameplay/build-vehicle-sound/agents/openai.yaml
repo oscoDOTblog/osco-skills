@@ -1,0 +1,6 @@
+interface:
+  display_name: "Build Vehicle Sound"
+  short_description: "Live engine, tire and rival sound without recordings"
+  default_prompt: "Use $build-vehicle-sound to give my racing game a straight-six engine and passing rivals."
+policy:
+  allow_implicit_invocation: true

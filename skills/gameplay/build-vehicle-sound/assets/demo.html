@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vehicle sound</title>
+<style>
+	* { box-sizing: border-box } body { margin: 0; min-height: 100vh; background: #14171c; color: #e9e6df; font: 16px/1.4 system-ui, sans-serif; display: grid; place-items: center; padding: 20px }
+	main { width: min( 760px, 100% ) } h1 { font-size: 20px; font-weight: 600; margin: 0 0 14px } canvas { width: 100%; height: 190px; display: block; background: #0c0e12; border-radius: 8px }
+	.read { display: flex; gap: 28px; margin: 14px 0; font-variant-numeric: tabular-nums } .read b { font-size: 30px; font-weight: 600; display: block } .read span { color: #a9a59b }
+	.grid { display: grid; grid-template-columns: repeat( auto-fit, minmax( 200px, 1fr ) ); gap: 12px 22px; margin: 16px 0 } label { display: block; color: #c8c4ba } input[type=range], select { width: 100% }
+	button, select { font: inherit; color: inherit; background: #262b34; border: 1px solid #3b424f; border-radius: 6px; padding: 10px 16px; min-height: 44px } button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #f2b84b; outline-offset: 2px } #go { background: #f2b84b; color: #1b1505; border-color: #f2b84b; font-weight: 600 } .row { display: flex; gap: 10px; flex-wrap: wrap }
+</style>
+<main>
+	<h1>Vehicle sound</h1>
+	<canvas width="1440" height="380"></canvas>
+	<div class="read"><div><b id="rpm">0</b><span>rev/min</span></div><div><b id="speed">0</b><span>km/h</span></div><div><b id="gear">1</b><span>gear</span></div></div>
+	<div class="row"><button id="go">Start the sound</button><button id="gas">Hold to accelerate (Up)</button><button id="brake">Hold to brake (Down)</button><button id="pass">Send a rival past</button></div>
+	<div class="grid">
+		<label>Engine <select id="engine"></select></label><label>Slide <input id="slip" type="range" max="1" step=".01" value="0"></label><label>Wet road <input id="wet" type="range" max="1" step=".01" value="0"></label><label>Rain <input id="rain" type="range" max="1" step=".01" value="0"></label>
+		<label>Gravel <input id="loose" type="range" max="1" step=".01" value="0"></label><label>Along a wall <input id="scrape" type="range" max="1" step=".01" value="0"></label><label>Tunnel <input id="tunnel" type="range" max="1" step=".01" value="0"></label><label>Inside the car <input id="inside" type="range" max="1" step=".01" value="1"></label>
+	</div>
+</main>
+<script type="module">
+	import { createVehicleSound } from '../scripts/vehicle-sound.mjs'; import { ENGINES } from '../scripts/vehicle-synth.mjs'; import { Gearbox } from '../scripts/gearbox.mjs';
+	const $ = ( id ) => document.getElementById( id ), held = { gas: false, brake: false }, canvas = document.querySelector( 'canvas' ), g = canvas.getContext( '2d' ); let sound, box, context, analyser, speed = 0, rival, passing = 9, last = performance.now();
+	for ( const name in ENGINES ) $( 'engine' ).add( new Option( name ) );
+	async function start() { context ||= new AudioContext( { latencyHint: 'interactive' } ); sound?.dispose(); analyser ||= new AnalyserNode( context, { fftSize: 4096, smoothingTimeConstant: .5 } ); analyser.connect( context.destination ); const engine = $( 'engine' ).value, E = ENGINES[ engine ]; sound = await createVehicleSound( context, { engine, out: analyser } ); box = new Gearbox( { idle: E.idle, redline: E.redline, gears: E.fire.length ? 6 : 1 } ); box.place( speed ); rival = null; await context.resume(); $( 'go' ).textContent = 'Sound is on'; window.demo = { sound, analyser, held }; }
+	$( 'go' ).onclick = start; $( 'engine' ).onchange = () => sound && start(); $( 'pass' ).onclick = () => { if ( sound ) { rival ||= sound.addRival( { engine: 'muscleV8' } ); rival.moved(); passing = - 3; } };
+	for ( const id of [ 'gas', 'brake' ] ) { $( id ).onpointerdown = ( e ) => { e.target.setPointerCapture( e.pointerId ); held[ id ] = true; }; $( id ).onpointerup = $( id ).onpointercancel = () => { held[ id ] = false; }; }
+	for ( const [ type, on ] of [ [ 'keydown', true ], [ 'keyup', false ] ] ) addEventListener( type, ( e ) => { const id = { ArrowUp: 'gas', ArrowDown: 'brake' }[ e.key ]; if ( id && e.target.type !== 'range' && e.target.tagName !== 'SELECT' ) { held[ id ] = on; e.preventDefault(); } } );
+	requestAnimationFrame( function frame( now ) {
+		requestAnimationFrame( frame ); const dt = Math.min( .05, ( now - last ) / 1000 ); last = now; if ( ! sound ) return;
+		const throttle = held.gas ? 1 : 0; speed = Math.max( 0, speed + ( throttle * 11 * ( 1 - ( speed / 80 ) ** 2 ) - ( held.brake ? 15 : 1.2 ) * ( speed > 0 ) ) * dt ); const { rpm, gear, cut } = box.update( speed, throttle, dt ), values = { rpm, gear, cut, throttle, speed, load: 1 }; for ( const id of [ 'slip', 'wet', 'rain', 'loose', 'scrape', 'tunnel', 'inside' ] ) values[ id ] = + $( id ).value; sound.player.set( values );
+		if ( rival && passing < 3 ) { passing += dt; rival.set( { rpm: 5600, throttle: passing < 3 ? 1 : 0, speed: 55, gear: 5 }, { x: 6, y: 0, z: - passing * 55 }, { x: 0, y: 0, z: 0 } ); }
+		$( 'rpm' ).textContent = Math.round( rpm / 50 ) * 50; $( 'speed' ).textContent = Math.round( speed * 3.6 ); $( 'gear' ).textContent = gear;
+		const data = new Uint8Array( analyser.frequencyBinCount ); analyser.getByteFrequencyData( data ); g.clearRect( 0, 0, 1440, 380 ); g.fillStyle = '#f2b84b'; for ( let x = 0; x < 240; x ++ ) { const bin = 30 * Math.pow( 400, x / 240 ) / context.sampleRate * 4096, h = data[ bin | 0 ] / 255 * 370; g.fillRect( x * 6, 380 - h, 4, h ); }
+	} );
+</script>

@@ -1,0 +1,13 @@
+{
+	// Local test:  npx wrangler d1 execute racing --local --file=schema.sql   then   npx wrangler dev   and open /assets/demo/
+	"name": "racing",
+	"main": "worker.mjs",
+	"compatibility_date": "2026-01-01",
+	"durable_objects": { "bindings": [ { "name": "ROOMS", "class_name": "Room" } ] },
+	"migrations": [ { "tag": "v1", "new_sqlite_classes": [ "Room" ] } ],
+	"d1_databases": [ { "binding": "DB", "database_name": "racing", "database_id": "put-the-id-from-wrangler-d1-create-here" } ],
+	// Pages that may use this server besides its own address, separated by commas: "https://game.example.com"
+	"vars": { "ORIGINS": "" },
+	// Only for the demo: serves this skill's folder. Take it out when the game is hosted elsewhere.
+	"assets": { "directory": "..", "run_worker_first": [ "/api/*" ] }
+}

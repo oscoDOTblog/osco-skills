@@ -48,6 +48,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | --- | --- |
 | [direct-xr-art](skills/xr-art/direct-xr-art/SKILL.md) | Decide how a set of 3D assets should look, and check new ones match |
 | [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
+| [bake-xr-lighting](skills/xr-art/bake-xr-lighting/SKILL.md) | Bake soft shadows and bounced light, also for things that move |
 | [model-from-concept-art](skills/xr-art/model-from-concept-art/SKILL.md) | Turn concept art into a 3D model, refined in rounds until it matches |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
 | [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
@@ -68,6 +69,8 @@ Controls, tracks, and what players do.
 | [add-tilt-controls](skills/gameplay/add-tilt-controls/SKILL.md) | Steer by tilting a phone, with an on-screen fallback |
 | [build-vr-cockpit](skills/gameplay/build-vr-cockpit/SKILL.md) (draft) | Build a seated VR cockpit with a grabbable wheel and levers |
 | [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits or roads with a racing line and computer rivals |
+| [build-vehicle-sound](skills/gameplay/build-vehicle-sound/SKILL.md) | Give vehicles live engine, tire and wind sound without recordings |
+| [add-online-racing](skills/gameplay/add-online-racing/SKILL.md) | Add ghosts, a checked leaderboard and two-player races |
 | [web-3d-live-experience](skills/gameplay/web-3d-live-experience/SKILL.md) | Plan game feel, multiplayer, live data and sharing |
 
 ## Performance and hosting
@@ -75,6 +78,7 @@ Controls, tracks, and what players do.
 | Skill | Use it to |
 | --- | --- |
 | [web-3d-perf-budget](skills/performance-hosting/web-3d-perf-budget/SKILL.md) | Set speed and size limits, and fix a slow 3D app |
+| [playtest-web-game](skills/performance-hosting/playtest-web-game/SKILL.md) | Let a robot play a game, photograph every place and flag glitches |
 | [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an app online with S3, CloudFront, Cloudflare and GitHub Actions |
 
 ## Store release

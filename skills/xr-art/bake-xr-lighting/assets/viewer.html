@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Shows a bake beside the picture from Blender. Open viewer.html?light=path/to/light.json through a local server. Keys: 1 2 3 = view, drag to look round, B = Blender's picture, M = measure the difference (also `await measure()` in the console). -->
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baked light</title><link rel="icon" href="data:,">
+<style> html, body { margin: 0; height: 100%; background: #17191c; color: #e8e5dd; font: 15px/1.4 system-ui, sans-serif } #both { position: relative; width: min( 100vw, 177vh ); aspect-ratio: 16 / 9; margin: auto } canvas, img { position: absolute; inset: 0; width: 100% !important; height: 100% !important } img { clip-path: inset( 0 0 0 var( --cut, 50% ) ) } input { position: absolute; left: 0; bottom: 8px; width: 100%; margin: 0 } p { position: absolute; margin: 10px 14px; text-shadow: 0 1px 3px #000 } #right { right: 0 } </style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<div id="both"><img alt="The same view, rendered by Blender"><p>Game</p><p id="right">Blender</p><input type="range" min="0" max="100" value="50" aria-label="Move the border between the two pictures"></div>
+<script type="module">
+	import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { loadBakedLight } from './baked-light.mjs';
+	const q = new URLSearchParams( location.search ), url = q.get( 'light' ) ?? 'light/light.json', both = document.getElementById( 'both' ), img = document.querySelector( 'img' ), renderer = new THREE.WebGLRenderer( { antialias: true, preserveDrawingBuffer: true } ); renderer.setSize( 960, 540, false ); renderer.toneMapping = THREE.NoToneMapping; both.prepend( renderer.domElement );
+	const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera( 60, 16 / 9, .05, 2000 ), light = await loadBakedLight( url ), { info } = light, glb = await new GLTFLoader().loadAsync( new URL( 'static.glb', new URL( url, location.href ) ).href );
+	scene.add( light.applyStatic( glb.scene, { glint: q.has( 'glint' ) } ), light.sun ); const balls = new THREE.InstancedMesh( new THREE.SphereGeometry( .22, 48, 24 ), new THREE.MeshLambertMaterial( { color: new THREE.Color().setRGB( .8, .8, .8 ) } ), Math.max( 1, info.balls?.length ?? 0 ) ); balls.count = info.balls?.length ?? 0; info.balls?.forEach( ( p, i ) => balls.setMatrixAt( i, new THREE.Matrix4().makeTranslation( ...p ) ) ); light.applyMoving( balls ); scene.add( balls );
+	if ( info.sky ) { const { top, horizon, ground, strength } = info.sky; scene.add( new THREE.Mesh( new THREE.SphereGeometry( 900, 64, 64 ), new THREE.ShaderMaterial( { side: THREE.BackSide, depthWrite: false, uniforms: { a: { value: top }, b: { value: horizon }, c: { value: ground }, k: { value: strength } }, vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }', fragmentShader: 'varying vec3 d; uniform vec3 a, b, c; uniform float k; void main() { float h = normalize( d ).y * .5 + .5; gl_FragColor = vec4( k * ( h < .5 ? mix( c, b, clamp( ( h - .49 ) / .01, 0., 1. ) ) : mix( b, a, ( h - .5 ) * 2. ) ), 1. );\n#include <colorspace_fragment>\n}' } ) ) ); }
+	const controls = new OrbitControls( camera, renderer.domElement ); window.show = ( i ) => { const v = info.views?.[ i ] ?? { position: [ 4, 2, 5 ], target: [ 0, 1, 0 ], fov: 60 }; camera.fov = v.fov; camera.position.set( ...v.position ); controls.target.set( ...v.target ); camera.lookAt( controls.target ); camera.updateProjectionMatrix(); if ( v.picture ) img.src = new URL( v.picture, new URL( url, location.href ) ).href; renderer.render( scene, camera ); };
+	document.querySelector( 'input' ).oninput = ( e ) => img.style.setProperty( '--cut', e.target.value + '%' ); addEventListener( 'keydown', ( e ) => { if ( e.key >= '1' && e.key <= '9' ) show( e.key - 1 ); if ( e.key === 'b' ) img.hidden = ! img.hidden; } ); controls.addEventListener( 'change', () => { img.hidden = true; } );
+	/** Game against Blender in stops (+1 = twice as bright), for every view: the scene, the average error of its pixels, and every ball. */
+	window.measure = async () => {
+
+		const rows = [], w = 960, h = 540, pixels = ( i ) => { const c = new OffscreenCanvas( w, h ), g = c.getContext( '2d' ); g.drawImage( i, 0, 0, w, h ); return g.getImageData( 0, 0, w, h ).data; }, lin = ( v ) => v / 255 <= .04045 ? v / 255 / 12.92 : ( ( v / 255 + .055 ) / 1.055 ) ** 2.4, lum = ( d, i ) => .2126 * lin( d[ i ] ) + .7152 * lin( d[ i + 1 ] ) + .0722 * lin( d[ i + 2 ] ), stops = ( a, b ) => + Math.log2( b / a ).toFixed( 2 );
+		for ( let i = 0; i < ( info.views?.length ?? 0 ); i ++ ) {
+
+			show( i ); await img.decode(); const a = pixels( img ), b = pixels( renderer.domElement ), S = { a: 0, b: 0, e: 0, n: 0 }, part = info.balls.map( ( p ) => { const v = new THREE.Vector3( ...p ), z = v.distanceTo( camera.position ), depth = v.clone().applyMatrix4( camera.matrixWorldInverse ).z; v.project( camera ); return { x: ( v.x + 1 ) * w / 2, y: ( 1 - v.y ) * h / 2, r: depth < - .5 ? .19 / z * h / 2 / Math.tan( camera.fov * Math.PI / 360 ) : 0, a: 0, b: 0, n: 0 }; } );
+			for ( let y = 0; y < h; y ++ ) for ( let x = 0; x < w; x ++ ) { const k = ( y * w + x ) * 4, u = lum( a, k ), v = lum( b, k ), q = part.find( ( o ) => ( x - o.x ) ** 2 + ( y - o.y ) ** 2 < o.r * o.r ) ?? S; q.a += u; q.b += v; q.n ++; if ( q === S ) S.e += Math.abs( Math.log2( ( v + .02 ) / ( u + .02 ) ) ); }
+			rows.push( { view: i, scene: stops( S.a, S.b ), error: + ( S.e / S.n ).toFixed( 2 ), balls: part.filter( ( o ) => o.n > 60 ).map( ( o ) => stops( o.a, o.b ) ) } );
+
+		}
+		console.table( rows ); return rows;
+
+	};
+	addEventListener( 'keydown', async ( e ) => { if ( e.key === 'm' ) alert( ( await measure() ).map( ( r ) => `view ${ r.view + 1 }: scene ${ r.scene } stops, pixel error ${ r.error }, balls ${ r.balls.join( ' ' ) }` ).join( '\n' ) ); } );
+	show( + ( q.get( 'view' ) ?? 0 ) ); window.view = { scene, camera, renderer, light, info, balls }; renderer.setAnimationLoop( () => { controls.update(); renderer.render( scene, camera ); } ); window.done = true;
+</script>
+</html>
