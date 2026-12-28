@@ -1,7 +1,7 @@
 {
   "title": "Evo X",
   "label": "Rally sedan",
-  "intro": "Two AI models on the same use case. GPT-6.3 Astra studied a silver Evo X. Claude Opus 5.6 designed its own rally sedan, Night Heron.",
+  "intro": "Explore the Silver and Miyabi versions of GPT-6.3 Astra’s Evo X alongside Claude Opus 5.6’s Night Heron. Select a version to compare the cars from the same angle.",
   "vehicle": true,
   "default": "v4-near",
   "compare": [
@@ -15,7 +15,7 @@
       "provider": "codex",
       "model": "GPT-6.3 Astra",
       "short": "Astra 6.3",
-      "title": "Silver Evo X",
+      "title": "Evo X",
       "cover": "v4-near"
     },
     {
@@ -37,7 +37,7 @@
       ]
     }
   ],
-  "footnote": "Versions line up by number, not by identical instructions. Source sizes refer to the original exports, and the viewer uses Meshopt-compressed copies without their paint. These figures describe geometry, not headset performance.",
+  "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Triangle counts alone can’t predict headset performance.",
   "models": [
     {
       "id": "v1",
@@ -49,7 +49,8 @@
       "bytes": 337608,
       "title": "Proportion study",
       "note": "Start at the wheel arches. The first pass established the stance, glass outline and wing with an opaque cabin.",
-      "skill": "build-xr-vehicles"
+      "skill": "build-xr-vehicles",
+      "variant": "Silver"
     },
     {
       "id": "v2",
@@ -61,7 +62,8 @@
       "bytes": 870000,
       "title": "Working cockpit",
       "note": "The cabin gained seats, instruments and a steering wheel. Inspect the pillars and look through the glass as you turn the wheels.",
-      "skill": "model-from-concept-art"
+      "skill": "model-from-concept-art",
+      "variant": "Silver"
     },
     {
       "id": "v3",
@@ -73,13 +75,14 @@
       "bytes": 922200,
       "title": "Surface refinement",
       "note": "Trace the hood creases and rear quarters. A new roof profile, reshaped bumpers and refined wheel spokes raised the geometry cost.",
-      "skill": "direct-xr-art"
+      "skill": "direct-xr-art",
+      "variant": "Silver"
     },
     {
       "id": "v4-near",
       "branch": "astra",
       "version": 4,
-      "variant": "Near",
+      "variant": "Silver Near",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 49282,
       "sourceBytes": 1475840,
@@ -92,7 +95,7 @@
       "id": "v4-mid",
       "branch": "astra",
       "version": 4,
-      "variant": "Mid",
+      "variant": "Silver Mid",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 23243,
       "sourceBytes": 717860,
@@ -105,13 +108,97 @@
       "id": "v4-far",
       "branch": "astra",
       "version": 4,
-      "variant": "Far",
+      "variant": "Silver Far",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 9824,
       "sourceBytes": 314712,
       "bytes": 68444,
       "title": "Far distance",
       "note": "The far model keeps the wheel pivots and silhouette while dropping most cabin parts and small labels.",
+      "skill": "audit-xr-glb"
+    },
+    {
+      "id": "miyabi-v1",
+      "branch": "astra",
+      "version": 1,
+      "variant": "Miyabi",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 60943,
+      "sourceBytes": 2029252,
+      "bytes": 634320,
+      "images": 3,
+      "title": "First wrap",
+      "note": "Follow the lettering over the rear wheel arch. The portrait spans both doors, with a separate layout on each side.",
+      "skill": "design-xr-liveries"
+    },
+    {
+      "id": "miyabi-v2",
+      "branch": "astra",
+      "version": 2,
+      "variant": "Miyabi",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 154789,
+      "sourceBytes": 4388752,
+      "bytes": 1150496,
+      "images": 4,
+      "title": "Bumper detail",
+      "note": "Turn the car to the front to find the small bumper portrait. The cabin and steering wheel are now visible through the glass.",
+      "skill": "wrap-xr-liveries"
+    },
+    {
+      "id": "miyabi-v3",
+      "branch": "astra",
+      "version": 3,
+      "variant": "Miyabi",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 174834,
+      "sourceBytes": 6729960,
+      "bytes": 1500876,
+      "images": 1,
+      "title": "Redrawn artwork",
+      "note": "Switch to the side view to see the sharper lines in the hair and lettering. A single decal replaces the earlier panel images.",
+      "skill": "direct-xr-art"
+    },
+    {
+      "id": "miyabi-v4-near",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Miyabi Near",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 56041,
+      "sourceBytes": 2170780,
+      "bytes": 762816,
+      "images": 1,
+      "title": "Close-up livery",
+      "note": "Compare the door art with V3. The near model keeps the portrait and cockpit with 68% fewer triangles.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "miyabi-v4-mid",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Miyabi Mid",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 27130,
+      "sourceBytes": 1003184,
+      "bytes": 310384,
+      "images": 1,
+      "title": "Mid-distance livery",
+      "note": "Look at the wheel spokes and grille. Smaller details have been simplified while the door graphic stays in place.",
+      "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "miyabi-v4-far",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Miyabi Far",
+      "made": "2026-12-28T18:59:04Z",
+      "triangles": 11213,
+      "sourceBytes": 415504,
+      "bytes": 125804,
+      "images": 1,
+      "title": "Distant silhouette",
+      "note": "The far model keeps the teal accents, door artwork and steering pivots in just over 11,000 triangles.",
       "skill": "audit-xr-glb"
     },
     {
