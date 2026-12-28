@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, defineAsyncComponent } from 'vue'
+import { computed, nextTick, ref, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
 import Tree from './Tree.vue'
+import References from './References.vue'
 import { studies, cases, providers, label, branchOf, finishesOf, peers, type Model } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
@@ -22,6 +23,7 @@ const other = computed(() => {
   return peers(study!, m)[0]?.id ?? (pair && (m.id === pair[0] ? pair[1] : pair[0]))
 })
 const who = (m: Model) => branchOf(study!, m)?.short ?? providers[m.provider]
+const tris = (m: Model) => m.triangles.toLocaleString('en-US') + ' triangles'
 const groups = (study?.branches ?? []).map((branch) => ({
   title: branch.title + ' / ' + branch.short,
   models: models.filter((m) => m.branch === branch.id),
@@ -31,6 +33,17 @@ const top = ref<HTMLElement>(),
 const smooth = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? ('auto' as const) : ('smooth' as const)
 const show = (el?: HTMLElement) => el?.scrollIntoView({ behavior: smooth(), block: 'start' })
+// Switching a finish or detail level in the timeline keeps the pressed button where it is,
+// even when the notes above it get longer or shorter.
+function hold(event: MouseEvent) {
+  const el = event.currentTarget as HTMLElement,
+    before = el.getBoundingClientRect().top
+  const stop = router.afterEach(async () => {
+    stop()
+    await nextTick()
+    window.scrollBy({ top: el.getBoundingClientRect().top - before, behavior: 'instant' })
+  })
+}
 const steers = computed(
   () => study?.vehicle && [a.value, b.value].some((m) => m && m.steer !== false),
 )
@@ -118,8 +131,12 @@ function reset() {
         :turn="turn"
         :split="split && !!b"
       />
-      <div class="stamp">{{ label(a) }} / {{ who(a) }}</div>
-      <div v-if="b" class="stamp second">{{ label(b) }} / {{ who(b) }}</div>
+      <div class="stamp">
+        {{ label(a) }} / {{ who(a) }}<b>{{ tris(a) }}</b>
+      </div>
+      <div v-if="b" class="stamp second">
+        {{ label(b) }} / {{ who(b) }}<b>{{ tris(b) }}</b>
+      </div>
     </div>
     <div class="toolbar under">
       <select v-model.number="angle" aria-label="Camera angle">
@@ -130,7 +147,10 @@ function reset() {
       <select v-if="finishes" v-model="paint" aria-label="Paint">
         <option v-for="f in finishes" :value="f.id" :key="f.id">{{ f.title }}</option>
       </select>
-      <label v-if="steers">Steer <input v-model.number="turn" type="range" min="-30" max="30" /> {{ turn }}°</label>
+      <label v-if="steers" class="steer"
+        >Steer <input v-model.number="turn" type="range" min="-30" max="30" />
+        <output>{{ turn }}°</output></label
+      >
       <button class="btn" :aria-pressed="wire" @click="wire = !wire"><Boxes /> Wireframe</button>
       <button class="btn" :aria-pressed="dusk" @click="dusk = !dusk"><SunMoon /> Dusk</button>
       <button class="btn" @click="reset"><RotateCcw /> Reset</button>
@@ -153,7 +173,8 @@ function reset() {
     </div>
     <template v-if="study.branches">
       <h2 ref="history">Version timeline</h2>
-      <Tree :study="study" :shown="b ? [a.id, b.id] : [a.id]" @open="show(top)" />
+      <References v-if="study.references" :study="study" />
+      <Tree :study="study" :shown="b ? [a.id, b.id] : [a.id]" @open="show(top)" @swap="hold" />
     </template>
     <template v-else>
       <h2>In this set</h2>

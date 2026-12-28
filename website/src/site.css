@@ -624,6 +624,12 @@ input[type='range'] {
   accent-color: var(--amber);
   cursor: pointer;
 }
+/* The number keeps its width, or the row rewraps and moves the slider under the finger. */
+.steer output {
+  flex: none;
+  width: 4ch;
+  text-align: right;
+}
 .stamp {
   position: absolute;
   pointer-events: none;
@@ -632,6 +638,12 @@ input[type='range'] {
   color: var(--fg);
   background: var(--bg);
   padding: 6px;
+}
+.stamp b {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+  color: var(--fg);
 }
 .second {
   left: auto;
@@ -733,6 +745,61 @@ input[type='range'] {
   min-width: 0;
   height: auto;
   transform: scale(1.18);
+}
+.references {
+  margin: 22px 0 34px;
+}
+.references p {
+  margin: 4px 0 14px;
+}
+.reel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(300px, 62%);
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 10px;
+}
+.reel button {
+  width: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+.reel button:focus-visible {
+  outline-offset: -3px;
+}
+.references img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.references dialog {
+  width: min(1280px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.references dialog::backdrop {
+  background: #000c;
+}
+.references dialog img {
+  max-height: calc(100dvh - 110px);
+  object-fit: contain;
+}
+.references dialog .toolbar {
+  margin: 12px;
+}
+.references dialog .btn:last-child {
+  margin-left: auto;
 }
 .tree {
   display: grid;
@@ -983,6 +1050,14 @@ input[type='range'] {
   }
 }
 @media (max-width: 540px) {
+  .toolbar .steer {
+    flex: 1 0 100%;
+  }
+  .steer input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+  }
   .grid {
     grid-template-columns: 1fr;
   }

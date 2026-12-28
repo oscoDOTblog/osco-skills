@@ -39,6 +39,8 @@ export type Study = {
   /** False keeps a study off /showcases. Its page still works and is linked from its skills. */
   listed?: boolean
   intro?: string
+  /** The pictures a use case began with. */
+  references?: { title: string; note: string; images: { file: string; alt: string }[] }
   branches?: Branch[]
   models: Model[]
 }

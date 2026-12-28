@@ -2,7 +2,7 @@
 import { ArrowRight } from '@lucide/vue'
 import { providers, type Study, type Branch, type Model } from './studies'
 const props = defineProps<{ study: Study; shown: string[] }>()
-const emit = defineEmits<{ open: [] }>()
+const emit = defineEmits<{ open: []; swap: [event: MouseEvent] }>()
 const branches = props.study.branches!
 const base = '/showcases/' + props.study.id + '/'
 const last = (b: Branch) =>
@@ -67,7 +67,7 @@ const active = (cell: Model[]) => cell.find((m) => props.shown.includes(m.id)) ?
               :key="m.id"
               :class="{ current: shown.includes(m.id) }"
               :to="base + m.id"
-              @click="emit('open')"
+              @click="emit('swap', $event)"
               >{{ m.variant }}</RouterLink
             >
           </div>
