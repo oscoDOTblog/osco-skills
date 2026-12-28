@@ -956,6 +956,13 @@ input[type='range'] {
   .stage {
     height: clamp(250px, 68vw, 410px);
   }
+  .stage:has(.wipe) .stamp {
+    max-width: calc(50% - 20px);
+    text-wrap: balance;
+  }
+  .stage:has(.wipe) .second {
+    text-align: right;
+  }
   .stage.even {
     height: 125vw;
   }
