@@ -1,7 +1,7 @@
 {
   "title": "Mandarin objects",
   "label": "A Very Mandarin Time",
-  "kind": "set",
+  "listed": false,
   "default": "apple",
   "compare": [
     "apple",

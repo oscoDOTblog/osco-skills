@@ -1,7 +1,7 @@
 #!/bin/sh
-# Rebuilds Night Heron V2 from its formulas, about two minutes. Run from the repository root. Results land in recipe/out.
+# Rebuilds Night Heron V2 from its formulas, about two minutes. Run from the repository root. Results land in night-heron/out.
 set -e
-R=showcases/night-heron/recipe; WRAP=skills/xr-art/wrap-xr-liveries/scripts/wrap.py; PY=${PYTHON:-python3}
+R=showcases/evo-x/night-heron; WRAP=skills/xr-art/wrap-xr-liveries/scripts/wrap.py; PY=${PYTHON:-python3}
 $PY $R/shape.py
 $PY $R/build.py
 $PY $R/details.py

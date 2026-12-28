@@ -1,5 +1,10 @@
 import { createApp } from 'vue'
-import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  createWebHashHistory,
+  type RouteRecordRaw,
+} from 'vue-router'
 import App from './App.vue'
 import '../../skills/design-systems/sao-motion-lab-web/assets/motion-lab-tokens.css'
 import './site.css'
@@ -15,9 +20,19 @@ const routes = [
   ['study', '/showcases/:study/:a?'],
   ['missing', '/:pathMatch(.*)*'],
 ]
+// Night Heron used to have its own study.
+const heron = '/showcases/night-heron'
+const evo = '/showcases/evo-x/'
+const moved: RouteRecordRaw[] = [
+  {
+    path: heron + '/compare/:a/:b',
+    redirect: ({ params }) => evo + 'compare/heron-' + params.a + '/heron-' + params.b,
+  },
+  { path: heron + '/:a?', redirect: ({ params }) => evo + 'heron-' + (params.a || 'v2') },
+]
 const router = createRouter({
   history: location.protocol === 'file:' ? createWebHashHistory() : createWebHistory(),
-  routes: routes.map(([name, path]) => ({ name, path, component: App })),
+  routes: [...moved, ...routes.map(([name, path]) => ({ name, path, component: App }))],
   scrollBehavior(to, from, saved) {
     if (saved) return saved
     const inside = [to.name, from.name].every((n) => n === 'study' || n === 'compare')

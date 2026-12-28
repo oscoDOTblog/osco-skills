@@ -16,26 +16,28 @@ The static build lands in root `dist/`. Use the hosting recipe's app-route fallb
 
 - The catalog generator runs before dev and build. Restart dev after editing skills or workflows. It reads skill front matter, the first heading, README summaries, workflow manifests and their guides. It rejects duplicate skill names and dangling steps.
 - The site includes skill summaries and installation commands. Full instructions link to GitHub. Set VITE_SOURCE_REF to the commit when previewing unmerged content. The install CLI reads the public repository's default branch.
-- Every generated model lives in a study: one folder in `showcases/` with a showcase.json. The timeline at /showcases, the filters and the study pages are built from these files.
+- Every generated model lives in a study: one folder in `showcases/` with a showcase.json. The banners at /showcases and the study pages are built from these files.
 - Sizes are decimal bytes. The viewer expects a shared origin, metres, +Y up and +Z forward for vehicles. Other objects are scaled to fit. The web copies use Meshopt with retained triangle counts and carry no pictures, unless `images` states how many.
-- Night Heron V2 can be rebuilt with `showcases/night-heron/recipe/make.sh`. V1 is the sample of wrap-xr-liveries. The apple, book, helmet and trees come from the example commands of their skills.
+- Night Heron V2 can be rebuilt with `showcases/evo-x/night-heron/make.sh`. V1 is the sample of wrap-xr-liveries. The apple, book, helmet and trees come from the example commands of their skills.
 - The catalog generator checks the public file list before Vite copies it to the build. Never publish a local review build or add unapproved files to the deployment environment. Use a clean checkout for public builds.
 
 ## Add a model
 
-1. Add the model to the showcase.json of its study, or create `showcases/<id>/showcase.json`. No website code changes.
-2. Give it a `provider` (`claude` or `codex`) and `made`, the UTC time it was first committed. To add another provider, extend the lists in `website/catalog.mjs` and `website/src/studies.ts`.
+A study is one use case. Its `branches` are the AI models that worked on it, and every branch gets its own column in the version timeline. Equal versions share a row and can be compared with one click.
+
+1. Add the model to the showcase.json of its use case with a `branch`, a `version` and `made`, the UTC time it was first committed. Several models of one version, such as detail levels, also get a `variant`. No website code changes.
+2. For another AI model, add a branch with its `model`, `short` name, `provider` (`claude` or `codex`), `title` and `cover`. For another provider, also extend the lists in `website/catalog.mjs` and `website/src/studies.ts`.
 3. Put the files in `website/public/studies/<id>/`. They must match the manifest exactly, or the build fails.
 
 | File | Needed |
 | --- | --- |
 | `<model>.glb` | Always |
 | `<model>-card.webp` | Always, 640 × 400 with transparency |
-| `<model>-<finish>.webp`, `<model>-<finish>-gloss.webp` | For each of the study's `finishes`. They go on the material called `paint` |
+| `<model>-<finish>.webp`, `<model>-<finish>-gloss.webp` | For each of the `finishes` of its branch or study. They go on the material called `paint` |
 | `<model>-relief.webp` | With `"relief": true` |
 
-Use `"kind": "revisions"` for versions of one thing and `"set"` for a group. `"vehicle": true` turns on wheel shadows and the steering slider. Add `"steer": false` to a car without `NODE_Steer_FL` and `NODE_Steer_FR`, and `"turn": 180` to an object that faces backwards.
+A new folder in `showcases/` becomes a new banner. `"listed": false` keeps a study off that page. It stays reachable by its address and from the page of its skill. Without `branches`, a study shows a plain list, and each model needs a `provider`. `"vehicle": true` turns on wheel shadows and the steering slider. Add `"steer": false` to a car without `NODE_Steer_FL` and `NODE_Steer_FR`, and `"turn": 180` to an object that faces backwards.
 
 ## Review
 
-Test history links by reloading directly on a workflow or skill, check keyboard navigation and both themes at phone width, and verify the model switches between solid and wireframe. Check /showcases/evo-x/compare/v3/v4-near in both split modes. The browser viewer is for model inspection. Use device measurements for headset performance.
+Test history links by reloading directly on a workflow or skill, check keyboard navigation and both themes at phone width, and verify the model switches between solid and wireframe. Check /showcases/evo-x/compare/v3/v4-near and /showcases/evo-x/compare/v2/heron-v2 in both split modes. The browser viewer is for model inspection. Use device measurements for headset performance.

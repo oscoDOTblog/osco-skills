@@ -18,8 +18,8 @@ import {
 } from '@lucide/vue'
 import catalog from './catalog.json'
 import Study from './Study.vue'
-import Timeline from './Timeline.vue'
-import { studies } from './studies'
+import Cases from './Cases.vue'
+import { studies, branchOf } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const route = useRoute()
 const repo = 'https://github.com/oscoDOTblog/osco-skills'
@@ -76,6 +76,13 @@ const flow = computed(() =>
   route.name === 'workflow' ? workflows.find((w) => w.id === route.params.id) : undefined,
 )
 const study = computed(() => studies.find((s) => s.id === route.params.study))
+// The newest model made with this skill.
+const result = computed(() => {
+  for (const s of studies) {
+    const m = s.models.filter((m) => m.skill === skill.value?.name).at(-1)
+    if (m) return { to: '/showcases/' + s.id + '/' + m.id, title: branchOf(s, m)?.title ?? s.title }
+  }
+})
 const related = computed(() =>
   workflows.filter((w) => w.steps.some((step) => step.skills.includes(skill.value?.name ?? ''))),
 )
@@ -247,9 +254,9 @@ watch(
           >Compare V3 and V4 <ArrowRight
         /></RouterLink>
       </div>
-      <div class="feature" v-if="skill?.name === 'wrap-xr-liveries'">
-        <RouterLink class="btn primary" to="/showcases/night-heron"
-          >Inspect Night Heron <ArrowRight
+      <div v-if="result" class="feature">
+        <RouterLink class="btn primary" :to="result.to"
+          >See {{ result.title }} <ArrowRight
         /></RouterLink>
       </div>
       <h2>Install {{ install.length > 1 ? install.length + ' skills' : 'skill' }}</h2>
@@ -280,10 +287,10 @@ watch(
       </template>
     </section>
     <section v-else-if="route.name === 'showcases'">
-      <div class="eyebrow">Generated models</div>
+      <div class="eyebrow">By use case</div>
       <h1>Showcase<em>.</em></h1>
-      <p>Every model made with these skills, newest first. Pick a provider, or open a model to turn it.</p>
-      <Timeline />
+      <p>See how different AI models handled the same project, version by version.</p>
+      <Cases />
     </section>
     <Study v-else-if="route.name === 'study' || route.name === 'compare'" :key="String(route.params.study)" />
     <section v-else>
@@ -292,10 +299,10 @@ watch(
     </section>
     <section v-if="route.name === 'home'" class="strip">
       <div class="spread">
-        <h2>Latest models</h2>
-        <RouterLink class="textlink" to="/showcases">View timeline <ArrowRight /></RouterLink>
+        <h2>Showcase</h2>
+        <RouterLink class="textlink" to="/showcases">View all <ArrowRight /></RouterLink>
       </div>
-      <Timeline :limit="4" />
+      <Cases />
     </section>
   </main>
   <footer class="wrap">

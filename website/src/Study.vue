@@ -1,24 +1,47 @@
 <script setup lang="ts">
 import { computed, ref, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
-import { studies, providers, label } from './studies'
+import { ArrowDown, ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
+import Tree from './Tree.vue'
+import { studies, cases, providers, label, branchOf, finishesOf, peers, type Model } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
   route = useRoute()
 const study = studies.find((s) => s.id === route.params.study)
-const next = studies[(studies.indexOf(study!) + 1) % studies.length]
+const others = cases.filter((s) => s.id !== study?.id)
 const models = study?.models ?? []
 const find = (id: unknown) => models.find((m) => m.id === id || m.id === id + '-near')
 const a = computed(() => find(route.params.a || study?.default)),
   b = computed(() => find(route.params.b))
 const base = '/showcases/' + study?.id + '/'
 const path = (x: string, y?: string) => base + (y ? 'compare/' + x + '/' + y : x)
-const pair = study?.compare
+// Offers the same version from another AI model first, then the pair named in the manifest.
+const other = computed(() => {
+  const m = a.value!,
+    pair = study?.compare
+  return peers(study!, m)[0]?.id ?? (pair && (m.id === pair[0] ? pair[1] : pair[0]))
+})
+const who = (m: Model) => branchOf(study!, m)?.short ?? providers[m.provider]
+const groups = (study?.branches ?? []).map((branch) => ({
+  title: branch.title + ' / ' + branch.short,
+  models: models.filter((m) => m.branch === branch.id),
+}))
+const top = ref<HTMLElement>(),
+  history = ref<HTMLElement>()
+const smooth = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? ('auto' as const) : ('smooth' as const)
+const show = (el?: HTMLElement) => el?.scrollIntoView({ behavior: smooth(), block: 'start' })
 const steers = computed(
   () => study?.vehicle && [a.value, b.value].some((m) => m && m.steer !== false),
 )
-const finish = ref(study?.finishes?.[0].id)
+const finishes = computed(
+  () => finishesOf(study!, a.value) ?? (b.value && finishesOf(study!, b.value)),
+)
+const finish = ref(''),
+  paint = computed({
+    get: () => finish.value || finishes.value?.[0].id || '',
+    set: (id) => (finish.value = id),
+  })
 const wire = ref(false),
   dusk = ref(false),
   split = ref(false),
@@ -44,24 +67,38 @@ function reset() {
         <div class="eyebrow">{{ study.label }}</div>
         <h1>{{ study.title }}<em>.</em></h1>
       </div>
-      <RouterLink class="btn" :to="'/workflows/' + study.workflow"
-        >View workflow <ArrowRight
-      /></RouterLink>
+      <div class="jump">
+        <button v-if="study.branches" class="btn" @click="show(history)">
+          Version timeline <ArrowDown />
+        </button>
+        <RouterLink class="btn" :to="'/workflows/' + study.workflow"
+          >View workflow <ArrowRight
+        /></RouterLink>
+      </div>
     </div>
-    <div class="toolbar">
+    <div ref="top" class="toolbar">
       <label v-for="(model, i) in b ? [a, b] : [a]" :key="i"
         >{{ i ? 'B' : 'A' }}
         <select :value="model.id" @change="select(i, $event)">
-          <option v-for="m in models" :value="m.id" :key="m.id" :disabled="(i ? a : b)?.id === m.id">
-            {{ label(m.id) }} — {{ m.title }}
-          </option>
+          <template v-if="study.branches">
+            <optgroup v-for="g in groups" :key="g.title" :label="g.title">
+              <option v-for="m in g.models" :value="m.id" :key="m.id" :disabled="(i ? a : b)?.id === m.id">
+                {{ label(m) }} — {{ m.title }}
+              </option>
+            </optgroup>
+          </template>
+          <template v-else>
+            <option v-for="m in models" :value="m.id" :key="m.id" :disabled="(i ? a : b)?.id === m.id">
+              {{ label(m) }} — {{ m.title }}
+            </option>
+          </template>
         </select>
       </label>
       <RouterLink
-        v-if="pair"
+        v-if="b || other"
         class="btn"
         :class="{ on: b }"
-        :to="b ? path(a.id) : path(a.id, a.id === pair[0] ? pair[1] : pair[0])"
+        :to="b ? path(a.id) : path(a.id, other)"
         ><Columns2 /> {{ b ? 'Single view' : 'Compare' }}</RouterLink
       >
       <button v-if="b" class="btn" :aria-pressed="split" @click="split = !split">
@@ -81,8 +118,8 @@ function reset() {
         :turn="turn"
         :split="split && !!b"
       />
-      <div class="stamp">A / {{ label(a.id) }}</div>
-      <div v-if="b" class="stamp second">B / {{ label(b.id) }}</div>
+      <div class="stamp">{{ label(a) }} / {{ who(a) }}</div>
+      <div v-if="b" class="stamp second">{{ label(b) }} / {{ who(b) }}</div>
     </div>
     <div class="toolbar under">
       <select v-model.number="angle" aria-label="Camera angle">
@@ -90,8 +127,8 @@ function reset() {
           {{ s }}
         </option>
       </select>
-      <select v-if="study.finishes" v-model="finish" aria-label="Paint">
-        <option v-for="f in study.finishes" :value="f.id" :key="f.id">{{ f.title }}</option>
+      <select v-if="finishes" v-model="paint" aria-label="Paint">
+        <option v-for="f in finishes" :value="f.id" :key="f.id">{{ f.title }}</option>
       </select>
       <label v-if="steers">Steer <input v-model.number="turn" type="range" min="-30" max="30" /> {{ turn }}°</label>
       <button class="btn" :aria-pressed="wire" @click="wire = !wire"><Boxes /> Wireframe</button>
@@ -101,7 +138,8 @@ function reset() {
     <div class="revisions">
       <article v-for="(m, i) in b ? [a, b] : [a]" :key="i">
         <span class="mono"
-          >{{ i ? 'B' : 'A' }} / {{ label(m.id) }} / {{ providers[m.provider] }}</span
+          >{{ i ? 'B' : 'A' }} / {{ branchOf(study, m)?.title ?? study.title }} {{ label(m) }} /
+          {{ branchOf(study, m)?.model ?? providers[m.provider] }}</span
         >
         <h2>{{ m.title }}</h2>
         <p>{{ m.note }}</p>
@@ -113,25 +151,31 @@ function reset() {
         <RouterLink class="textlink" :to="'/skills/' + m.skill">{{ m.skill }} <ArrowRight /></RouterLink>
       </article>
     </div>
-    <h2>{{ study.kind === 'revisions' ? 'Revision history' : 'In this set' }}</h2>
-    <RouterLink
-      class="line"
-      v-for="m in models"
-      :key="m.id"
-      :to="path(m.id)"
-      :class="{ current: m.id === a.id }"
-    >
-      <span class="mono">{{ label(m.id) }}</span><strong>{{ m.title }}</strong
-      ><span>{{ m.triangles.toLocaleString('en-US') }} tris</span><ArrowRight />
-    </RouterLink>
+    <template v-if="study.branches">
+      <h2 ref="history">Version timeline</h2>
+      <Tree :study="study" :shown="b ? [a.id, b.id] : [a.id]" @open="show(top)" />
+    </template>
+    <template v-else>
+      <h2>In this set</h2>
+      <RouterLink
+        class="line"
+        v-for="m in models"
+        :key="m.id"
+        :to="path(m.id)"
+        :class="{ current: m.id === a.id }"
+      >
+        <span class="mono">{{ label(m) }}</span><strong>{{ m.title }}</strong
+        ><span>{{ m.triangles.toLocaleString('en-US') }} tris</span><ArrowRight />
+      </RouterLink>
+    </template>
     <p class="fine">{{ study.footnote }}</p>
-    <RouterLink class="line" to="/showcases">Back to the timeline <ArrowRight /></RouterLink>
-    <RouterLink class="line" :to="'/showcases/' + next.id"
-      >Next study · {{ next.title }} <ArrowRight
+    <RouterLink class="line" to="/showcases">All showcases <ArrowRight /></RouterLink>
+    <RouterLink v-for="s in others" :key="s.id" class="line" :to="'/showcases/' + s.id"
+      >{{ s.title }} <ArrowRight
     /></RouterLink>
   </section>
   <section v-else>
     <h1>Unknown model</h1>
-    <RouterLink to="/showcases" class="btn">Open the timeline</RouterLink>
+    <RouterLink to="/showcases" class="btn">See the showcases</RouterLink>
   </section>
 </template>

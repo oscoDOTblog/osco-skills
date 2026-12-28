@@ -24,7 +24,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 test('Each model decodes with the size, triangles and pictures its manifest states', async () => {
   assert.deepEqual(
     all.find((s) => s.id === 'evo-x').models.map((m) => m.id),
-    ['v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far'],
+    ['v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far', 'heron-v1', 'heron-v2'],
   )
   for (const study of all)
     for (const m of study.models) {

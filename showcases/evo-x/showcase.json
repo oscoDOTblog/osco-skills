@@ -1,7 +1,7 @@
 {
-  "title": "Lancer Evolution X",
-  "label": "Silver",
-  "kind": "revisions",
+  "title": "Evo X",
+  "label": "Rally sedan",
+  "intro": "Two AI models on the same use case. GPT-6.3 Astra studied a silver Evo X. Claude Opus 5.6 designed its own rally sedan, Night Heron.",
   "vehicle": true,
   "default": "v4-near",
   "compare": [
@@ -9,11 +9,40 @@
     "v4-near"
   ],
   "workflow": "xr-vehicle-production",
-  "footnote": "Source sizes refer to the original Silver exports. The viewer uses Meshopt-compressed copies. V4 near has 69% fewer triangles than V3. These figures describe geometry, not headset performance.",
+  "branches": [
+    {
+      "id": "astra",
+      "provider": "codex",
+      "model": "GPT-6.3 Astra",
+      "short": "Astra 6.3",
+      "title": "Silver Evo X",
+      "cover": "v4-near"
+    },
+    {
+      "id": "opus",
+      "provider": "claude",
+      "model": "Claude Opus 5.6",
+      "short": "Opus 5.6",
+      "title": "Night Heron",
+      "cover": "heron-v2",
+      "finishes": [
+        {
+          "id": "heron",
+          "title": "Night Heron"
+        },
+        {
+          "id": "silver",
+          "title": "Silver"
+        }
+      ]
+    }
+  ],
+  "footnote": "Versions line up by number, not by identical instructions. Source sizes refer to the original exports, and the viewer uses Meshopt-compressed copies without their paint. These figures describe geometry, not headset performance.",
   "models": [
     {
       "id": "v1",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 1,
       "made": "2026-12-28T16:07:45Z",
       "triangles": 58226,
       "sourceBytes": 1602744,
@@ -24,7 +53,8 @@
     },
     {
       "id": "v2",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 2,
       "made": "2026-12-28T16:07:45Z",
       "triangles": 150856,
       "sourceBytes": 4048544,
@@ -35,7 +65,8 @@
     },
     {
       "id": "v3",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 3,
       "made": "2026-12-28T16:07:45Z",
       "triangles": 159680,
       "sourceBytes": 4283788,
@@ -46,7 +77,9 @@
     },
     {
       "id": "v4-near",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Near",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 49282,
       "sourceBytes": 1475840,
@@ -57,7 +90,9 @@
     },
     {
       "id": "v4-mid",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Mid",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 23243,
       "sourceBytes": 717860,
@@ -68,7 +103,9 @@
     },
     {
       "id": "v4-far",
-      "provider": "codex",
+      "branch": "astra",
+      "version": 4,
+      "variant": "Far",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 9824,
       "sourceBytes": 314712,
@@ -76,6 +113,32 @@
       "title": "Far distance",
       "note": "The far model keeps the wheel pivots and silhouette while dropping most cabin parts and small labels.",
       "skill": "audit-xr-glb"
+    },
+    {
+      "id": "heron-v1",
+      "branch": "opus",
+      "version": 1,
+      "made": "2026-12-28T05:33:49Z",
+      "triangles": 17288,
+      "sourceBytes": 541824,
+      "bytes": 113700,
+      "title": "First livery test",
+      "note": "A simple original sedan, made to prove that artwork can run across the doors. Windows, lamps and door gaps are painted on, and the wheels don’t steer.",
+      "skill": "wrap-xr-liveries",
+      "steer": false
+    },
+    {
+      "id": "heron-v2",
+      "branch": "opus",
+      "version": 2,
+      "made": "2026-12-28T17:04:00Z",
+      "triangles": 27280,
+      "sourceBytes": 836540,
+      "bytes": 181528,
+      "title": "Wider body and real lamps",
+      "note": "Lower and wider, with box flares and a longer wheelbase. The lamps are set into the body and glow, door gaps catch the light, and the front wheels steer.",
+      "skill": "build-xr-hero-assets",
+      "relief": true
     }
   ]
 }

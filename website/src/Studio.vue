@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { studies } from './studies'
+import { studies, finishesOf } from './studies'
 
 const props = withDefaults(
   defineProps<{
@@ -128,9 +128,11 @@ onMounted(() => {
     return pictures.get(name)!
   }
   async function dress(model: T.Group, id: string) {
-    if (!props.finish) return
-    const skin = id + '-' + props.finish,
-      relief = study.models.find((m) => m.id === id)?.relief
+    const entry = study.models.find((m) => m.id === id),
+      finishes = finishesOf(study, entry),
+      relief = entry?.relief
+    if (!finishes) return
+    const skin = id + '-' + (props.finish || finishes[0].id)
     const [map, gloss, bump] = await Promise.all([
       picture(skin, true),
       picture(skin + '-gloss'),

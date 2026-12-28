@@ -5,10 +5,10 @@ Builds the car from formulas, without a source model. Original design, 27,280 tr
 ```sh
 pip install bpy numpy scipy opencv-python cairocffi
 npm install --no-save meshoptimizer
-sh showcases/night-heron/recipe/make.sh
+sh showcases/evo-x/night-heron/make.sh
 ```
 
-Run it from the repository root. It takes about two minutes and writes to `recipe/out/`, which git ignores.
+Run it from the repository root. It takes about two minutes and writes to `night-heron/out/`, which git ignores.
 
 | File | Holds |
 | --- | --- |
