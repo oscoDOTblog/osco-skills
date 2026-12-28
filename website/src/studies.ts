@@ -3,7 +3,7 @@ export type Model = {
   title: string
   note: string
   skill: string
-  provider: 'claude' | 'codex'
+  provider: keyof typeof providers
   made: string
   triangles: number
   sourceBytes: number
@@ -11,28 +11,54 @@ export type Model = {
   steer?: boolean
   relief?: boolean
   turn?: number
+  branch?: string
+  version?: number
+  variant?: string
 }
+/** One AI model's line of versions inside a use case. */
+export type Branch = {
+  id: string
+  provider: keyof typeof providers
+  model: string
+  short: string
+  title: string
+  cover: string
+  finishes?: Finish[]
+}
+type Finish = { id: string; title: string }
 export type Study = {
   id: string
   title: string
   label: string
-  kind: 'revisions' | 'set'
   workflow: string
   default: string
   compare?: [string, string]
   footnote: string
   vehicle?: boolean
-  finishes?: { id: string; title: string }[]
+  finishes?: Finish[]
+  /** False keeps a study off /showcases. Its page still works and is linked from its skills. */
+  listed?: boolean
+  intro?: string
+  branches?: Branch[]
   models: Model[]
 }
 const files = import.meta.glob('../../showcases/*/showcase.json', { eager: true, import: 'default' })
-export const studies = Object.entries(files).map(
-  ([path, data]) => ({ ...(data as object), id: path.split('/').at(-2) }) as Study,
-)
 export const providers = { claude: 'Claude', codex: 'Codex' }
-export const label = (id: string) => id.replace('-', ' · ').toUpperCase()
-
-/** Every model, newest first. Revisions made at the same moment keep their order. */
-export const timeline = studies
-  .flatMap((study) => study.models.map((model, order) => ({ study, model, order })))
-  .sort((a, b) => Date.parse(b.model.made) - Date.parse(a.model.made) || b.order - a.order)
+export const studies = Object.entries(files).map(([path, data]) => {
+  const study = { ...(data as object), id: path.split('/').at(-2) } as Study
+  for (const m of study.models) m.provider ??= branchOf(study, m)!.provider
+  return study
+})
+export const cases = studies.filter((s) => s.listed !== false)
+export function branchOf(study: Study, model?: Model) {
+  return study.branches?.find((b) => b.id === model?.branch)
+}
+export const finishesOf = (study: Study, model?: Model) =>
+  branchOf(study, model)?.finishes ?? study.finishes
+export const label = (m: Model) =>
+  m.version ? 'V' + m.version + (m.variant ? ' · ' + m.variant.toUpperCase() : '') : m.id.toUpperCase()
+/** The same version from the other branches, first variant only. */
+export const peers = (study: Study, model: Model) =>
+  (study.branches ?? [])
+    .filter((b) => b.id !== model.branch)
+    .flatMap((b) => study.models.find((m) => m.branch === b.id && m.version === model.version) ?? [])

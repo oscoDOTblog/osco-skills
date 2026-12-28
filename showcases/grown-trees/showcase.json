@@ -1,7 +1,7 @@
 {
   "title": "Grown trees",
   "label": "Plants",
-  "kind": "set",
+  "listed": false,
   "default": "birch",
   "compare": [
     "birch",

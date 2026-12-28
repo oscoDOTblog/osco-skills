@@ -18,10 +18,12 @@ export function studies() {
   return list('showcases', 'showcase.json').map((path) => {
     const id = basename(dirname(path))
     const study = JSON.parse(text(path))
+    const branch = (m) => study.branches?.find((b) => b.id === m.branch)
+    for (const m of study.models) m.provider ??= branch(m)?.provider
     const files = study.models.flatMap((m) => [
       m.id + '.glb',
       m.id + '-card.webp',
-      ...(study.finishes ?? []).flatMap((f) => [m.id + '-' + f.id + '.webp', m.id + '-' + f.id + '-gloss.webp']),
+      ...(branch(m)?.finishes ?? study.finishes ?? []).flatMap((f) => [m.id + '-' + f.id + '.webp', m.id + '-' + f.id + '-gloss.webp']),
       ...(m.relief ? [m.id + '-relief.webp'] : []),
     ])
     return { ...study, id, files: files.map((name) => 'studies/' + id + '/' + name) }
@@ -70,7 +72,12 @@ export function catalog() {
       if (!existsSync(new URL('website/public/' + file, root))) throw Error('Missing ' + file)
       allowed.add(file)
     }
+    for (const b of study.branches ?? [])
+      if (!study.models.some((m) => m.id === b.cover && m.branch === b.id))
+        throw Error('Unknown cover in ' + study.id + '/' + b.id)
     for (const m of study.models) {
+      if (study.branches && !(m.version > 0 && study.branches.some((b) => b.id === m.branch)))
+        throw Error('Add a branch and a version to ' + study.id + '/' + m.id)
       if (!names.has(m.skill)) throw Error('Unknown skill in ' + study.id + '/' + m.id)
       if (!providers.includes(m.provider) || Number.isNaN(Date.parse(m.made)))
         throw Error('Add a provider and a date to ' + study.id + '/' + m.id)

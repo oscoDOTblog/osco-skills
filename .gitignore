@@ -3,5 +3,5 @@ dist/
 website/src/catalog.json
 *.local
 .DS_Store
-showcases/*/recipe/out/
+showcases/*/*/out/
 __pycache__/
