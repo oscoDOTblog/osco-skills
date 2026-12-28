@@ -43,7 +43,31 @@ Budget for the full scene first. Record whether each limit is measured or provis
 | LOD1 mid | | | | | |
 | LOD2 far | | | | | |
 
-## Review record
+## Revision record
+
+Copy for each design revision. Keep the original car ID and give finishes and detail levels their own variant IDs.
+
+- Version, goal and prior baseline —
+- Intended milestone and excluded work —
+- Matched camera, lighting, finish and before/after views —
+- Private gallery entry, stable model IDs and publication status —
+
+| Metric | Previous | Current | Change and reason |
+| --- | --- | --- | --- |
+| Geometry triangles and submitted triangles | | | |
+| Measured calls and frame time | | | |
+| GLB bytes and texture memory | | | |
+
+| Interaction | Action and expected result | Prior result | Current result and device |
+| --- | --- | --- | --- |
+| Steering and cabin | | | |
+| Moving parts and lights | | | |
+| Mid-action swap, release and reset | | | |
+
+- Regressions, accepted tradeoffs and unresolved issues —
+- Next revision priorities and how to check them —
+
+### Export and test record
 
 Repeat for each revision and finish. Keep the original source and record the path to the exact files tested.
 

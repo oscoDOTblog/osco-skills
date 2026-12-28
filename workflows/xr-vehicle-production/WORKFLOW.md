@@ -8,6 +8,12 @@ Copy CAR-BRIEF.md into the working project. Choose a body style, intended views,
 
 **Check** — Record which limits are measured or provisional. The supplied recipe assumes a rigid four-door sedan. Identify any body, axle or rig changes before modeling.
 
+## Plan the next revision
+
+Use V1 for the foundation, V2 for visual fidelity, V3 for the interactive cockpit, V4 for mechanical parts, V5 for XR optimization and V6 for device validation. Revisit the relevant steps below on each pass. Keep the same car ID across revisions. Silver and wrapped finishes and their near, mid and far levels all belong to the same revision.
+
+**Check** — Preserve the prior source and exports. Set one observable goal and a regression check per change. Record what stays out of scope.
+
 ## Match the silhouette
 
 Collect both sides, front, rear and a three-quarter view. Save source permissions and camera settings separately. Copy sedan.json to car.json and enter dimensions in metres. Mark estimates. Generate a simple body, match perspective per image and compare overlays before cutting panels. For a different body style, reshape the pillars, roof, overhangs and arches.
@@ -16,7 +22,7 @@ Collect both sides, front, rear and a three-quarter view. Save source permission
 
 ## Build the clean car
 
-Keep an editable base.blend and an uncompressed base.glb. Export in metres, ground origin, +Y up and +Z forward. Refine panel gaps, lamps, wheel wells and reflections. Preserve four wheel parents, front steering pivots and separate paint slots. Place driver and chase sockets. For a drivable cockpit, check seat height, pillar visibility and steering reach before detailing.
+Keep an editable base.blend and an uncompressed base.glb. Export in metres, ground origin, +Y up and +Z forward. Refine panel gaps, lamps, wheel wells and reflections. Preserve four wheel parents, front steering pivots and separate paint slots. Place driver and chase sockets. For a drivable cockpit, check seat height, pillar visibility and steering reach before detailing. Plan named hinges and moving groups before batching. Keep each control independent of the selected finish.
 
 **Check** — Reimport and sweep the front assemblies from −30° to +30° at static ride height. Check internal brake clearance, suspension travel and any wider steering range separately. Flag unfinished cabin work.
 
@@ -34,7 +40,7 @@ Start each revision and finish in a fresh folder. Generate LOD0, LOD1 and LOD2 f
 
 ## Compare and audit
 
-Compare uncompressed revisions with the same finish, camera and light, then change only the finish. Inspect the sides, roof, front, rear and cabin. Audit one finish at a time in near-to-far order. Keep each revision and its report. Fix body defects in the clean master and rebuild affected outputs.
+Compare uncompressed revisions with the same finish, camera and light, then change only the finish. Inspect the sides, roof, front, rear and cabin. Audit one finish at a time in near-to-far order. Keep each revision and its report. Repeat previously working controls, record performance changes and name the next improvement. Fix body defects in the clean master and rebuild affected outputs.
 
 **Check** — Verify pivot hierarchy, wheel motion, socket transforms and clearances on every level. Record triangles, bytes and estimated draws separately from measured renderer calls. Load compressed copies and external textures with the target loader.
 
@@ -46,15 +52,30 @@ Use one center-eye distance for both eyes. Force the near model in the cabin, pr
 
 ## Publish an optional showcase
 
-Use one showcase per car, one branch per AI model and one version per design revision. Use variants for finishes or detail levels with distinct GLBs. Use the paint switcher for compatible texture swaps on one GLB. Keep stable IDs and previous revision links. Add only approved reference images with credits and alt text.
+Use one showcase per car, one branch per AI model and one version per design revision. Use variants for finishes or detail levels with distinct GLBs. Use the paint switcher for compatible texture swaps on one GLB. Keep stable IDs and previous revision links. Add a gallery entry with the change, measurements and known issues for every reviewed revision, first in private and then on the website if cleared. Add only approved reference images with credits and alt text.
 
 **Check** — Inspect embedded images, texture files and cards for private material. Verify the manifest, production build, direct links, steering, comparisons and mobile layout. After an approved release, check the deployed files and routes.
 
 ## Install the skills used across these steps
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill direct-xr-art web-3d-perf-budget model-from-concept-art build-xr-vehicles build-xr-hero-assets build-vr-cockpit design-xr-liveries wrap-xr-liveries optimize-xr-vehicles build-xr-gallery audit-xr-glb
+npx skills add oscoDOTblog/osco-skills --skill direct-xr-art web-3d-perf-budget build-xr-gallery interact-xr-vehicles audit-xr-glb model-from-concept-art build-xr-vehicles build-xr-hero-assets build-vr-cockpit design-xr-liveries wrap-xr-liveries optimize-xr-vehicles
 ```
+
+## Revision milestones
+
+Use the following defaults for a drivable car. Scope the plan to the project and record any skipped work. Audit early exports as you go. V5 is the dedicated tuning pass.
+
+| Version | Focus | Evidence to keep |
+| --- | --- | --- |
+| V1 | Foundation | Matched silhouette, proportions, baseline cabin, clean paint and initial wrap. Preserve the source and camera settings. |
+| V2 | Visual fidelity | Compare body contours, grille depth, lamps, wheels and artwork at matched angles. Check straight and grazing views for seams and baked highlights. |
+| V3 | Interactive cockpit | Demonstrate steering, gauges, shifter and pedals. Test hand acquisition, release, tracking loss and recentering. Record desktop and headset observations separately. |
+| V4 | Mechanical interactions | Test doors, hood, trunk, lights and suspension at both stops and in between. Check obstructions, reset and persistence through detail changes. |
+| V5 | XR optimization | Compare draw calls, triangles, download bytes and texture memory at each level. Repeat all previous controls during swaps and check the cabin override. |
+| V6 | Production validation | Record sustained frame times on the intended headset at representative load. Recheck input, comfort, transitions, final gallery links and publication clearance. Leave device validation pending if hardware is unavailable. |
+
+For every pass, copy the revision record in [CAR-BRIEF.md](CAR-BRIEF.md). Save a matched before/after view, current and prior costs, interaction regressions, known issues and next priorities. V1 establishes the baseline. Keep earlier records immutable. Use the [interaction guide](../../skills/gameplay/interact-xr-vehicles/SKILL.md) for moving parts and [cockpit guidance](../../skills/gameplay/build-vr-cockpit/SKILL.md) for hands and seating.
 
 ## Start a new car
 

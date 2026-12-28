@@ -92,6 +92,7 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [add-tilt-controls](skills/gameplay/add-tilt-controls/SKILL.md) | Steer by tilting a phone, with an on-screen fallback |
 | [build-vr-cockpit](skills/gameplay/build-vr-cockpit/SKILL.md) (draft) | Build a seated VR cockpit with a grabbable wheel and levers |
+| [interact-xr-vehicles](skills/gameplay/interact-xr-vehicles/SKILL.md) | Move hinged and sliding vehicle parts, switch lights and keep control state across detail levels |
 | [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits or roads with a racing line and computer rivals |
 | [build-vehicle-sound](skills/gameplay/build-vehicle-sound/SKILL.md) | Give vehicles live engine, tire and wind sound without recordings |
 | [add-online-racing](skills/gameplay/add-online-racing/SKILL.md) | Add ghosts, a checked leaderboard and two-player races |

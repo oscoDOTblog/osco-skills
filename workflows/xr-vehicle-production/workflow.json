@@ -11,6 +11,15 @@
       "acceptance": "Record which limits are measured or provisional. The supplied recipe assumes a rigid four-door sedan. Identify any body, axle or rig changes before modeling."
     },
     {
+      "title": "Plan the next revision",
+      "skills": [
+        "build-xr-gallery",
+        "interact-xr-vehicles",
+        "audit-xr-glb"
+      ],
+      "acceptance": "Preserve the prior source and exports. Set one observable goal and a regression check per change. Record what stays out of scope."
+    },
+    {
       "title": "Match the silhouette",
       "skills": [
         "model-from-concept-art",
@@ -23,7 +32,8 @@
       "skills": [
         "build-xr-vehicles",
         "build-xr-hero-assets",
-        "build-vr-cockpit"
+        "build-vr-cockpit",
+        "interact-xr-vehicles"
       ],
       "acceptance": "Reimport and sweep the front assemblies from −30° to +30° at static ride height. Check internal brake clearance, suspension travel and any wider steering range separately. Flag unfinished cabin work."
     },
