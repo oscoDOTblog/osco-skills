@@ -1,4 +1,4 @@
 interface:
-  display_name: "Design XR Liveries"
-  short_description: "Map artwork across panels and export a separate wrap"
-  default_prompt: "Use $design-xr-liveries to apply the supplied designs to both sides of this car."
+  display_name: "Calibrate XR Panel Art"
+  short_description: "Match side-specific references to measured panels"
+  default_prompt: "Use $design-xr-liveries to calibrate the supplied left and right views on my Blender model."

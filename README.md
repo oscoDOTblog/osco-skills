@@ -8,7 +8,18 @@ npx skills add oscoDOTblog/osco-skills --skill <name>
 
 You can list several names after `--skill`. Install only what a project needs, because every installed skill adds to what the agent reads.
 
-**Jump to:** [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [Store release](#store-release) · [AI workflows](#ai-workflows)
+**Jump to:** [Workflows](#workflows) · [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [Store release](#store-release) · [AI workflows](#ai-workflows)
+
+## Workflows
+
+Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for people and a workflow.json with ordered steps, skill names and acceptance checks for the catalog. Install the skills by name. Keep individual skill references and automation in their original folders. Run `python3 workflows/check.py` to verify the guides.
+
+| Workflow | Outcome |
+| --- | --- |
+| [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Take a rigid sedan from measured references to a tested set of detail levels. |
+| [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
+| [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
+| [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
 
 ## Web styles
 
@@ -35,6 +46,8 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | Set the look of a game, or check that new models fit it | direct-xr-art |
 | Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
 | Put artwork, numbers or team colors on a car | wrap-xr-liveries |
+| Calibrate left and right panel images on a Blender master | design-xr-liveries |
+| Compare model revisions at identical scale | build-xr-gallery |
 | Make a word for A Very Mandarin Time | build-avmt-objects, which runs the others |
 
 The four that work together on one object:
@@ -52,9 +65,11 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [bake-xr-lighting](skills/xr-art/bake-xr-lighting/SKILL.md) | Bake soft shadows and bounced light, also for things that move |
 | [model-from-concept-art](skills/xr-art/model-from-concept-art/SKILL.md) | Turn concept art into a 3D model, refined in rounds until it matches |
 | [build-xr-vehicles](skills/xr-art/build-xr-vehicles/SKILL.md) | Build a measured sport sedan with steering pivots and check the exported wheels |
+| [optimize-xr-vehicles](skills/xr-art/optimize-xr-vehicles/SKILL.md) | Batch rigid vehicle parts and export three levels with independent paint and pivots |
+| [build-xr-gallery](skills/xr-art/build-xr-gallery/SKILL.md) | Inspect local GLBs side by side with shared camera and lighting |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
 | [build-xr-hero-assets](skills/xr-art/build-xr-hero-assets/SKILL.md) | Make a detailed centerpiece model, or shrink a heavy one, and bake it for a headset |
-| [design-xr-liveries](skills/xr-art/design-xr-liveries/SKILL.md) | Map artwork across car panels, check its orientation and export a separate livery |
+| [design-xr-liveries](skills/xr-art/design-xr-liveries/SKILL.md) | Calibrate side-specific art to surveyed panels on the Blender master |
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
 | [wrap-xr-liveries](skills/xr-art/wrap-xr-liveries/SKILL.md) | Paint a livery onto a car so it runs across the doors, and swap it in the game |
 | [grow-xr-plants](skills/xr-art/grow-xr-plants/SKILL.md) | Grow trees and grass, and fill a scene with thousands of them |

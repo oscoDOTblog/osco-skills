@@ -1,9 +1,15 @@
 ---
 name: wrap-xr-liveries
-description: "Paint a livery, wrap, itasha or decal set onto a 3D vehicle or other model from artwork and a small settings file, and swap it at runtime, for Three.js, IWSDK, WebXR and Quest. Use for race numbers, sponsor lettering, two-tone or fading paint, team colors, and character art that runs across doors, or when a model has no usable UVs for its paint. Not for modeling the vehicle, tiling surfaces, or drawing the artwork itself."
+description: "Start here for vehicle liveries, team colors, decals, lettering, UV generation and runtime swaps in Three.js or WebXR. Route measured Blender projection onto individual panels to design-xr-liveries."
 ---
 
 # Wrap XR Liveries
+
+## Choose one method
+
+- For a game skin, lettering across doors, or paint that changes at runtime, follow the GLB steps below. Use the same material selector for all four commands. Generate UVs on each final detail level and paint from the same layers. Different atlases need different textures.
+- For independent left and right reference views calibrated with panel measurements, use design-xr-liveries on the editable Blender master. Keep its packed scene, coverage report and paired export check. Skip this skill's unwrap step on that export because it changes the UVs.
+- Keep a clean master in either case. A GLB or an older comparison viewer can embed source images. Audit embedded content before publishing.
 
 Paint is projected onto the model from five sides, like a vinyl wrap ([preview](assets/preview.jpg)). Artwork therefore runs straight across door gaps and corners, fades follow the real height of the body, and each new livery is one picture on the same GLB.
 
