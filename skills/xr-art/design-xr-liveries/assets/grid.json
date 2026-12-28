@@ -1,0 +1,10 @@
+{
+  "materials": {
+    "Paint_L": {"view":"left", "image":"@grid", "stations":[
+      [-3,0,2,0,1,0,0], [3,0,2,1,1,1,0]
+    ]},
+    "Paint_R": {"view":"right", "image":"@grid", "stations":[
+      [-3,0,2,1,1,1,0], [3,0,2,0,1,0,0]
+    ]}
+  }
+}

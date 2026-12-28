@@ -53,6 +53,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [build-xr-vehicles](skills/xr-art/build-xr-vehicles/SKILL.md) | Build a measured sport sedan with steering pivots and check the exported wheels |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
 | [build-xr-hero-assets](skills/xr-art/build-xr-hero-assets/SKILL.md) | Make a detailed centerpiece model, or shrink a heavy one, and bake it for a headset |
+| [design-xr-liveries](skills/xr-art/design-xr-liveries/SKILL.md) | Map artwork across car panels, check its orientation and export a separate livery |
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
 | [grow-xr-plants](skills/xr-art/grow-xr-plants/SKILL.md) | Grow trees and grass, and fill a scene with thousands of them |
 | [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |

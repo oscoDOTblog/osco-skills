@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design XR Liveries"
+  short_description: "Map artwork across panels and export a separate wrap"
+  default_prompt: "Use $design-xr-liveries to apply the supplied designs to both sides of this car."
