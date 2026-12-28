@@ -1,0 +1,6 @@
+interface:
+  display_name: "Grow XR Plants"
+  short_description: "Forests and grass that hold frame rate"
+  default_prompt: "Use $grow-xr-plants to fill both sides of my track with autumn trees and grass."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Paint XR Textures"
+  short_description: "Seamless surfaces, signs and wet roads from code"
+  default_prompt: "Use $paint-xr-textures to make a wet asphalt road and a painted metal guard rail."
+policy:
+  allow_implicit_invocation: true

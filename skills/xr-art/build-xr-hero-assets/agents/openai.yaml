@@ -1,0 +1,6 @@
+interface:
+  display_name: "Build XR Hero Assets"
+  short_description: "Detailed models baked down for a headset"
+  default_prompt: "Use $build-xr-hero-assets to make a detailed handheld scanner and bake it for Quest."
+policy:
+  allow_implicit_invocation: true
