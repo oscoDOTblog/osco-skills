@@ -3,19 +3,29 @@
   "title": "XR vehicle production",
   "steps": [
     {
-      "title": "Lock the reference",
+      "title": "Define the car and its budget",
       "skills": [
         "direct-xr-art",
-        "model-from-concept-art"
+        "web-3d-perf-budget"
       ],
-      "acceptance": "Axles and roofline align in a fixed camera. A clean master can be shared separately from private references."
+      "acceptance": "Record which limits are measured or provisional. The supplied recipe assumes a rigid four-door sedan. Identify any body, axle or rig changes before modeling."
+    },
+    {
+      "title": "Match the silhouette",
+      "skills": [
+        "model-from-concept-art",
+        "build-xr-vehicles"
+      ],
+      "acceptance": "Wheel centers, ground contact, roofline and overhangs match the references within the recorded tolerances. If axle offsets or tracks change, adapt the generator and its matching dimension checks together."
     },
     {
       "title": "Build the clean car",
       "skills": [
-        "build-xr-vehicles"
+        "build-xr-vehicles",
+        "build-xr-hero-assets",
+        "build-vr-cockpit"
       ],
-      "acceptance": "The reimport check and static clearance sweep pass. Record any missing interior or suspension work."
+      "acceptance": "Reimport and sweep the front assemblies from −30° to +30° at static ride height. Check internal brake clearance, suspension travel and any wider steering range separately. Flag unfinished cabin work."
     },
     {
       "title": "Choose the finish",
@@ -23,7 +33,7 @@
         "design-xr-liveries",
         "wrap-xr-liveries"
       ],
-      "acceptance": "The projection preserves pivots and has readable lettering on both sides, or the clean paint selector covers every intended panel."
+      "acceptance": "Projected panels retain the clean geometry, pivots and sockets. Check lettering on both sides and seams at grazing angles. For swaps, verify the selection excludes glass, lights, tires and trim."
     },
     {
       "title": "Produce the levels",
@@ -31,22 +41,31 @@
         "optimize-xr-vehicles",
         "wrap-xr-liveries"
       ],
-      "acceptance": "Compare levels.json with project limits. Verify wheel pivots and socket positions on every delivered level, including any post-wrap export."
+      "acceptance": "Compare levels.json with the brief and measure the finished exports again. Triangles must decrease from near to far. If protected paint, tires or textured parts dominate, simplify them by hand and repeat the checks."
     },
     {
-      "title": "Compare and iterate",
+      "title": "Compare and audit",
       "skills": [
         "build-xr-gallery",
         "audit-xr-glb"
       ],
-      "acceptance": "The GLB audit passes in near-to-far order. Document triangle counts, bytes, renderer calls, visual regressions and work still needed."
+      "acceptance": "Verify pivot hierarchy, wheel motion, socket transforms and clearances on every level. Record triangles, bytes and estimated draws separately from measured renderer calls. Load compressed copies and external textures with the target loader."
     },
     {
       "title": "Review in the target app",
       "skills": [
-        "web-3d-perf-budget"
+        "web-3d-perf-budget",
+        "build-vr-cockpit"
       ],
-      "acceptance": "State whether hardware testing actually ran. Publish only explicitly approved assets and check older embedded viewers for private content."
+      "acceptance": "Record device, visible cars, switch distances, frame times and visible jumps against the brief. Mark missing headset tests explicitly. A desktop preview alone cannot establish headset performance."
+    },
+    {
+      "title": "Publish an optional showcase",
+      "skills": [
+        "build-xr-gallery",
+        "audit-xr-glb"
+      ],
+      "acceptance": "Inspect embedded images, texture files and cards for private material. Verify the manifest, production build, direct links, steering, comparisons and mobile layout. After an approved release, check the deployed files and routes."
     }
   ]
 }

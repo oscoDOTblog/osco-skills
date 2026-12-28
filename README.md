@@ -18,7 +18,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 
 | Workflow | Outcome |
 | --- | --- |
-| [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Take a rigid sedan from measured references to a tested set of detail levels. |
+| [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
