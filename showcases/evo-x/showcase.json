@@ -80,10 +80,10 @@
       "model": "Gemini Neon",
       "short": "Gemini Neon",
       "title": "Evo X",
-      "cover": "gemini-v5-near"
+      "cover": "gemini-v6-near"
     }
   ],
-  "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Triangle counts alone can’t predict headset performance.",
+  "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Gemini Neon V1 extracts its wrap from the garage references and V2–V6 use redrawn single-atlas decals with packed Blender masters; headset device validation remains pending. Triangle counts alone can’t predict headset performance.",
   "models": [
     {
       "id": "v1",
@@ -383,6 +383,54 @@
       "compareWith": "gemini-v5-mid",
       "title": "Far distance",
       "note": "Drops interior and engine meshes behind smoked glazing with a 512 px atlas in 385 KB while preserving steering, suspension, door, hood, trunk and lamp pivots.",
+      "skill": "audit-xr-glb"
+    },
+    {
+      "id": "gemini-v6-near",
+      "branch": "gemini",
+      "version": 6,
+      "variant": "Miyabi Near",
+      "made": "2026-12-29T00:47:00Z",
+      "triangles": 36606,
+      "sourceBytes": 2237540,
+      "bytes": 1543208,
+      "images": 1,
+      "blend": "gemini-v6-miyabi.blend",
+      "compareWith": "gemini-v5-near",
+      "title": "Production validated",
+      "note": "Consolidated materials (17), refined metallic clearcoat, verified zero steering clearance hits and passed all automated cockpit and LOD-swap checks. Physical headset timing remains pending.",
+      "skill": "audit-xr-glb"
+    },
+    {
+      "id": "gemini-v6-mid",
+      "branch": "gemini",
+      "version": 6,
+      "variant": "Miyabi Mid",
+      "made": "2026-12-29T00:47:00Z",
+      "triangles": 17740,
+      "sourceBytes": 1098256,
+      "bytes": 750992,
+      "images": 1,
+      "blend": "gemini-v6-miyabi.blend",
+      "compareWith": "gemini-v5-mid",
+      "title": "Validated mid",
+      "note": "Production-audited mid-distance LOD under 18k triangles and 751 KB with all RHD cockpit and mechanical hinges intact.",
+      "skill": "audit-xr-glb"
+    },
+    {
+      "id": "gemini-v6-far",
+      "branch": "gemini",
+      "version": 6,
+      "variant": "Miyabi Far",
+      "made": "2026-12-29T00:47:00Z",
+      "triangles": 8156,
+      "sourceBytes": 471632,
+      "bytes": 322144,
+      "images": 1,
+      "blend": "gemini-v6-miyabi.blend",
+      "compareWith": "gemini-v5-far",
+      "title": "Validated far",
+      "note": "Production-audited distant silhouette in 8,156 triangles and 322 KB with 15 materials and verified steering, door, hood, trunk and lamp pivots.",
       "skill": "audit-xr-glb"
     }
   ]

@@ -30,6 +30,7 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
       'heron-v1', 'heron-v2',
       'gemini-v1', 'gemini-v2', 'gemini-v3', 'gemini-v4',
       'gemini-v5-near', 'gemini-v5-mid', 'gemini-v5-far',
+      'gemini-v6-near', 'gemini-v6-mid', 'gemini-v6-far',
     ],
   )
   for (const study of all)
@@ -47,4 +48,30 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
       assert.equal(meshes.reduce((sum, p) => sum + count(p), 0), m.triangles, name)
       if (!m.images) await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
     }
+})
+test('Evo X Gemini V3–V6 preserve RHD cockpit sockets and V4–V6 mechanical pivots across LODs', () => {
+  const models = [
+    ['gemini-v3', true, false],
+    ['gemini-v4', true, true],
+    ['gemini-v5-near', true, true], ['gemini-v5-mid', true, true], ['gemini-v5-far', false, true],
+    ['gemini-v6-near', true, true], ['gemini-v6-mid', true, true], ['gemini-v6-far', false, true],
+  ]
+  for (const [id, hasInterior, hasMech] of models) {
+    const bytes = readFileSync('website/public/studies/evo-x/' + id + '.glb')
+    const { nodes } = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
+    const required = [
+      'SOCKET_driver', 'SOCKET_chase', 'SOCKET_grip_L', 'SOCKET_grip_R', 'SOCKET_shift',
+      'NODE_SteeringWheel', 'NODE_Shifter',
+    ]
+    if (hasInterior) required.push('NODE_Throttle', 'NODE_Brake', 'NODE_Clutch', 'NODE_Speed', 'NODE_Tach')
+    if (hasMech)
+      required.push(
+        'NODE_Door_FL', 'NODE_Door_FR', 'NODE_Door_RL', 'NODE_Door_RR',
+        'NODE_Window_FL', 'NODE_Window_FR', 'NODE_Hood', 'NODE_Trunk',
+        'NODE_Susp_FL', 'NODE_Susp_FR', 'NODE_Susp_RL', 'NODE_Susp_RR',
+        'NODE_Beams', 'NODE_RallyPods', 'NODE_TailLights', 'NODE_BrakeLights',
+      )
+    for (const name of required)
+      assert.equal(nodes.filter((n) => n.name === name).length, 1, id + ':' + name)
+  }
 })
