@@ -16,11 +16,14 @@ const a = computed(() => find(route.params.a || study?.default)),
   b = computed(() => find(route.params.b))
 const base = '/showcases/' + study?.id + '/'
 const path = (x: string, y?: string) => base + (y ? 'compare/' + x + '/' + y : x)
-// Offers the same version from another AI model first, then the pair named in the manifest.
+const blendUrl = (file: string) =>
+  'https://github.com/oscoDOTblog/osco-skills/raw/' +
+  (import.meta.env.VITE_SOURCE_REF || 'main') + '/showcases/' + study?.id + '/source/' + file
+// Prefer an explicit pair, then the same version on another branch, then the study default.
 const other = computed(() => {
   const m = a.value!,
     pair = study?.compare
-  return peers(study!, m)[0]?.id ?? (pair && (m.id === pair[0] ? pair[1] : pair[0]))
+  return m.compareWith ?? peers(study!, m)[0]?.id ?? (pair && (m.id === pair[0] ? pair[1] : pair[0]))
 })
 const who = (m: Model) => branchOf(study!, m)?.short ?? providers[m.provider]
 const tris = (m: Model) => m.triangles.toLocaleString('en-US') + ' triangles'
@@ -167,6 +170,12 @@ function reset() {
           <span>{{ m.triangles.toLocaleString('en-US') }} triangles</span
           ><span>{{ (m.sourceBytes / 1e6).toFixed(2) }} MB source</span
           ><span>{{ Math.round(m.bytes / 1000) }} KB web</span>
+        </div>
+        <div v-if="m.blend" class="model-files">
+          <a class="btn" :href="'/studies/' + study.id + '/' + m.id + '.glb'" download>
+            <ArrowDown /> Download GLB
+          </a>
+          <a class="btn" :href="blendUrl(m.blend)"><ArrowDown /> Blender master</a>
         </div>
         <RouterLink class="textlink" :to="'/skills/' + m.skill">{{ m.skill }} <ArrowRight /></RouterLink>
       </article>

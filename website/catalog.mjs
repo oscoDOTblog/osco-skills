@@ -12,7 +12,7 @@ function list(folder, filename) {
     .sort()
 }
 
-export const providers = ['claude', 'codex']
+export const providers = ['claude', 'codex', 'gemini']
 /** Every showcases/<id>/showcase.json with the public files it needs. */
 export function studies() {
   return list('showcases', 'showcase.json').map((path) => {
@@ -79,6 +79,13 @@ export function catalog() {
     for (const m of study.models) {
       if (study.branches && !(m.version > 0 && study.branches.some((b) => b.id === m.branch)))
         throw Error('Add a branch and a version to ' + study.id + '/' + m.id)
+      if (m.compareWith !== undefined &&
+          (m.compareWith === m.id || !study.models.some((other) => other.id === m.compareWith)))
+        throw Error('Unknown comparison for ' + study.id + '/' + m.id)
+      if (m.blend !== undefined &&
+          (!/^[a-z0-9-]+[.]blend$/.test(m.blend) ||
+            !existsSync(new URL('showcases/' + study.id + '/source/' + m.blend, root))))
+        throw Error('Missing Blender master for ' + study.id + '/' + m.id)
       if (!names.has(m.skill)) throw Error('Unknown skill in ' + study.id + '/' + m.id)
       if (!providers.includes(m.provider) || Number.isNaN(Date.parse(m.made)))
         throw Error('Add a provider and a date to ' + study.id + '/' + m.id)
