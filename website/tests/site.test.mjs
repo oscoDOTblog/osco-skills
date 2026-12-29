@@ -27,7 +27,9 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
     [
       'v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far',
       'miyabi-v1', 'miyabi-v2', 'miyabi-v3', 'miyabi-v4-near', 'miyabi-v4-mid', 'miyabi-v4-far',
-      'heron-v1', 'heron-v2',
+      'heron-v1', 'heron-v2', 'heron-v3', 'heron-v4',
+      'heron-v5-near', 'heron-v5-mid', 'heron-v5-far',
+      'heron-v6-near', 'heron-v6-mid', 'heron-v6-far',
       'gemini-v1', 'gemini-v2', 'gemini-v3', 'gemini-v4',
       'gemini-v5-near', 'gemini-v5-mid', 'gemini-v5-far',
       'gemini-v6-near', 'gemini-v6-mid', 'gemini-v6-far',

@@ -1,7 +1,7 @@
 {
   "title": "Evo X",
   "label": "Rally sedan",
-  "intro": "Explore the Silver and Miyabi versions of GPT-6.3 Astra’s Evo X alongside Claude Opus 5.6’s Night Heron and Gemini Neon’s six-stage Miyabi build. Select a version to compare the cars from the same angle.",
+  "intro": "Explore the Silver and Miyabi versions of GPT-6.3 Astra’s Evo X alongside Claude Opus 5.6’s Night Heron and Gemini Neon’s Miyabi build, both in six versions. Select a version to compare the cars from the same angle.",
   "vehicle": true,
   "default": "v4-near",
   "compare": [
@@ -62,7 +62,7 @@
       "model": "Claude Opus 5.6",
       "short": "Opus 5.6",
       "title": "Night Heron",
-      "cover": "heron-v2",
+      "cover": "heron-v6-near",
       "finishes": [
         {
           "id": "heron",
@@ -83,7 +83,7 @@
       "cover": "gemini-v6-near"
     }
   ],
-  "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Gemini Neon V1 extracts its wrap from the garage references and V2–V6 use redrawn single-atlas decals with packed Blender masters; headset device validation remains pending. Triangle counts alone can’t predict headset performance.",
+  "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Gemini Neon V1 extracts its wrap from the garage references and V2–V6 use redrawn single-atlas decals with packed Blender masters; headset device validation remains pending. Night Heron is an original design that shares no geometry with the Evo X. Its V6 hasn’t been measured on a headset either. Triangle counts alone can’t predict headset performance.",
   "models": [
     {
       "id": "v1",
@@ -271,6 +271,178 @@
       "title": "Wider body and real lamps",
       "note": "Lower and wider, with box flares and a longer wheelbase. The lamps are set into the body and glow, door gaps catch the light, and the front wheels steer.",
       "skill": "build-xr-hero-assets",
+      "relief": true
+    },
+    {
+      "id": "heron-v3",
+      "branch": "opus",
+      "version": 3,
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 84759,
+      "sourceBytes": 4258176,
+      "bytes": 764824,
+      "compareWith": "heron-v2",
+      "cockpit": "heron-v3",
+      "audit": {
+        "calls": 40,
+        "textureBytes": 50331647
+      },
+      "title": "Real glass and a cockpit",
+      "note": "Look through the windshield, then choose Try V3 cockpit to drive the gauges from the right-hand seat. The car is lower and wider, with a deeper front end, a roof scoop and a new livery that runs from the nose to the wing.",
+      "skill": "build-vr-cockpit",
+      "relief": true
+    },
+    {
+      "id": "heron-v4",
+      "branch": "opus",
+      "version": 4,
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 92789,
+      "sourceBytes": 4855240,
+      "bytes": 956356,
+      "compareWith": "heron-v3",
+      "cockpit": "heron-v4",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 79,
+        "textureBytes": 50331647
+      },
+      "title": "Everything opens",
+      "note": "Open all four doors, the hood and the trunk. Behind them are an engine with a turbo, a spare wheel and a tool case. The glovebox and armrest open in the cockpit.",
+      "skill": "interact-xr-vehicles",
+      "relief": true
+    },
+    {
+      "id": "heron-v5-near",
+      "branch": "opus",
+      "version": 5,
+      "variant": "Near",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 64875,
+      "sourceBytes": 4639964,
+      "bytes": 711624,
+      "compareWith": "heron-v4",
+      "cockpit": "heron-v5-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 34,
+        "textureBytes": 33554431
+      },
+      "title": "Fewer draw calls",
+      "note": "Compare it with V4. Body paint, tires, trim and cabin now share one material, which takes the car from 79 draw calls to 34 and removes 30% of its triangles.",
+      "skill": "optimize-xr-vehicles",
+      "relief": true
+    },
+    {
+      "id": "heron-v5-mid",
+      "branch": "opus",
+      "version": 5,
+      "variant": "Mid",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 32633,
+      "sourceBytes": 2152104,
+      "bytes": 382004,
+      "compareWith": "heron-v4",
+      "cockpit": "heron-v5-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 26,
+        "textureBytes": 8388607
+      },
+      "title": "Mid distance",
+      "note": "The doors, hood and trunk still open. Pedals, shifter and gauge needles no longer move, and the roll cage is gone.",
+      "skill": "optimize-xr-vehicles",
+      "relief": true
+    },
+    {
+      "id": "heron-v5-far",
+      "branch": "opus",
+      "version": 5,
+      "variant": "Far",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 13721,
+      "sourceBytes": 790996,
+      "bytes": 177516,
+      "compareWith": "heron-v4",
+      "cockpit": "heron-v5-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 19,
+        "textureBytes": 2097151
+      },
+      "title": "Far distance",
+      "note": "Solid dark windows replace the glass and cabin. Every panel still opens.",
+      "skill": "optimize-xr-vehicles",
+      "relief": true
+    },
+    {
+      "id": "heron-v6-near",
+      "branch": "opus",
+      "version": 6,
+      "variant": "Near",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 64873,
+      "sourceBytes": 4640996,
+      "bytes": 712624,
+      "compareWith": "heron-v5-near",
+      "cockpit": "heron-v6-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 34,
+        "textureBytes": 33554431
+      },
+      "title": "Checked at every angle",
+      "note": "Every hinge was swung through 90 positions, and nothing touches. The headset test is still to come.",
+      "skill": "audit-xr-glb",
+      "relief": true
+    },
+    {
+      "id": "heron-v6-mid",
+      "branch": "opus",
+      "version": 6,
+      "variant": "Mid",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 33270,
+      "sourceBytes": 2195176,
+      "bytes": 391268,
+      "compareWith": "heron-v5-mid",
+      "cockpit": "heron-v6-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 26,
+        "textureBytes": 8388607
+      },
+      "title": "Calmer detail change",
+      "note": "Compare the wheels and rear window with V5. The white tire line, silver rim edge and roll cage stay, so the switch from the near model is much harder to spot.",
+      "skill": "audit-xr-glb",
+      "relief": true
+    },
+    {
+      "id": "heron-v6-far",
+      "branch": "opus",
+      "version": 6,
+      "variant": "Far",
+      "made": "2026-12-29T02:24:00Z",
+      "triangles": 13995,
+      "sourceBytes": 801248,
+      "bytes": 180008,
+      "compareWith": "heron-v5-far",
+      "cockpit": "heron-v6-near",
+      "mechanical": true,
+      "doors": 4,
+      "audit": {
+        "calls": 19,
+        "textureBytes": 2097151
+      },
+      "title": "Far, without gaps",
+      "note": "Light no longer shows through the door gaps, and the windows are closer in tone to real glass.",
+      "skill": "audit-xr-glb",
       "relief": true
     },
     {

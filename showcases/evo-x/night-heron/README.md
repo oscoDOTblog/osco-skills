@@ -1,6 +1,6 @@
 # Night Heron V2 recipe
 
-Builds the car from formulas, without a source model. Original design, 27,280 triangles and 9 draw calls.
+Builds the car from formulas, without a source model. Original design, 27,280 triangles and 9 draw calls. V3 to V6 have [their own recipe](v3-v6/README.md).
 
 ```sh
 pip install bpy numpy scipy opencv-python cairocffi

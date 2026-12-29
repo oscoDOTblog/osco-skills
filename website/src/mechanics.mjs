@@ -9,9 +9,18 @@ const hinges = {
   glove: ['Glovebox', 'x', -48],
   console: ['Armrest', 'x', -65],
 }
+// Four-door cars use NODE_Door_FL to NODE_Door_RR. The front pair keeps the ids left and right.
+const fourDoors = {
+  left: ['Door_FL', 'y', -58],
+  right: ['Door_FR', 'y', 58],
+  rearLeft: ['Door_RL', 'y', -58],
+  rearRight: ['Door_RR', 'y', 58],
+}
 const labels = {
   left: 'Left door',
   right: 'Right door',
+  rearLeft: 'Rear left door',
+  rearRight: 'Rear right door',
   hood: 'Hood',
   trunk: 'Trunk',
   glove: 'Glovebox',
@@ -20,14 +29,18 @@ const labels = {
   lamps: 'Lights',
 }
 const travel = 0.034
-const spec = {
-  beams: { node: 'NODE_Beams', kind: 'lamp' },
-  tails: { node: 'NODE_Tails', kind: 'lamp' },
+const wheels = ['FL', 'FR', 'RL', 'RR']
+function specFor(hinges) {
+  const spec = {
+    beams: { node: 'NODE_Beams', kind: 'lamp' },
+    tails: { node: 'NODE_Tails', kind: 'lamp' },
+  }
+  for (const [id, [node, axis, deg]] of Object.entries(hinges))
+    spec[id] = { node: 'NODE_' + node, kind: 'hinge', axis, travel: (deg * Math.PI) / 180 }
+  for (const id of wheels)
+    spec[id] = { node: 'NODE_Travel_' + id, kind: 'slide', axis: 'y', travel: -travel }
+  return spec
 }
-for (const [id, [node, axis, deg]] of Object.entries(hinges))
-  spec[id] = { node: 'NODE_' + node, kind: 'hinge', axis, travel: (deg * Math.PI) / 180 }
-for (const id of ['FL', 'FR', 'RL', 'RR'])
-  spec[id] = { node: 'NODE_Travel_' + id, kind: 'slide', axis: 'y', travel: -travel }
 
 export function neutral() {
   return Object.fromEntries(Object.keys(labels).map((k) => [k, 0]))
@@ -39,9 +52,11 @@ export function limit(key, amount, occupied = false) {
 }
 const bindings = new WeakMap()
 export function applyParts(root, values, stationary = false) {
-  if (!root.getObjectByName('NODE_Door_L')) return
+  const four = !!root.getObjectByName('NODE_Travel_FL') && !!root.getObjectByName('NODE_Door_FL')
+  if (!four && !root.getObjectByName('NODE_Door_L')) return
+  const moving = four ? { ...hinges, ...fourDoors } : hinges
   if (!bindings.has(root)) {
-    const controls = vehicleControls(spec)
+    const controls = vehicleControls(specFor(moving))
     controls.bind(root)
     bindings.set(root, { controls, last: {}, ground: root.position.y })
   }
@@ -52,25 +67,26 @@ export function applyParts(root, values, stationary = false) {
       last[id] = v
     }
   }
-  for (const k in hinges) set(k, limit(k, values[k] ?? 0))
+  for (const k in moving) set(k, limit(k, values[k] ?? 0))
   const light = limit('lamps', values.lamps ?? 0)
   set('beams', light)
   set('tails', light)
   // The seated camera and car stay fixed in the cockpit. In the gallery the tires stay grounded.
   if (!stationary) {
     const lift = limit('lift', values.lift ?? 0)
-    for (const id of ['FL', 'FR', 'RL', 'RR']) set(id, lift)
+    for (const id of wheels) set(id, lift)
     root.position.y = ground + lift * travel
   }
 }
 
 // Shared between the gallery and the portable viewer. Time-based travel is interrupted
 // on a new command, so a slider or reversal never jumps back to a previous stop.
-export function mountPanel(host, changed, initial = {}, cabin = false) {
+export function mountPanel(host, changed, initial = {}, cabin = false, doors = 2) {
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' })
   const values = { ...neutral(), ...initial }
   const keys = Object.keys(labels).filter(
-    (k) => !cabin || ['glove', 'console', 'lamps'].includes(k),
+    (k) =>
+      (!cabin || ['glove', 'console', 'lamps'].includes(k)) && (doors === 4 || !k.startsWith('rear')),
   )
   const buttons = new Map(),
     runs = new Map()

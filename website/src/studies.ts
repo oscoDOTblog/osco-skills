@@ -18,6 +18,8 @@ export type Model = {
   compareWith?: string
   cockpit?: string
   mechanical?: boolean
+  /** Four doors get four buttons. Two is the default. */
+  doors?: number
   audit?: { calls: number; textureBytes: number }
 }
 /** One AI model's line of versions inside a use case. */

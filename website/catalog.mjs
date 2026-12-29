@@ -85,7 +85,8 @@ export function catalog() {
           (m.compareWith === m.id || !study.models.some((other) => other.id === m.compareWith)))
         throw Error('Unknown comparison for ' + study.id + '/' + m.id)
       if (m.cockpit !== undefined &&
-          !study.models.some((other) => other.id === m.cockpit && other.version === m.version && other.id.endsWith('-near')))
+          !study.models.some((other) => other.id === m.cockpit && other.branch === m.branch && other.version === m.version &&
+            (other.id.endsWith('-near') || !other.variant)))
         throw Error('Invalid cockpit target for ' + study.id + '/' + m.id)
       if (m.blend !== undefined &&
           (!/^[a-z0-9-]+[.]blend$/.test(m.blend) ||

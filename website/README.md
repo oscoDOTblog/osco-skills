@@ -42,7 +42,7 @@ A model may set `compareWith` to the exact model ID to compare by default. Use t
 
 `references` shows the pictures a use case began with above its timeline: a `title`, a `note` and `images`, each with a `file` in the same folder and an `alt` text. Credit other people's characters or photos in the note.
 
-A new folder in `showcases/` becomes a new banner. `"listed": false` keeps a study off that page. It stays reachable by its address and from the page of its skill. Without `branches`, a study shows a plain list, and each model needs a `provider`. `"vehicle": true` turns on wheel shadows and the steering slider. Add `"steer": false` to a car without `NODE_Steer_FL` and `NODE_Steer_FR`, and `"turn": 180` to an object that faces backwards.
+A new folder in `showcases/` becomes a new banner. `"listed": false` keeps a study off that page. It stays reachable by its address and from the page of its skill. Without `branches`, a study shows a plain list, and each model needs a `provider`. `"vehicle": true` turns on wheel shadows and the steering slider. Add `"steer": false` to a car without `NODE_Steer_FL` and `NODE_Steer_FR`, and `"turn": 180` to an object that faces backwards. `"mechanical": true` turns on the panel for moving parts. It expects the node names in [mechanics.mjs](src/mechanics.mjs), with `NODE_Door_L` and `NODE_Door_R`, or `"doors": 4` with `NODE_Door_FL` to `NODE_Door_RR`. `cockpit` names the near model that the cockpit button opens.
 
 ## Review
 

@@ -4,4 +4,5 @@ website/src/catalog.json
 *.local
 .DS_Store
 showcases/*/*/out/
+showcases/*/*/*/out/
 __pycache__/

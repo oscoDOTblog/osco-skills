@@ -70,7 +70,9 @@ const parts = ref(neutral())
 const panel = ref<HTMLDivElement>()
 let controls: ReturnType<typeof mountPanel> | undefined
 onMounted(() => {
-  if (panel.value) controls = mountPanel(panel.value, (value) => (parts.value = value))
+  if (!panel.value) return
+  const doors = models.some((m) => m.mechanical && m.doors === 4) ? 4 : 2
+  controls = mountPanel(panel.value, (value) => (parts.value = value), {}, false, doors)
 })
 onBeforeUnmount(() => controls?.dispose())
 const cockpit = computed(() =>
@@ -80,11 +82,18 @@ async function drive() {
   const m = cockpit.value
   if (!m || !study) return
   const { openCockpit } = await import('./cockpit.mjs')
+  const file = '/studies/' + study.id + '/' + m.id,
+    look = finishesOf(study, m),
+    wearing = look?.find((f) => f.id === finish.value) ?? look?.[0]
   await openCockpit(
-    '/studies/' + study.id + '/' + m.id + '.glb',
-    m.variant ?? m.title,
+    file + '.glb',
+    wearing?.title ?? m.variant ?? m.title,
     m.mechanical ? parts.value : undefined,
     m.version,
+    {
+      title: branchOf(study, m)?.title ?? study.title,
+      dress: wearing && (async (car) => (await import('./skin')).dress(car, file, wearing.id, m.relief)),
+    },
   )
 }
 function select(side: number, event: Event) {
