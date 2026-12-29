@@ -5,8 +5,10 @@ import { ArrowDown, ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@luc
 import { mountPanel, neutral } from './mechanics.mjs'
 import Tree from './Tree.vue'
 import References from './References.vue'
-import { studies, cases, providers, label, branchOf, kinds, kindNames, peers, twin } from './studies'
-import type { Kind, Model } from './studies'
+import Picker from './Picker.vue'
+import { sameCar, shared } from './choose.mjs'
+import { studies, cases, providers, label, branchOf, peers } from './studies'
+import type { Model } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
   route = useRoute()
@@ -22,17 +24,13 @@ const blendUrl = (file: string) =>
   'https://github.com/oscoDOTblog/osco-skills/raw/' +
   (import.meta.env.VITE_SOURCE_REF || 'main') + '/showcases/' + study?.id + '/source/' + file
 // Prefer an explicit pair, then the same version on another branch, then the study default.
-const other = computed(() => {
-  const m = a.value!,
-    pair = study?.compare
+function rival(m: Model) {
+  const pair = study?.compare
   return m.compareWith ?? peers(study!, m)[0]?.id ?? (pair && (m.id === pair[0] ? pair[1] : pair[0]))
-})
+}
+const other = computed(() => rival(a.value!))
 const who = (m: Model) => branchOf(study!, m)?.short ?? providers[m.provider]
 const tris = (m: Model) => m.triangles.toLocaleString('en-US') + ' triangles'
-const groups = (study?.branches ?? []).map((branch) => ({
-  title: branch.title + ' / ' + branch.short,
-  models: models.filter((m) => m.branch === branch.id),
-}))
 const top = ref<HTMLElement>(),
   history = ref<HTMLElement>()
 const smooth = () =>
@@ -51,19 +49,6 @@ function hold(event: MouseEvent) {
 }
 const steers = computed(
   () => study?.vehicle && [a.value, b.value].some((m) => m && m.steer !== false),
-)
-// Switches between the plain car and its livery. In a comparison both sides change where they can.
-const paint = computed({
-  get: () => a.value!.kind!,
-  set: (kind: Kind) => {
-    const other = (m: Model) => (m.kind === kind ? m : (twin(study!, m) ?? m)).id
-    router.push(path(other(a.value!), b.value && other(b.value)))
-  },
-})
-const paints = computed(
-  () =>
-    (!b.value || a.value?.kind === b.value.kind) &&
-    [a.value, b.value].some((m) => m && twin(study!, m)),
 )
 const wire = ref(false),
   dusk = ref(false),
@@ -122,6 +107,17 @@ function select(side: number, event: Event) {
     y = b.value?.id
   router.push(side ? path(x, id) : path(id, y))
 }
+// The comparison to go back to after looking at one car in both paints.
+let before: Model | undefined
+function pick([x, y]: Model[]) {
+  const now = b.value && [a.value!, b.value]
+  const both = (cars?: Model[]) => !!cars && shared(models, cars).paint === 'both'
+  if (y && both([x, y]) && !both(now)) before = now?.find((m) => !sameCar(m, x))
+  if (y?.id !== x.id) return router.push(path(x.id, y?.id))
+  const back = before && models.filter((m) => sameCar(m, before!))
+  const car = back?.find((m) => m.kind === x.kind) ?? back?.[0]
+  router.push(path(x.id, car && !sameCar(car, x) ? car.id : rival(x)))
+}
 function reset() {
   angle.value = turn.value = 0
   wire.value = dusk.value = false
@@ -145,24 +141,18 @@ function reset() {
         /></RouterLink>
       </div>
     </div>
-    <div ref="top" class="toolbar">
-      <label v-for="(model, i) in b ? [a, b] : [a]" :key="i"
-        >{{ i ? 'B' : 'A' }}
-        <select :value="model.id" @change="select(i, $event)">
-          <template v-if="study.branches">
-            <optgroup v-for="g in groups" :key="g.title" :label="g.title">
-              <option v-for="m in g.models" :value="m.id" :key="m.id" :disabled="(i ? a : b)?.id === m.id">
-                {{ label(m) }} — {{ m.title }}
-              </option>
-            </optgroup>
-          </template>
-          <template v-else>
+    <div v-if="study.branches" ref="top"><Picker :study="study" :a="a" :b="b" @pick="pick" /></div>
+    <div class="toolbar">
+      <template v-if="!study.branches">
+        <label v-for="(model, i) in b ? [a, b] : [a]" :key="i"
+          >{{ i ? 'B' : 'A' }}
+          <select :value="model.id" @change="select(i, $event)">
             <option v-for="m in models" :value="m.id" :key="m.id" :disabled="(i ? a : b)?.id === m.id">
               {{ label(m) }} — {{ m.title }}
             </option>
-          </template>
-        </select>
-      </label>
+          </select>
+        </label>
+      </template>
       <RouterLink
         v-if="b || other"
         class="btn"
@@ -201,9 +191,6 @@ function reset() {
         <option v-for="(s, i) in ['Front ¾', 'Side', 'Front', 'Rear ¾', 'Top']" :value="i" :key="s">
           {{ s }}
         </option>
-      </select>
-      <select v-if="paints" v-model="paint" aria-label="Paint">
-        <option v-for="k in kinds" :value="k" :key="k">{{ kindNames[k] }}</option>
       </select>
       <label v-if="steers" class="steer"
         >Steer <input v-model.number="turn" type="range" min="-30" max="30" />

@@ -687,6 +687,91 @@ input[type='range'] {
 .fine {
   margin-top: 22px;
 }
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 40px;
+  margin: 24px 0 18px;
+  scroll-margin-top: 16px;
+}
+.picker .btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.sides {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.picker .sides .btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+}
+.picker b {
+  font: 600 13px var(--mono);
+  color: var(--amber);
+}
+.sides small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.map,
+.shared {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.choice .mono {
+  flex: none;
+  width: 92px;
+}
+.choice .btn {
+  flex: 1 1 0;
+  width: auto;
+}
+.choice .wide {
+  flex-grow: 1.7;
+}
+.map .choice {
+  display: grid;
+  grid-template-columns: 86px repeat(var(--v), minmax(0, 1fr));
+}
+.map .mono {
+  width: auto;
+}
+.hole {
+  height: 44px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+.picker [aria-disabled='true'] {
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+}
+/* Room for the longest note, so that it does not move the viewer. */
+.picker .fine {
+  min-height: 22px;
+  margin: 4px 0 0;
+}
+.sides ~ .shared .fine {
+  min-height: 44px;
+}
 .jump {
   display: flex;
   flex-wrap: wrap;
@@ -917,6 +1002,33 @@ input[type='range'] {
   border-color: var(--amber);
 }
 @media (max-width: 760px) {
+  .picker {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .picker .sides {
+    margin-bottom: 6px;
+  }
+  .picker .sides .btn {
+    padding: 8px 10px;
+    gap: 9px;
+  }
+  .picker .btn {
+    font-size: 13px;
+  }
+  .choice .mono {
+    width: 52px;
+    letter-spacing: 0.04em;
+  }
+  .map .btn {
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+  }
+  .map .choice {
+    grid-template-columns: 52px repeat(var(--v), minmax(0, 1fr));
+    gap: 5px;
+  }
   .case {
     grid-template-columns: minmax(0, 1fr);
     padding: 24px 22px;
