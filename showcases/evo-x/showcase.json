@@ -80,7 +80,7 @@
       "model": "Gemini Neon",
       "short": "Gemini Neon",
       "title": "Evo X",
-      "cover": "gemini-v1"
+      "cover": "gemini-v2"
     }
   ],
   "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Triangle counts alone can’t predict headset performance.",
@@ -284,9 +284,26 @@
       "bytes": 1770840,
       "images": 1,
       "blend": "gemini-v1-miyabi.blend",
+      "compareWith": "gemini-v2",
       "title": "Foundation & projected wrap",
       "note": "Measured Evo X proportion study with quad rally pods, vented hood, wing and a single-atlas Miyabi livery extracted from the garage reference views.",
       "skill": "build-xr-vehicles"
+    },
+    {
+      "id": "gemini-v2",
+      "branch": "gemini",
+      "version": 2,
+      "variant": "Miyabi",
+      "made": "2026-12-29T00:34:00Z",
+      "triangles": 50666,
+      "sourceBytes": 2265596,
+      "bytes": 1506080,
+      "images": 1,
+      "blend": "gemini-v2-miyabi.blend",
+      "compareWith": "gemini-v1",
+      "title": "Visual fidelity & redrawn livery",
+      "note": "Sculpted shoulder creases, deeper jet-fighter grille with intercooler core, dual-projector headlights under clear covers, cambered wing and reflection-free redrawn Miyabi decals.",
+      "skill": "direct-xr-art"
     }
   ]
 }
