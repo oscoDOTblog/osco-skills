@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { applyParts, type Parts } from './mechanics.mjs'
+import { loadPicture, wear } from './skin'
 import { studies, finishesOf } from './studies'
 
 const props = withDefaults(
@@ -117,16 +118,7 @@ onMounted(() => {
   }
   const pictures = new Map<string, Promise<T.Texture>>()
   function picture(name: string, color = false) {
-    if (!pictures.has(name))
-      pictures.set(
-        name,
-        new T.TextureLoader().loadAsync(folder + name + '.webp').then((texture) => {
-          if (color) texture.colorSpace = T.SRGBColorSpace
-          texture.flipY = false
-          texture.anisotropy = 4
-          return texture
-        }),
-      )
+    if (!pictures.has(name)) pictures.set(name, loadPicture(folder + name + '.webp', color))
     return pictures.get(name)!
   }
   async function dress(model: T.Group, id: string) {
@@ -140,15 +132,7 @@ onMounted(() => {
       picture(skin + '-gloss'),
       relief ? picture(id + '-relief') : null,
     ])
-    return () =>
-      model.traverse((o) => {
-        if (!(o instanceof T.Mesh) || o.material.name !== 'paint') return
-        Object.assign(o.material, { map, roughnessMap: gloss, metalnessMap: gloss })
-        Object.assign(o.material, { normalMap: bump, roughness: 1, metalness: 1 })
-        o.material.normalScale.set(1, -1)
-        o.material.color.set(0xffffff)
-        o.material.needsUpdate = true
-      })
+    return () => wear(model, map, gloss, bump)
   }
   async function get(id: string) {
     if (!cache.has(id)) {

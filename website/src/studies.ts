@@ -18,6 +18,8 @@ export type Model = {
   compareWith?: string
   cockpit?: string
   mechanical?: boolean
+  /** Four doors get four buttons. Two is the default. */
+  doors?: number
   audit?: { calls: number; textureBytes: number }
 }
 /** One AI model's line of versions inside a use case. */
@@ -51,7 +53,7 @@ export type Study = {
   models: Model[]
 }
 const files = import.meta.glob('../../showcases/*/showcase.json', { eager: true, import: 'default' })
-export const providers = { claude: 'Claude', codex: 'Codex' }
+export const providers = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' }
 export const studies = Object.entries(files).map(([path, data]) => {
   const study = { ...(data as object), id: path.split('/').at(-2) } as Study
   for (const m of study.models) m.provider ??= branchOf(study, m)!.provider

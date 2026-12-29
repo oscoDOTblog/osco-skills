@@ -7,7 +7,14 @@ import { cockpitInput, seatOrigin } from './cockpit-input.mjs'
 
 // Shadow DOM keeps the controls independent of the host gallery and the offline viewer.
 import { applyParts, mountPanel } from './mechanics.mjs'
-export async function openCockpit(source, finish, initial, revision = initial ? 4 : 3) {
+// title names the car. dress(scene) puts a swappable paint on it once it has loaded.
+export async function openCockpit(
+  source,
+  finish,
+  initial,
+  revision = initial ? 4 : 3,
+  { title = 'Challenger', dress } = {},
+) {
   const host = document.createElement('div')
   document.body.append(host)
   const ui = host.attachShadow({ mode: 'open' })
@@ -28,8 +35,8 @@ export async function openCockpit(source, finish, initial, revision = initial ? 
  [hidden]{display:none}
  @media(max-width:760px){header,footer,.stats{padding:9px;gap:7px}nav{gap:4px}button{padding:9px 10px;font-size:12px}b{font-size:14px}canvas{height:43dvh;min-height:230px}.stats{font-size:12px}p{font-size:12px;padding:0 10px 10px}}
  </style>
- <dialog aria-label="Challenger cockpit">
- <header><b>Challenger / V${revision} · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
+ <dialog aria-label="${title} cockpit">
+ <header><b>${title} / V${revision} · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
  <canvas aria-label="Drag the wheel to steer or swipe the gear lever"></canvas>
  <div class="stats"><output id="gear"></output><output id="speed"></output><output id="rpm"></output><output id="turn"></output></div>
  <footer><nav><button data-key="ArrowLeft" aria-label="Turn left">←</button><button data-key="ArrowRight" aria-label="Turn right">→</button><button id="down">Shift −</button><button id="up">Shift +</button></nav>
@@ -67,7 +74,7 @@ export async function openCockpit(source, finish, initial, revision = initial ? 
       car.traverse((o) => {
         if (o.isMesh) {
           o.geometry.dispose()
-          o.material.map?.dispose()
+          for (const v of Object.values(o.material)) if (v?.isTexture) v.dispose()
           o.material.dispose()
         }
       })
@@ -75,6 +82,7 @@ export async function openCockpit(source, finish, initial, revision = initial ? 
       free()
       return
     }
+    await dress?.(car)
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(72, 1, 0.018, 80)
     const env = new RoomEnvironment(),
@@ -93,7 +101,8 @@ export async function openCockpit(source, finish, initial, revision = initial ? 
     scene.add(car, light, new T.HemisphereLight(0xf3f6ff, 0x887a70, 0.48))
     const find = (name) => car.getObjectByName(name)
     const eye = find('SOCKET_driver').position.clone(),
-      wheel = find('NODE_SteeringWheel')
+      wheel = find('NODE_SteeringWheel'),
+      hand = Math.sign(eye.x) // 1 is left-hand drive
     const column = new T.Object3D()
     column.position.copy(wheel.position)
     column.quaternion.copy(wheel.quaternion)
@@ -138,11 +147,11 @@ export async function openCockpit(source, finish, initial, revision = initial ? 
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.position.copy(seat())
-      if (mode === 2) camera.position.set(0.385, 0.627, 0.045)
+      if (mode === 2) camera.position.set(hand * 0.385, 0.627, 0.045)
       const aim = [
-        [0.18, 0.83, 0.39],
-        [0.025, 0.721, 0.285],
-        [0.366, 0.427, 0.67],
+        [hand * 0.18, 0.83, 0.39],
+        [hand * 0.025, 0.721, 0.285],
+        [hand * 0.366, 0.427, 0.67],
       ][mode]
       camera.lookAt(...aim)
       camera.fov = Math.min(

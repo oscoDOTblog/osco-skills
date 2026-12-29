@@ -7,4 +7,5 @@ export function mountPanel(
   changed: (value: Parts) => void,
   initial?: Parts,
   cabin?: boolean,
+  doors?: number,
 ): { reset(): void; dispose(): void }
