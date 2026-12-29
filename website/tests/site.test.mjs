@@ -49,14 +49,26 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
 test('Challenger comparisons preserve finish and detail and link the matching master', () => {
   const study = all.find((s) => s.id === 'challenger')
   assert.equal(study.references.images.length, 11)
-  assert.equal(study.models.length, 24)
-  for (const version of [1, 2, 3, 4])
+  assert.equal(study.models.length, 30)
+  for (const version of [1, 2, 3, 4, 5])
     for (const finish of ['amiya', 'silver'])
       for (const level of ['near', 'mid', 'far']) {
         const model = study.models.find((m) => m.id === `v${version}-${finish}-${level}`)
         assert.equal(model.blend, `v${version}-${finish}.blend`)
         assert.equal(model.compareWith, `v${version === 1 ? 2 : version - 1}-${finish}-${level}`)
-        if (version === 4) assert.equal(model.mechanical, true)
+        if (version >= 4) assert.equal(model.mechanical, true)
         if (version >= 3) assert.equal(model.cockpit, `v${version}-${finish}-near`)
       }
+})
+
+test('V5 lowers geometry, renderer calls and download size for each matching V4 car', () => {
+  const { models } = all.find((s) => s.id === 'challenger')
+  for (const m of models.filter((m) => m.version === 5)) {
+    const prev = models.find((p) => p.id === m.compareWith)
+    assert(m.triangles < prev.triangles && m.bytes < prev.bytes, m.id)
+    assert(m.audit.calls > 0 && m.audit.calls < prev.audit.calls, m.id)
+    if (m.images) {
+      assert(m.audit.textureBytes > 0 && m.audit.textureBytes < prev.audit.textureBytes, m.id)
+    } else assert.equal(m.audit.textureBytes, 0)
+  }
 })

@@ -7,7 +7,7 @@ import { cockpitInput, seatOrigin } from './cockpit-input.mjs'
 
 // Shadow DOM keeps the controls independent of the host gallery and the offline viewer.
 import { applyParts, mountPanel } from './mechanics.mjs'
-export async function openCockpit(source, finish, initial) {
+export async function openCockpit(source, finish, initial, revision = initial ? 4 : 3) {
   const host = document.createElement('div')
   document.body.append(host)
   const ui = host.attachShadow({ mode: 'open' })
@@ -29,7 +29,7 @@ export async function openCockpit(source, finish, initial) {
  @media(max-width:760px){header,footer,.stats{padding:9px;gap:7px}nav{gap:4px}button{padding:9px 10px;font-size:12px}b{font-size:14px}canvas{height:43dvh;min-height:230px}.stats{font-size:12px}p{font-size:12px;padding:0 10px 10px}}
  </style>
  <dialog aria-label="Challenger cockpit">
- <header><b>Challenger / V${initial ? 4 : 3} · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
+ <header><b>Challenger / V${revision} · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
  <canvas aria-label="Drag the wheel to steer or swipe the gear lever"></canvas>
  <div class="stats"><output id="gear"></output><output id="speed"></output><output id="rpm"></output><output id="turn"></output></div>
  <footer><nav><button data-key="ArrowLeft" aria-label="Turn left">←</button><button data-key="ArrowRight" aria-label="Turn right">→</button><button id="down">Shift −</button><button id="up">Shift +</button></nav>

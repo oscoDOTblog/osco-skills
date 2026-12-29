@@ -18,6 +18,7 @@ export type Model = {
   compareWith?: string
   cockpit?: string
   mechanical?: boolean
+  audit?: { calls: number; textureBytes: number }
 }
 /** One AI model's line of versions inside a use case. */
 export type Branch = {

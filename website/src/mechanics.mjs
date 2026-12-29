@@ -87,7 +87,7 @@ export function mountPanel(host, changed, initial = {}, cabin = false) {
  strong{min-width:82px}small{color:#ccc;font-size:12px} [hidden]{display:none}
  @media(max-width:590px){button{padding:7px 9px;font-size:12px}section{padding:10px;gap:8px}nav{gap:5px}}
  </style>
- <section aria-label="V4 mechanical controls"><nav></nav><div><label class="track"><strong></strong><input type="range" min="0" max="100" value="0"><output></output></label>
+ <section aria-label="Vehicle mechanical controls"><nav></nav><div><label class="track"><strong></strong><input type="range" min="0" max="100" value="0"><output></output></label>
  <label class="occupied"><input type="checkbox">Left doorway occupied</label><button class="reset">Reset parts</button></div><small role="status" hidden>Left door stopped at 42% to keep the doorway clear.</small></section>`
   const get = (s) => shadow.querySelector(s),
     slider = get('[type=range]'),

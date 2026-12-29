@@ -84,6 +84,7 @@ async function drive() {
     '/studies/' + study.id + '/' + m.id + '.glb',
     m.variant ?? m.title,
     m.mechanical ? parts.value : undefined,
+    m.version,
   )
 }
 function select(side: number, event: Event) {
@@ -196,6 +197,12 @@ function reset() {
           <span>{{ m.triangles.toLocaleString('en-US') }} triangles</span
           ><span>{{ (m.sourceBytes / 1e6).toFixed(2) }} MB source</span
           ><span>{{ Math.round(m.bytes / 1000) }} KB web</span>
+          <template v-if="m.audit">
+            <span title="Three.js r180, single vehicle with lights on">{{ m.audit.calls }} draw calls</span>
+            <span title="Estimated RGBA8 atlas memory including mipmaps"
+              >{{ (m.audit.textureBytes / 1048576).toFixed(2) }} MiB textures</span
+            >
+          </template>
         </div>
         <div v-if="m.blend" class="model-files">
           <a class="btn" :href="'/studies/' + study.id + '/' + m.id + '.glb'" download>

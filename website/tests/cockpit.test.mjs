@@ -68,25 +68,29 @@ test('Seat recenter maps eyes and forward to the tracked pose without pitch or r
     assert.equal(o.y + eye.y, head.y)
   }
 })
-test('V3 keeps cockpit sockets across all six GLBs, movable parts at Near and Mid', () => {
-  for (const finish of ['amiya', 'silver'])
-    for (const level of ['near', 'mid', 'far']) {
-      const buf = readFileSync(
-        'website/public/studies/challenger/v3-' + finish + '-' + level + '.glb',
-      )
-      const { nodes } = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)))
-      const required = [
-        'SOCKET_driver',
-        'SOCKET_chase',
-        'SOCKET_grip_L',
-        'SOCKET_grip_R',
-        'SOCKET_shift',
-        'NODE_SteeringWheel',
-        'NODE_Shifter',
-      ]
-      if (level !== 'far')
-        required.push('NODE_Throttle', 'NODE_Brake', 'NODE_Clutch', 'NODE_Speed', 'NODE_Tach')
-      for (const name of required)
-        assert.equal(nodes.filter((n) => n.name === name).length, 1, name)
-    }
-})
+for (const version of [3, 4, 5])
+  test(
+    'V' + version + ' keeps cockpit sockets across all six GLBs, movable parts at Near and Mid',
+    () => {
+      for (const finish of ['amiya', 'silver'])
+        for (const level of ['near', 'mid', 'far']) {
+          const buf = readFileSync(
+            'website/public/studies/challenger/v' + version + '-' + finish + '-' + level + '.glb',
+          )
+          const { nodes } = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)))
+          const required = [
+            'SOCKET_driver',
+            'SOCKET_chase',
+            'SOCKET_grip_L',
+            'SOCKET_grip_R',
+            'SOCKET_shift',
+            'NODE_SteeringWheel',
+            'NODE_Shifter',
+          ]
+          if (level !== 'far')
+            required.push('NODE_Throttle', 'NODE_Brake', 'NODE_Clutch', 'NODE_Speed', 'NODE_Tach')
+          for (const name of required)
+            assert.equal(nodes.filter((n) => n.name === name).length, 1, name)
+        }
+    },
+  )
