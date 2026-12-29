@@ -27,7 +27,7 @@ test('Doorway limit applies only to the left door and rejects invalid commands',
   assert.throws(() => limit('unknown', 0))
 })
 
-for (const version of [4, 5])
+for (const version of [4, 5, 6])
   for (const level of ['near', 'mid', 'far'])
     test(
       'V' + version + ' ' + level + ' binds both finishes and holds wheel heights through travel',
