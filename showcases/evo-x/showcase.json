@@ -65,12 +65,14 @@
       "cover": "heron-v6-near",
       "finishes": [
         {
-          "id": "heron",
-          "title": "Night Heron"
+          "id": "silver",
+          "title": "Silver",
+          "kind": "base"
         },
         {
-          "id": "silver",
-          "title": "Silver"
+          "id": "heron",
+          "title": "Night Heron",
+          "kind": "livery"
         }
       ]
     },
@@ -96,7 +98,8 @@
       "title": "Proportion study",
       "note": "Start at the wheel arches. The first pass established the stance, glass outline and wing with an opaque cabin.",
       "skill": "build-xr-vehicles",
-      "variant": "Silver"
+      "variant": "Silver",
+      "kind": "base"
     },
     {
       "id": "v2",
@@ -109,7 +112,8 @@
       "title": "Working cockpit",
       "note": "The cabin gained seats, instruments and a steering wheel. Inspect the pillars and look through the glass as you turn the wheels.",
       "skill": "model-from-concept-art",
-      "variant": "Silver"
+      "variant": "Silver",
+      "kind": "base"
     },
     {
       "id": "v3",
@@ -122,13 +126,15 @@
       "title": "Surface refinement",
       "note": "Trace the hood creases and rear quarters. A new roof profile, reshaped bumpers and refined wheel spokes raised the geometry cost.",
       "skill": "direct-xr-art",
-      "variant": "Silver"
+      "variant": "Silver",
+      "kind": "base"
     },
     {
       "id": "v4-near",
       "branch": "astra",
       "version": 4,
       "variant": "Silver Near",
+      "kind": "base",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 49282,
       "sourceBytes": 1475840,
@@ -142,6 +148,7 @@
       "branch": "astra",
       "version": 4,
       "variant": "Silver Mid",
+      "kind": "base",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 23243,
       "sourceBytes": 717860,
@@ -155,6 +162,7 @@
       "branch": "astra",
       "version": 4,
       "variant": "Silver Far",
+      "kind": "base",
       "made": "2026-12-28T16:07:45Z",
       "triangles": 9824,
       "sourceBytes": 314712,
@@ -168,6 +176,7 @@
       "branch": "astra",
       "version": 1,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 60943,
       "sourceBytes": 2029252,
@@ -182,6 +191,7 @@
       "branch": "astra",
       "version": 2,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 154789,
       "sourceBytes": 4388752,
@@ -196,6 +206,7 @@
       "branch": "astra",
       "version": 3,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 174834,
       "sourceBytes": 6729960,
@@ -210,6 +221,7 @@
       "branch": "astra",
       "version": 4,
       "variant": "Miyabi Near",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 56041,
       "sourceBytes": 2170780,
@@ -224,6 +236,7 @@
       "branch": "astra",
       "version": 4,
       "variant": "Miyabi Mid",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 27130,
       "sourceBytes": 1003184,
@@ -238,6 +251,7 @@
       "branch": "astra",
       "version": 4,
       "variant": "Miyabi Far",
+      "kind": "livery",
       "made": "2026-12-28T18:59:04Z",
       "triangles": 11213,
       "sourceBytes": 415504,
@@ -259,7 +273,11 @@
       "title": "First livery test",
       "note": "A simple original sedan, made to prove that artwork can run across the doors. Windows, lamps and door gaps are painted on, and the wheels don’t steer.",
       "skill": "wrap-xr-liveries",
-      "steer": false
+      "steer": false,
+      "base": {
+        "title": "Simple sedan",
+        "note": "A simple original sedan. Windows, lamps and door gaps are painted on, and the wheels don’t steer."
+      }
     },
     {
       "id": "heron-v2",
@@ -293,7 +311,10 @@
       "title": "Real glass and a cockpit",
       "note": "Look through the windshield, then choose Try V3 cockpit to drive the gauges from the right-hand seat. The car is lower and wider, with a deeper front end, a roof scoop and a new livery that runs from the nose to the wing.",
       "skill": "build-vr-cockpit",
-      "relief": true
+      "relief": true,
+      "base": {
+        "note": "Look through the windshield, then choose Try V3 cockpit to drive the gauges from the right-hand seat. The car is lower and wider, with a deeper front end and a roof scoop."
+      }
     },
     {
       "id": "heron-v4",
@@ -460,6 +481,7 @@
       "branch": "gemini",
       "version": 1,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-29T00:30:00Z",
       "triangles": 47010,
       "sourceBytes": 2466824,
@@ -476,6 +498,7 @@
       "branch": "gemini",
       "version": 2,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-29T00:34:00Z",
       "triangles": 50666,
       "sourceBytes": 2265596,
@@ -492,6 +515,7 @@
       "branch": "gemini",
       "version": 3,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-29T00:36:30Z",
       "triangles": 55854,
       "sourceBytes": 2422640,
@@ -508,6 +532,7 @@
       "branch": "gemini",
       "version": 4,
       "variant": "Miyabi",
+      "kind": "livery",
       "made": "2026-12-29T00:41:00Z",
       "triangles": 59256,
       "sourceBytes": 2560820,
@@ -524,6 +549,7 @@
       "branch": "gemini",
       "version": 5,
       "variant": "Miyabi Near",
+      "kind": "livery",
       "made": "2026-12-29T00:44:00Z",
       "triangles": 37402,
       "sourceBytes": 2278744,
@@ -540,6 +566,7 @@
       "branch": "gemini",
       "version": 5,
       "variant": "Miyabi Mid",
+      "kind": "livery",
       "made": "2026-12-29T00:44:00Z",
       "triangles": 18564,
       "sourceBytes": 1138848,
@@ -556,6 +583,7 @@
       "branch": "gemini",
       "version": 5,
       "variant": "Miyabi Far",
+      "kind": "livery",
       "made": "2026-12-29T00:44:00Z",
       "triangles": 13158,
       "sourceBytes": 644792,
@@ -572,6 +600,7 @@
       "branch": "gemini",
       "version": 6,
       "variant": "Miyabi Near",
+      "kind": "livery",
       "made": "2026-12-29T00:47:00Z",
       "triangles": 36606,
       "sourceBytes": 2237540,
@@ -588,6 +617,7 @@
       "branch": "gemini",
       "version": 6,
       "variant": "Miyabi Mid",
+      "kind": "livery",
       "made": "2026-12-29T00:47:00Z",
       "triangles": 17740,
       "sourceBytes": 1098256,
@@ -604,6 +634,7 @@
       "branch": "gemini",
       "version": 6,
       "variant": "Miyabi Far",
+      "kind": "livery",
       "made": "2026-12-29T00:47:00Z",
       "triangles": 8156,
       "sourceBytes": 471632,

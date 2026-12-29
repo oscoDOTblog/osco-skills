@@ -23,12 +23,23 @@ export function studies() {
     const files = study.models.flatMap((m) => [
       m.id + '.glb',
       m.id + '-card.webp',
-      ...(branch(m)?.finishes ?? study.finishes ?? []).flatMap((f) => [m.id + '-' + f.id + '.webp', m.id + '-' + f.id + '-gloss.webp']),
+      ...(branch(m)?.finishes ?? []).flatMap((f) => [
+        m.id + '-' + f.id + '.webp',
+        m.id + '-' + f.id + '-gloss.webp',
+        ...(f.kind === 'base' ? [m.id + '-' + f.id + '-card.webp'] : []),
+      ]),
       ...(m.relief ? [m.id + '-relief.webp'] : []),
     ])
     files.push(...(study.references?.images ?? []).map((image) => image.file))
     return { ...study, id, files: files.map((name) => 'studies/' + id + '/' + name) }
   })
+}
+
+/** Width and height of a WebP with transparency. */
+function pictureSize(file) {
+  const bytes = readFileSync(new URL('website/public/' + file, root))
+  if (bytes.toString('latin1', 12, 16) !== 'VP8X') throw Error(file + ' needs transparency')
+  return [bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1]
 }
 
 export function catalog() {
@@ -75,12 +86,20 @@ export function catalog() {
       if (!existsSync(new URL('website/public/' + file, root))) throw Error('Missing ' + file)
       allowed.add(file)
     }
+    if (study.branches)
+      for (const file of study.files.filter((f) => f.endsWith('-card.webp'))) {
+        const [w, h] = pictureSize(file)
+        if (w !== 1280 || h !== 800) throw Error(file + ' is ' + w + ' x ' + h + ', not 1280 x 800')
+      }
     for (const b of study.branches ?? [])
       if (!study.models.some((m) => m.id === b.cover && m.branch === b.id))
         throw Error('Unknown cover in ' + study.id + '/' + b.id)
     for (const m of study.models) {
       if (study.branches && !(m.version > 0 && study.branches.some((b) => b.id === m.branch)))
         throw Error('Add a branch and a version to ' + study.id + '/' + m.id)
+      const looks = study.branches?.find((b) => b.id === m.branch)?.finishes ?? [m]
+      if (study.branches && !looks.every((f) => ['base', 'livery'].includes(f.kind)))
+        throw Error('Say whether ' + study.id + '/' + m.id + ' is a base or a livery')
       if (m.compareWith !== undefined &&
           (m.compareWith === m.id || !study.models.some((other) => other.id === m.compareWith)))
         throw Error('Unknown comparison for ' + study.id + '/' + m.id)

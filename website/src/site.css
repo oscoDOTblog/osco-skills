@@ -727,6 +727,8 @@ input[type='range'] {
   align-items: center;
 }
 .gap {
+  padding: 10px;
+  text-align: center;
   display: grid;
   place-items: center;
   height: calc(100% - 26px);
@@ -841,9 +843,6 @@ input[type='range'] {
   transform: translateY(16px);
   margin-bottom: 26px;
 }
-.fork.one {
-  border-width: 0 0 0 1px;
-}
 .version {
   grid-column: 1 / -1;
   display: flex;
@@ -859,6 +858,16 @@ input[type='range'] {
 }
 .version .textlink {
   margin: 0;
+}
+.version.kind {
+  padding: 0 0 16px;
+  border: 0;
+}
+.version.kind .mono {
+  color: var(--fg);
+}
+.version.kind .textlink {
+  font-size: 13px;
 }
 .node {
   position: relative;

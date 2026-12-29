@@ -5,7 +5,8 @@ import { ArrowDown, ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@luc
 import { mountPanel, neutral } from './mechanics.mjs'
 import Tree from './Tree.vue'
 import References from './References.vue'
-import { studies, cases, providers, label, branchOf, finishesOf, peers, type Model } from './studies'
+import { studies, cases, providers, label, branchOf, kinds, kindNames, peers, twin } from './studies'
+import type { Kind, Model } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
 const router = useRouter(),
   route = useRoute()
@@ -51,14 +52,19 @@ function hold(event: MouseEvent) {
 const steers = computed(
   () => study?.vehicle && [a.value, b.value].some((m) => m && m.steer !== false),
 )
-const finishes = computed(
-  () => finishesOf(study!, a.value) ?? (b.value && finishesOf(study!, b.value)),
+// Switches between the plain car and its livery. In a comparison both sides change where they can.
+const paint = computed({
+  get: () => a.value!.kind!,
+  set: (kind: Kind) => {
+    const other = (m: Model) => (m.kind === kind ? m : (twin(study!, m) ?? m)).id
+    router.push(path(other(a.value!), b.value && other(b.value)))
+  },
+})
+const paints = computed(
+  () =>
+    (!b.value || a.value?.kind === b.value.kind) &&
+    [a.value, b.value].some((m) => m && twin(study!, m)),
 )
-const finish = ref(''),
-  paint = computed({
-    get: () => finish.value || finishes.value?.[0].id || '',
-    set: (id) => (finish.value = id),
-  })
 const wire = ref(false),
   dusk = ref(false),
   split = ref(false),
@@ -95,17 +101,18 @@ async function drive() {
   const m = cockpit.value
   if (!m || !study) return
   const { openCockpit } = await import('./cockpit.mjs')
-  const file = '/studies/' + study.id + '/' + m.id,
-    look = finishesOf(study, m),
-    wearing = look?.find((f) => f.id === finish.value) ?? look?.[0]
+  const file = '/studies/' + study.id + '/' + m.file,
+    { finish } = m
   await openCockpit(
     file + '.glb',
-    wearing?.title ?? m.variant ?? m.title,
+    m.variant ?? m.title,
     m.mechanical ? parts.value : undefined,
     m.version,
     {
       title: branchOf(study, m)?.title ?? study.title,
-      dress: wearing && (async (car) => (await import('./skin')).dress(car, file, wearing.id, m.relief)),
+      dress: finish
+        ? async (car) => (await import('./skin')).dress(car, file, finish, m.relief)
+        : undefined,
     },
   )
 }
@@ -173,7 +180,6 @@ function reset() {
       <Studio
         ref="viewer"
         :study="study.id"
-        :finish="finish"
         :a="a.id"
         :b="b?.id"
         :angle="angle"
@@ -196,8 +202,8 @@ function reset() {
           {{ s }}
         </option>
       </select>
-      <select v-if="finishes" v-model="paint" aria-label="Paint">
-        <option v-for="f in finishes" :value="f.id" :key="f.id">{{ f.title }}</option>
+      <select v-if="paints" v-model="paint" aria-label="Paint">
+        <option v-for="k in kinds" :value="k" :key="k">{{ kindNames[k] }}</option>
       </select>
       <label v-if="steers" class="steer"
         >Steer <input v-model.number="turn" type="range" min="-30" max="30" />
@@ -228,8 +234,8 @@ function reset() {
           </template>
         </div>
         <div v-if="m.blend" class="model-files">
-          <a class="btn" :href="'/studies/' + study.id + '/' + m.id + '.glb'" download>
-            <ArrowDown /> Download GLB{{ finishesOf(study, m) ? ' (unpainted)' : '' }}
+          <a class="btn" :href="'/studies/' + study.id + '/' + m.file + '.glb'" download>
+            <ArrowDown /> Download GLB{{ m.finish ? ' (unpainted)' : '' }}
           </a>
           <a class="btn" :href="blendUrl(m.blend)"><ArrowDown /> Blender master</a>
         </div>

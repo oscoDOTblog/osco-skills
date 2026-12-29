@@ -23,8 +23,8 @@ import { cases } from './studies'
         :key="id"
         :src="'/studies/' + study.id + '/' + id + '-card.webp'"
         alt=""
-        width="640"
-        height="400"
+        width="1280"
+        height="800"
       />
     </div>
   </RouterLink>

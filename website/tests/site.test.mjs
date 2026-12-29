@@ -66,6 +66,32 @@ test('Challenger comparisons preserve finish and detail and link the matching ma
       }
 })
 
+test('Every vehicle version is split into base and livery', () => {
+  for (const study of all.filter((s) => s.branches)) {
+    for (const m of study.models) {
+      const finishes = study.branches.find((b) => b.id === m.branch).finishes
+      if (finishes) {
+        assert.deepEqual(finishes.map((f) => f.kind).sort(), ['base', 'livery'])
+        assert.equal(m.kind, undefined, m.id)
+        continue
+      }
+      assert(['base', 'livery'].includes(m.kind), m.id)
+      assert.equal(m.kind === 'base', m.variant.startsWith('Silver'), m.id)
+      // A comparison never mixes the plain car with its livery.
+      const other = study.models.find((o) => o.id === m.compareWith)
+      if (other) assert.equal(other.kind, m.kind, m.id)
+    }
+  }
+  const { models } = all.find((s) => s.id === 'challenger')
+  for (const m of models)
+    assert.equal(
+      models.filter((o) => o.kind !== m.kind && o.version === m.version && o.id.split('-')[2] === m.id.split('-')[2])
+        .length,
+      1,
+      m.id,
+    )
+})
+
 test('V5 lowers geometry, renderer calls and download size for each matching V4 car', () => {
   const { models } = all.find((s) => s.id === 'challenger')
   for (const m of models.filter((m) => m.version === 5)) {
