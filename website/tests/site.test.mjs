@@ -28,7 +28,7 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
       'v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far',
       'miyabi-v1', 'miyabi-v2', 'miyabi-v3', 'miyabi-v4-near', 'miyabi-v4-mid', 'miyabi-v4-far',
       'heron-v1', 'heron-v2',
-      'gemini-v1', 'gemini-v2',
+      'gemini-v1', 'gemini-v2', 'gemini-v3',
     ],
   )
   for (const study of all)

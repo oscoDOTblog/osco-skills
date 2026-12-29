@@ -80,7 +80,7 @@
       "model": "Gemini Neon",
       "short": "Gemini Neon",
       "title": "Evo X",
-      "cover": "gemini-v2"
+      "cover": "gemini-v3"
     }
   ],
   "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Triangle counts alone can’t predict headset performance.",
@@ -304,6 +304,22 @@
       "title": "Visual fidelity & redrawn livery",
       "note": "Sculpted shoulder creases, deeper jet-fighter grille with intercooler core, dual-projector headlights under clear covers, cambered wing and reflection-free redrawn Miyabi decals.",
       "skill": "direct-xr-art"
+    },
+    {
+      "id": "gemini-v3",
+      "branch": "gemini",
+      "version": 3,
+      "variant": "Miyabi",
+      "made": "2026-12-29T00:36:30Z",
+      "triangles": 55854,
+      "sourceBytes": 2422640,
+      "bytes": 1608440,
+      "images": 1,
+      "blend": "gemini-v3-miyabi.blend",
+      "compareWith": "gemini-v2",
+      "title": "Interactive RHD cockpit",
+      "note": "Clear solar glazing reveals Recaro-style bucket seats, a dual-pod RHD instrument cluster, and live hinged steering wheel, shifter, pedals and gauge needles.",
+      "skill": "build-vr-cockpit"
     }
   ]
 }
