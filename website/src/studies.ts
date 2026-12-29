@@ -16,6 +16,7 @@ export type Model = {
   variant?: string
   blend?: string
   compareWith?: string
+  cockpit?: string
 }
 /** One AI model's line of versions inside a use case. */
 export type Branch = {

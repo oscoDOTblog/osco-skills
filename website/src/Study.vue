@@ -64,6 +64,13 @@ const wire = ref(false),
   turn = ref(0),
   angle = ref(0)
 const viewer = ref<{ reset: () => void }>()
+const cockpit = computed(() => find(a.value?.cockpit ?? b.value?.cockpit))
+async function drive() {
+  const m = cockpit.value
+  if (!m || !study) return
+  const { openCockpit } = await import('./cockpit.mjs')
+  await openCockpit('/studies/' + study.id + '/' + m.id + '.glb', m.variant ?? m.title)
+}
 function select(side: number, event: Event) {
   const id = (event.target as HTMLSelectElement).value
   const x = a.value!.id,
@@ -117,6 +124,7 @@ function reset() {
         :to="b ? path(a.id) : path(a.id, other)"
         ><Columns2 /> {{ b ? 'Single view' : 'Compare' }}</RouterLink
       >
+      <button v-if="cockpit" class="btn primary" @click="drive">Try V3 cockpit</button>
       <button v-if="b" class="btn" :aria-pressed="split" @click="split = !split">
         {{ split ? 'Side by side' : 'Wipe' }}
       </button>

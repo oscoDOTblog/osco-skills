@@ -1,13 +1,13 @@
 {
   "title": "Challenger",
   "label": "Muscle coupe",
-  "intro": "Compare two revisions of the Dodge Challenger. Look through the spokes, follow the contours of the twin hood scoops or switch to Silver to study the body without the Amiya wrap.",
+  "intro": "Follow the Dodge Challenger from the first wrap to a working cockpit. Compare the same finish and detail level across revisions, then take the driver’s seat in V3.",
   "vehicle": true,
   "frameScale": 1.16,
-  "default": "v2-amiya-near",
+  "default": "v3-amiya-near",
   "compare": [
-    "v1-amiya-near",
-    "v2-amiya-near"
+    "v2-amiya-near",
+    "v3-amiya-near"
   ],
   "workflow": "xr-vehicle-production",
   "references": {
@@ -67,10 +67,10 @@
       "model": "Codex",
       "short": "Blender",
       "title": "Challenger",
-      "cover": "v2-amiya-near"
+      "cover": "v3-amiya-near"
     }
   ],
-  "footnote": "The proportions are estimates from screenshots. Some reflections remain in the wrap. GLBs use Meshopt compression. Each finish and revision has one editable Blender master at Near detail, shared by the three download options. Headset performance remains untested.",
+  "footnote": "Proportions and seating are estimates from garage views. Some reflections remain in the wrap. Downloads use Meshopt compression, with a shared Near Blender master per finish and revision. The V3 cockpit opens at Near detail. Gauge responses are simulated. Headset fit and performance remain untested.",
   "models": [
     {
       "id": "v1-amiya-near",
@@ -263,6 +263,108 @@
       "title": "Distance pass",
       "note": "Look at the grille, hood scoops and rear lights from a distance. Compare their outlines against the first pass.",
       "skill": "optimize-xr-vehicles"
+    },
+    {
+      "id": "v3-amiya-near",
+      "triangles": 71548,
+      "sourceBytes": 3194564,
+      "bytes": 1237984,
+      "images": 1,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Amiya Near",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-amiya.blend",
+      "compareWith": "v2-amiya-near",
+      "title": "Interactive cockpit",
+      "note": "Try the cockpit to drag the wheel, change gear and watch the gauges. Switch to Pedals to see the clutch, brake and throttle move.",
+      "skill": "build-vr-cockpit",
+      "cockpit": "v3-amiya-near"
+    },
+    {
+      "id": "v3-amiya-mid",
+      "triangles": 36030,
+      "sourceBytes": 1451008,
+      "bytes": 489304,
+      "images": 1,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Amiya Mid",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-amiya.blend",
+      "compareWith": "v2-amiya-mid",
+      "title": "Working cabin at Mid",
+      "note": "The wheel, shifter, gauges and pedal pivots remain. Fine dial markings and footwell details drop out. Try the cockpit to inspect the Near model.",
+      "skill": "optimize-xr-vehicles",
+      "cockpit": "v3-amiya-near"
+    },
+    {
+      "id": "v3-amiya-far",
+      "triangles": 15214,
+      "sourceBytes": 581676,
+      "bytes": 182852,
+      "images": 1,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Amiya Far",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-amiya.blend",
+      "compareWith": "v2-amiya-far",
+      "title": "Exterior and anchors",
+      "note": "Opaque glass hides the omitted interior. The wheel grip, shifter and camera anchors stay in place. Try the cockpit to switch to Near detail.",
+      "skill": "optimize-xr-vehicles",
+      "cockpit": "v3-amiya-near"
+    },
+    {
+      "id": "v3-silver-near",
+      "triangles": 71548,
+      "sourceBytes": 2390096,
+      "bytes": 396048,
+      "images": 0,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Silver Near",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-silver.blend",
+      "compareWith": "v2-silver-near",
+      "title": "Interactive cockpit",
+      "note": "Try the cockpit to drag the wheel, change gear and watch the gauges. Switch to Pedals to see the clutch, brake and throttle move.",
+      "skill": "build-vr-cockpit",
+      "cockpit": "v3-silver-near"
+    },
+    {
+      "id": "v3-silver-mid",
+      "triangles": 36030,
+      "sourceBytes": 1183796,
+      "bytes": 204468,
+      "images": 0,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Silver Mid",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-silver.blend",
+      "compareWith": "v2-silver-mid",
+      "title": "Working cabin at Mid",
+      "note": "The wheel, shifter, gauges and pedal pivots remain. Fine dial markings and footwell details drop out. Try the cockpit to inspect the Near model.",
+      "skill": "optimize-xr-vehicles",
+      "cockpit": "v3-silver-near"
+    },
+    {
+      "id": "v3-silver-far",
+      "triangles": 15214,
+      "sourceBytes": 499052,
+      "bytes": 91940,
+      "images": 0,
+      "branch": "codex",
+      "version": 3,
+      "variant": "Silver Far",
+      "made": "2026-12-28T23:58:38Z",
+      "blend": "v3-silver.blend",
+      "compareWith": "v2-silver-far",
+      "title": "Exterior and anchors",
+      "note": "Opaque glass hides the omitted interior. The wheel grip, shifter and camera anchors stay in place. Try the cockpit to switch to Near detail.",
+      "skill": "optimize-xr-vehicles",
+      "cockpit": "v3-silver-near"
     }
   ]
 }
