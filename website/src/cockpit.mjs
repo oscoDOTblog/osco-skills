@@ -6,7 +6,8 @@ import { vehicleControls } from '../../skills/gameplay/interact-xr-vehicles/asse
 import { cockpitInput, seatOrigin } from './cockpit-input.mjs'
 
 // Shadow DOM keeps the controls independent of the host gallery and the offline viewer.
-export async function openCockpit(source, finish) {
+import { applyParts, mountPanel } from './mechanics.mjs'
+export async function openCockpit(source, finish, initial) {
   const host = document.createElement('div')
   document.body.append(host)
   const ui = host.attachShadow({ mode: 'open' })
@@ -28,13 +29,13 @@ export async function openCockpit(source, finish) {
  @media(max-width:760px){header,footer,.stats{padding:9px;gap:7px}nav{gap:4px}button{padding:9px 10px;font-size:12px}b{font-size:14px}canvas{height:43dvh;min-height:230px}.stats{font-size:12px}p{font-size:12px;padding:0 10px 10px}}
  </style>
  <dialog aria-label="Challenger cockpit">
- <header><b>Challenger / V3 · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
+ <header><b>Challenger / V${initial ? 4 : 3} · <span></span></b><nav aria-label="Cockpit view"><button data-view="0" aria-pressed="true">Driver</button><button data-view="1">Console</button><button data-view="2">Pedals</button></nav><nav><button id="vr" hidden>Enter VR</button><button id="reset">Reset</button><button id="close">Close</button></nav></header>
  <canvas aria-label="Drag the wheel to steer or swipe the gear lever"></canvas>
  <div class="stats"><output id="gear"></output><output id="speed"></output><output id="rpm"></output><output id="turn"></output></div>
  <footer><nav><button data-key="ArrowLeft" aria-label="Turn left">←</button><button data-key="ArrowRight" aria-label="Turn right">→</button><button id="down">Shift −</button><button id="up">Shift +</button></nav>
  <nav><button data-key="KeyC">Clutch</button><button data-key="ArrowDown">Brake</button><button data-key="ArrowUp">Throttle</button></nav>
  <label>Seat <input aria-label="Seat offset" type="range" min="-6" max="6" value="0"><output id="cm">0 cm</output></label></footer>
- <p role="status">Loading the cockpit…</p></dialog>`
+ <aside></aside><p role="status">Loading the cockpit…</p></dialog>`
   const $ = (s) => ui.querySelector(s)
   const dialog = $('dialog'),
     canvas = $('canvas'),
@@ -172,7 +173,19 @@ export async function openCockpit(source, finish) {
         hand.dot.visible = false
       }
     }
+    const panel =
+      initial &&
+      mountPanel(
+        $('aside'),
+        (pose) => {
+          applyParts(car, pose, true)
+          dirty = true
+        },
+        initial,
+        true,
+      )
     function reset() {
+      panel?.reset()
       clear()
       sim.reset()
       needsSeat = true
@@ -503,6 +516,7 @@ export async function openCockpit(source, finish) {
       renderer.render(scene, camera)
     })
     cleanup = () => {
+      panel?.dispose()
       renderer.setAnimationLoop(null)
       if (session) session.end().catch(() => {})
       observer.disconnect()

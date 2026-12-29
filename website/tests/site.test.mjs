@@ -49,13 +49,14 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
 test('Challenger comparisons preserve finish and detail and link the matching master', () => {
   const study = all.find((s) => s.id === 'challenger')
   assert.equal(study.references.images.length, 11)
-  assert.equal(study.models.length, 18)
-  for (const version of [1, 2, 3])
+  assert.equal(study.models.length, 24)
+  for (const version of [1, 2, 3, 4])
     for (const finish of ['amiya', 'silver'])
       for (const level of ['near', 'mid', 'far']) {
         const model = study.models.find((m) => m.id === `v${version}-${finish}-${level}`)
         assert.equal(model.blend, `v${version}-${finish}.blend`)
         assert.equal(model.compareWith, `v${version === 1 ? 2 : version - 1}-${finish}-${level}`)
-        if (version === 3) assert.equal(model.cockpit, `v3-${finish}-near`)
+        if (version === 4) assert.equal(model.mechanical, true)
+        if (version >= 3) assert.equal(model.cockpit, `v${version}-${finish}-near`)
       }
 })

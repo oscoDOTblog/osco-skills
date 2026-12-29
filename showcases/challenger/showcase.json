@@ -1,13 +1,13 @@
 {
   "title": "Challenger",
   "label": "Muscle coupe",
-  "intro": "Follow the Dodge Challenger from the first wrap to a working cockpit. Compare the same finish and detail level across revisions, then take the driver’s seat in V3.",
+  "intro": "Explore four revisions of the Dodge Challenger. Open both doors, lift the hood and trunk, try the cockpit or compare the same finish and detail level with the previous revision.",
   "vehicle": true,
   "frameScale": 1.16,
-  "default": "v3-amiya-near",
+  "default": "v4-amiya-near",
   "compare": [
-    "v2-amiya-near",
-    "v3-amiya-near"
+    "v3-amiya-near",
+    "v4-amiya-near"
   ],
   "workflow": "xr-vehicle-production",
   "references": {
@@ -67,10 +67,10 @@
       "model": "Codex",
       "short": "Blender",
       "title": "Challenger",
-      "cover": "v3-amiya-near"
+      "cover": "v4-amiya-near"
     }
   ],
-  "footnote": "Proportions and seating are estimates from garage views. Some reflections remain in the wrap. Downloads use Meshopt compression, with a shared Near Blender master per finish and revision. The V3 cockpit opens at Near detail. Gauge responses are simulated. Headset fit and performance remain untested.",
+  "footnote": "Dimensions and hidden details are estimates. The wrap retains some reflections from the garage views. Each revision has one editable Near master per finish. Cockpit mode loads Near detail. V4 uses independent moving parts, simulated doorway occupancy and 34 mm of suspension travel. The controls demonstrate movement on a stationary car. Headset performance remains untested.",
   "models": [
     {
       "id": "v1-amiya-near",
@@ -365,6 +365,114 @@
       "note": "Opaque glass hides the omitted interior. The wheel grip, shifter and camera anchors stay in place. Try the cockpit to switch to Near detail.",
       "skill": "optimize-xr-vehicles",
       "cockpit": "v3-silver-near"
+    },
+    {
+      "id": "v4-amiya-near",
+      "triangles": 84656,
+      "sourceBytes": 3658748,
+      "bytes": 1355160,
+      "images": 1,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Amiya Near",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-amiya.blend",
+      "compareWith": "v3-amiya-near",
+      "title": "Opening panels",
+      "note": "Choose a part to open or close it, then drag the slider to adjust its travel. Look under the hood and behind the doors. Try the cockpit for the armrest and glovebox.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-amiya-near",
+      "mechanical": true
+    },
+    {
+      "id": "v4-amiya-mid",
+      "triangles": 40456,
+      "sourceBytes": 1627224,
+      "bytes": 546508,
+      "images": 1,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Amiya Mid",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-amiya.blend",
+      "compareWith": "v3-amiya-mid",
+      "title": "Shared moving parts",
+      "note": "Set a door partway open, then switch finishes or detail levels. The pose and lights stay in place.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-amiya-near",
+      "mechanical": true
+    },
+    {
+      "id": "v4-amiya-far",
+      "triangles": 18658,
+      "sourceBytes": 754588,
+      "bytes": 238280,
+      "images": 1,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Amiya Far",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-amiya.blend",
+      "compareWith": "v3-amiya-far",
+      "title": "Distance mechanisms",
+      "note": "The cabin and engine details are simplified. Check the panel silhouettes and suspension from the side, then switch to Near to inspect the interior.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-amiya-near",
+      "mechanical": true
+    },
+    {
+      "id": "v4-silver-near",
+      "triangles": 84656,
+      "sourceBytes": 2854608,
+      "bytes": 508072,
+      "images": 0,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Silver Near",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-silver.blend",
+      "compareWith": "v3-silver-near",
+      "title": "Opening panels",
+      "note": "Choose a part to open or close it, then drag the slider to adjust its travel. Look under the hood and behind the doors. Try the cockpit for the armrest and glovebox.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-silver-near",
+      "mechanical": true
+    },
+    {
+      "id": "v4-silver-mid",
+      "triangles": 40456,
+      "sourceBytes": 1359716,
+      "bytes": 257204,
+      "images": 0,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Silver Mid",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-silver.blend",
+      "compareWith": "v3-silver-mid",
+      "title": "Shared moving parts",
+      "note": "Set a door partway open, then switch finishes or detail levels. The pose and lights stay in place.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-silver-near",
+      "mechanical": true
+    },
+    {
+      "id": "v4-silver-far",
+      "triangles": 18658,
+      "sourceBytes": 672072,
+      "bytes": 142436,
+      "images": 0,
+      "branch": "codex",
+      "version": 4,
+      "variant": "Silver Far",
+      "made": "2026-12-29T00:20:38Z",
+      "blend": "v4-silver.blend",
+      "compareWith": "v3-silver-far",
+      "title": "Distance mechanisms",
+      "note": "The cabin and engine details are simplified. Check the panel silhouettes and suspension from the side, then switch to Near to inspect the interior.",
+      "skill": "interact-xr-vehicles",
+      "cockpit": "v4-silver-near",
+      "mechanical": true
     }
   ]
 }

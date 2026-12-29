@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, defineAsyncComponent } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, ArrowRight, RotateCcw, Boxes, SunMoon, Columns2 } from '@lucide/vue'
+import { mountPanel, neutral } from './mechanics.mjs'
 import Tree from './Tree.vue'
 import References from './References.vue'
 import { studies, cases, providers, label, branchOf, finishesOf, peers, type Model } from './studies'
@@ -64,12 +65,26 @@ const wire = ref(false),
   turn = ref(0),
   angle = ref(0)
 const viewer = ref<{ reset: () => void }>()
-const cockpit = computed(() => find(a.value?.cockpit ?? b.value?.cockpit))
+const mechanical = computed(() => !!(a.value?.mechanical || b.value?.mechanical))
+const parts = ref(neutral())
+const panel = ref<HTMLDivElement>()
+let controls: ReturnType<typeof mountPanel> | undefined
+onMounted(() => {
+  if (panel.value) controls = mountPanel(panel.value, (value) => (parts.value = value))
+})
+onBeforeUnmount(() => controls?.dispose())
+const cockpit = computed(() =>
+  find(b.value?.mechanical && !a.value?.mechanical ? b.value.cockpit : a.value?.cockpit ?? b.value?.cockpit),
+)
 async function drive() {
   const m = cockpit.value
   if (!m || !study) return
   const { openCockpit } = await import('./cockpit.mjs')
-  await openCockpit('/studies/' + study.id + '/' + m.id + '.glb', m.variant ?? m.title)
+  await openCockpit(
+    '/studies/' + study.id + '/' + m.id + '.glb',
+    m.variant ?? m.title,
+    m.mechanical ? parts.value : undefined,
+  )
 }
 function select(side: number, event: Event) {
   const id = (event.target as HTMLSelectElement).value
@@ -80,6 +95,7 @@ function select(side: number, event: Event) {
 function reset() {
   angle.value = turn.value = 0
   wire.value = dusk.value = false
+  controls?.reset()
   viewer.value?.reset()
 }
 </script>
@@ -124,7 +140,7 @@ function reset() {
         :to="b ? path(a.id) : path(a.id, other)"
         ><Columns2 /> {{ b ? 'Single view' : 'Compare' }}</RouterLink
       >
-      <button v-if="cockpit" class="btn primary" @click="drive">Try V3 cockpit</button>
+      <button v-if="cockpit" class="btn primary" @click="drive">Try V{{ cockpit.version }} cockpit</button>
       <button v-if="b" class="btn" :aria-pressed="split" @click="split = !split">
         {{ split ? 'Side by side' : 'Wipe' }}
       </button>
@@ -138,6 +154,7 @@ function reset() {
         :b="b?.id"
         :angle="angle"
         :wire="wire"
+        :parts="mechanical ? parts : undefined"
         :dusk="dusk"
         :turn="turn"
         :split="split && !!b"
@@ -166,6 +183,7 @@ function reset() {
       <button class="btn" :aria-pressed="dusk" @click="dusk = !dusk"><SunMoon /> Dusk</button>
       <button class="btn" @click="reset"><RotateCcw /> Reset</button>
     </div>
+    <div v-if="models.some(m => m.mechanical)" v-show="mechanical" ref="panel" class="mechanics"></div>
     <div class="revisions">
       <article v-for="(m, i) in b ? [a, b] : [a]" :key="i">
         <span class="mono"
