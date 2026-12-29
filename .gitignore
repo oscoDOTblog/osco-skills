@@ -6,3 +6,4 @@ website/src/catalog.json
 showcases/*/*/out/
 showcases/*/*/*/out/
 __pycache__/
+*.blend1

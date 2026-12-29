@@ -8,7 +8,7 @@ npm install --no-save meshoptimizer
 sh showcases/evo-x/night-heron/v3-v6/make.sh
 ```
 
-Run it from the repository root. It takes about ten minutes on two cores, needs about 4 GB of memory and writes to `v3-v6/out/`, which git ignores. The formulas are the editable master. For Blender, import a finished `out/v6-near-heron.glb`.
+Run it from the repository root. It takes about ten minutes on two cores, needs about 4 GB of memory and writes to `v3-v6/out/`, which git ignores. The formulas are the master. To edit a finished car by hand, use the [Blender files](#blender-files).
 
 | File | Holds |
 | --- | --- |
@@ -19,6 +19,7 @@ Run it from the repository root. It takes about ten minutes on two cores, needs 
 | [car.py](car.py) | Assembly, hinges, ray-traced soft shadows, detail levels |
 | [dress.py](dress.py) | Paints a finished car |
 | [check.py](check.py) | Swings every moving part and lists what touches |
+| [blend.py](blend.py) | Blender files of V1 to V6 |
 | [publish.mjs](publish.mjs), [pictures.py](pictures.py) | Compressed copies for the website |
 
 The lettering uses the fonts Archivo Black, Anton and Fira Sans.
@@ -57,6 +58,16 @@ Draw calls were counted in Three.js r180 with one car and its lamps on. Texture 
 - **Mid to Far** still changes about 11% at 15 m, because dark solid windows replace the glass. That saves five draw calls per car. Start with 12 m for Mid and 30 m for Far, and tune both in the target scene.
 - **Files:** All eight models passed the Khronos glTF validator without errors or warnings, before and after compression. Every pivot and socket kept its position.
 - **Reach:** From an estimated chest point, the wheel grips are 39 cm away and the shifter is 57 cm away.
+
+## Blender files
+
+`showcases/evo-x/source/heron-v1.blend` to `heron-v6.blend` hold the uncompressed models with every picture packed. They were saved with Blender 5.3 and need Blender 5 or later.
+
+- **Paint:** open the node group `FINISH` in the shader editor and set its value to 0 for Night Heron or 1 for Silver.
+- **Moving parts:** rotate the empties that start with `NODE_`, such as `NODE_Door_FL`. The matching mesh follows.
+- **Detail levels:** V5 and V6 have the collections `near`, `mid` and `far`. Mid and far start hidden.
+
+Changes made in Blender don't flow back into the formulas. Rebuild the files with `python showcases/evo-x/night-heron/v3-v6/blend.py showcases/evo-x/source`.
 
 ## Still open
 

@@ -215,13 +215,7 @@ function reset() {
         </div>
         <div v-if="m.blend" class="model-files">
           <a class="btn" :href="'/studies/' + study.id + '/' + m.id + '.glb'" download>
-            <ArrowDown /> Download GLB
-          </a>
-          <a class="btn" :href="blendUrl(m.blend)"><ArrowDown /> Blender master</a>
-        </div>
-        <div v-if="m.blend" class="model-files">
-          <a class="btn" :href="'/studies/' + study.id + '/' + m.id + '.glb'" download>
-            <ArrowDown /> Download GLB
+            <ArrowDown /> Download GLB{{ finishesOf(study, m) ? ' (unpainted)' : '' }}
           </a>
           <a class="btn" :href="blendUrl(m.blend)"><ArrowDown /> Blender master</a>
         </div>
