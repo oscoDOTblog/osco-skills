@@ -12,7 +12,7 @@ function list(folder, filename) {
     .sort()
 }
 
-export const providers = ['claude', 'codex']
+export const providers = ['claude', 'codex', 'gemini']
 /** Every showcases/<id>/showcase.json with the public files it needs. */
 export function studies() {
   return list('showcases', 'showcase.json').map((path) => {
