@@ -1,7 +1,7 @@
 {
   "title": "Evo X",
   "label": "Rally sedan",
-  "intro": "Explore the Silver and Miyabi versions of GPT-6.3 Astra’s Evo X alongside Claude Opus 5.6’s Night Heron. Select a version to compare the cars from the same angle.",
+  "intro": "Explore the Silver and Miyabi versions of GPT-6.3 Astra’s Evo X alongside Claude Opus 5.6’s Night Heron and Gemini Neon’s six-stage Miyabi build. Select a version to compare the cars from the same angle.",
   "vehicle": true,
   "default": "v4-near",
   "compare": [
@@ -73,6 +73,14 @@
           "title": "Silver"
         }
       ]
+    },
+    {
+      "id": "gemini",
+      "provider": "gemini",
+      "model": "Gemini Neon",
+      "short": "Gemini Neon",
+      "title": "Evo X",
+      "cover": "gemini-v1"
     }
   ],
   "footnote": "Versions share a number even when the instructions differed. Source sizes refer to the original exports. The viewer uses Meshopt compression. Miyabi V1 and V2 include only the artwork mapped to the car. V3 and V4 use a redrawn decal. Triangle counts alone can’t predict headset performance.",
@@ -264,6 +272,21 @@
       "note": "Lower and wider, with box flares and a longer wheelbase. The lamps are set into the body and glow, door gaps catch the light, and the front wheels steer.",
       "skill": "build-xr-hero-assets",
       "relief": true
+    },
+    {
+      "id": "gemini-v1",
+      "branch": "gemini",
+      "version": 1,
+      "variant": "Miyabi",
+      "made": "2026-12-29T00:30:00Z",
+      "triangles": 47010,
+      "sourceBytes": 2466824,
+      "bytes": 1770840,
+      "images": 1,
+      "blend": "gemini-v1-miyabi.blend",
+      "title": "Foundation & projected wrap",
+      "note": "Measured Evo X proportion study with quad rally pods, vented hood, wing and a single-atlas Miyabi livery extracted from the garage reference views.",
+      "skill": "build-xr-vehicles"
     }
   ]
 }
