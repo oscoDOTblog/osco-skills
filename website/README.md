@@ -25,18 +25,21 @@ The static build lands in root `dist/`. Use the hosting recipe's app-route fallb
 
 A study is one use case. Its `branches` are the AI models that worked on it, and every branch gets its own column in the version timeline. Equal versions share a row and can be compared with one click.
 
-1. Add the model to the showcase.json of its use case with a `branch`, a `version` and `made`, the UTC time it was first committed. Several models of one version, such as detail levels, also get a `variant`. No website code changes.
+1. Add the model to the showcase.json of its use case with a `branch`, a `version` and `made`, the UTC time it was first committed. Set `kind` to `base` for the plain car or `livery` for the car with its artwork. They get separate cards, and with several AI models separate rows. Several models of one version also get a `variant`: the name of the paint, then the detail level, such as `Silver Near`. No website code changes.
 2. For another AI model, add a branch with its `model`, `short` name, `provider` (`claude` or `codex`), `title` and `cover`. For another provider, also extend the lists in `website/catalog.mjs` and `website/src/studies.ts`.
 3. Put the files in `website/public/studies/<id>/`. They must match the manifest exactly, or the build fails.
 
 | File | Needed |
 | --- | --- |
 | `<model>.glb` | Always |
-| `<model>-card.webp` | Always, 640 × 400 with transparency |
-| `<model>-<finish>.webp`, `<model>-<finish>-gloss.webp` | For each of the `finishes` of its branch or study. They go on the material called `paint` |
+| `<model>-card.webp` | Always, 1280 × 800 with transparency. `python website/cards.py <id> <model>` takes it from the site's own viewer |
+| `<model>-<finish>.webp`, `<model>-<finish>-gloss.webp` | For each of the `finishes` of its branch. They go on the material called `paint` |
+| `<model>-<finish>-card.webp` | For each finish with the `kind` `base`. The livery uses the plain `<model>-card.webp` |
 | `<model>-relief.webp` | With `"relief": true` |
 
 For a longer vehicle, use a study-level `frameScale` above 1 to move the camera back. The Challenger uses 1.16 to keep the splitter above the wipe slider.
+
+With `finishes`, one GLB serves as base and livery, and each finish has an `id`, a `title` and a `kind`. The site turns them into separate models: `heron-v6-near` is the livery and `heron-v6-near-silver` the base. If the title or note of a model is about its artwork, add `base` with another `title` or `note` for the plain car.
 
 A model may set `compareWith` to the exact model ID to compare by default. Use this to keep the finish and detail level the same across revisions. For an approved editable Blender master, set `blend` to its lowercase, hyphenated filename in `showcases/<id>/source/`. The viewer links to the selected GLB and its Blender master. Several levels can share one master. Reopen packed sources without the original texture folder before publishing. GitHub serves the Blender files separately from the web build.
 

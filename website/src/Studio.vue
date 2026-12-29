@@ -7,12 +7,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { applyParts, type Parts } from './mechanics.mjs'
 import { loadPicture, wear } from './skin'
-import { studies, finishesOf } from './studies'
+import { studies } from './studies'
 
 const props = withDefaults(
   defineProps<{
     study?: string
-    finish?: string
     a: string
     b?: string
     hero?: boolean
@@ -122,22 +121,20 @@ onMounted(() => {
     return pictures.get(name)!
   }
   async function dress(model: T.Group, id: string) {
-    const entry = study.models.find((m) => m.id === id),
-      finishes = finishesOf(study, entry),
-      relief = entry?.relief
-    if (!finishes) return
-    const skin = id + '-' + (props.finish || finishes[0].id)
+    const { file, finish, relief } = study.models.find((m) => m.id === id)!
+    if (!finish) return
+    const skin = file + '-' + finish
     const [map, gloss, bump] = await Promise.all([
       picture(skin, true),
       picture(skin + '-gloss'),
-      relief ? picture(id + '-relief') : null,
+      relief ? picture(file + '-relief') : null,
     ])
     return () => wear(model, map, gloss, bump)
   }
   async function get(id: string) {
     if (!cache.has(id)) {
       const own = (window as Window & { oscoModels?: Record<string, string> }).oscoModels
-      const url = (study.id === 'evo-x' && own?.[id]) || folder + id + '.glb'
+      const url = (study.id === 'evo-x' && own?.[id]) || folder + study.models.find((m) => m.id === id)!.file + '.glb'
       cache.set(
         id,
         loader
@@ -288,7 +285,7 @@ onMounted(() => {
   reset()
   reload()
   const stops = [
-    watch(() => [props.a, props.b, props.finish], reload),
+    watch(() => [props.a, props.b], reload),
     watch(() => [props.wire, props.turn, props.dusk, props.parts], pose),
     watch(() => props.angle, reset),
     watch(() => props.split, resize),
