@@ -1,13 +1,13 @@
 {
   "title": "Challenger",
   "label": "Muscle coupe",
-  "intro": "Explore five revisions of the Dodge Challenger. Compare V5 with V4, operate the panels and lights or take the driver’s seat in either finish.",
+  "intro": "Explore six revisions of the Dodge Challenger. Compare V6 with V5, operate the panels and lights or take the driver’s seat in either finish.",
   "vehicle": true,
   "frameScale": 1.16,
-  "default": "v5-amiya-near",
+  "default": "v6-amiya-near",
   "compare": [
-    "v4-amiya-near",
-    "v5-amiya-near"
+    "v5-amiya-near",
+    "v6-amiya-near"
   ],
   "workflow": "xr-vehicle-production",
   "references": {
@@ -67,10 +67,10 @@
       "model": "Codex",
       "short": "Blender",
       "title": "Challenger",
-      "cover": "v5-amiya-near"
+      "cover": "v6-amiya-near"
     }
   ],
-  "footnote": "V4 and V5 draw calls were measured for one model with lights on in Three.js r180. Texture memory estimates assume RGBA8 with mipmaps. Cockpit mode uses Near detail. The stationary demo simulates doorway occupancy and 34 mm of travel. Dimensions and hidden details are estimates. Some garage reflections remain on the wrap. Headset performance remains untested.",
+  "footnote": "V4–V6 draw calls were measured for one model with lights on in Three.js r180. Texture memory estimates assume RGBA8 with mipmaps. Cockpit mode uses Near detail. The stationary demo simulates doorway occupancy and 34 mm of travel. Dimensions and hidden details are estimates. Some garage reflections remain on the wrap. Headset performance remains untested.",
   "models": [
     {
       "id": "v1-amiya-near",
@@ -624,6 +624,138 @@
       "note": "At a distance, opaque windows replace the interior. Try the hood, trunk and doors, then open the cockpit to load Near detail.",
       "skill": "optimize-xr-vehicles",
       "cockpit": "v5-silver-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 13,
+        "textureBytes": 0
+      }
+    },
+    {
+      "id": "v6-amiya-near",
+      "triangles": 62396,
+      "sourceBytes": 2794408,
+      "bytes": 1054708,
+      "images": 1,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Amiya Near",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-amiya.blend",
+      "compareWith": "v5-amiya-near",
+      "title": "Headset validation",
+      "note": "Use V6 headset test to preview the rolling wheels or record a two-minute WebXR run. Check reach and controls in the separate cockpit. Physical device checks are pending.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-amiya-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 31,
+        "textureBytes": 9831500
+      }
+    },
+    {
+      "id": "v6-amiya-mid",
+      "triangles": 25652,
+      "sourceBytes": 1114792,
+      "bytes": 361268,
+      "images": 1,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Amiya Mid",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-amiya.blend",
+      "compareWith": "v5-amiya-mid",
+      "title": "Consistent tire contact",
+      "note": "The tire circumference now uses the same 40 segments at every level. Open the headset test to watch the transitions in both directions.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-amiya-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 27,
+        "textureBytes": 1805080
+      }
+    },
+    {
+      "id": "v6-amiya-far",
+      "triangles": 12570,
+      "sourceBytes": 582604,
+      "bytes": 155968,
+      "images": 1,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Amiya Far",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-amiya.blend",
+      "compareWith": "v5-amiya-far",
+      "title": "Rolling silhouette",
+      "note": "The distant wheels retain the hub and spoke highlights. Compare the rim with V5 or open the cockpit to inspect Near detail.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-amiya-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 13,
+        "textureBytes": 451864
+      }
+    },
+    {
+      "id": "v6-silver-near",
+      "triangles": 62396,
+      "sourceBytes": 2073480,
+      "bytes": 363200,
+      "images": 0,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Silver Near",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-silver.blend",
+      "compareWith": "v5-silver-near",
+      "title": "Headset validation",
+      "note": "Use V6 headset test to preview the rolling wheels or record a two-minute WebXR run. Check reach and controls in the separate cockpit. Physical device checks are pending.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-silver-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 31,
+        "textureBytes": 0
+      }
+    },
+    {
+      "id": "v6-silver-mid",
+      "triangles": 25652,
+      "sourceBytes": 920972,
+      "bytes": 181188,
+      "images": 0,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Silver Mid",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-silver.blend",
+      "compareWith": "v5-silver-mid",
+      "title": "Consistent tire contact",
+      "note": "The tire circumference now uses the same 40 segments at every level. Open the headset test to watch the transitions in both directions.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-silver-near",
+      "mechanical": true,
+      "audit": {
+        "calls": 27,
+        "textureBytes": 0
+      }
+    },
+    {
+      "id": "v6-silver-far",
+      "triangles": 12570,
+      "sourceBytes": 491116,
+      "bytes": 96904,
+      "images": 0,
+      "branch": "codex",
+      "version": 6,
+      "variant": "Silver Far",
+      "made": "2026-12-29T15:06:32Z",
+      "blend": "v6-silver.blend",
+      "compareWith": "v5-silver-far",
+      "title": "Rolling silhouette",
+      "note": "The distant wheels retain the hub and spoke highlights. Compare the rim with V5 or open the cockpit to inspect Near detail.",
+      "skill": "audit-xr-glb",
+      "cockpit": "v6-silver-near",
       "mechanical": true,
       "audit": {
         "calls": 13,

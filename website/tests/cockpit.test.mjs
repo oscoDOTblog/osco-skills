@@ -68,7 +68,7 @@ test('Seat recenter maps eyes and forward to the tracked pose without pitch or r
     assert.equal(o.y + eye.y, head.y)
   }
 })
-for (const version of [3, 4, 5])
+for (const version of [3, 4, 5, 6])
   test(
     'V' + version + ' keeps cockpit sockets across all six GLBs, movable parts at Near and Mid',
     () => {

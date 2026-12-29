@@ -78,6 +78,19 @@ onBeforeUnmount(() => controls?.dispose())
 const cockpit = computed(() =>
   find(b.value?.mechanical && !a.value?.mechanical ? b.value.cockpit : a.value?.cockpit ?? b.value?.cockpit),
 )
+const validation = computed(() =>
+  study?.id === 'challenger' ? [a.value, b.value].find(m => m?.version === 6) : undefined,
+)
+async function checkVR() {
+  const m = validation.value
+  if (!m) return
+  const { openQuestTest } = await import('./quest-test.mjs')
+  const finish = m.variant?.split(' ')[0] ?? 'Amiya'
+  await openQuestTest(
+    finish,
+    ['near', 'mid', 'far'].map(level => '/studies/challenger/v6-' + finish.toLowerCase() + '-' + level + '.glb'),
+  )
+}
 async function drive() {
   const m = cockpit.value
   if (!m || !study) return
@@ -151,6 +164,7 @@ function reset() {
         ><Columns2 /> {{ b ? 'Single view' : 'Compare' }}</RouterLink
       >
       <button v-if="cockpit" class="btn primary" @click="drive">Try V{{ cockpit.version }} cockpit</button>
+      <button v-if="validation" class="btn" @click="checkVR">V6 headset test</button>
       <button v-if="b" class="btn" :aria-pressed="split" @click="split = !split">
         {{ split ? 'Side by side' : 'Wipe' }}
       </button>
