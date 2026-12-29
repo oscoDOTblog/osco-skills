@@ -18,6 +18,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 
 | Workflow | Outcome |
 | --- | --- |
+| [Idea to XR MVP](workflows/idea-to-xr-mvp/WORKFLOW.md) | Turn a game idea into a playable IWSDK MVP: approve one brief, then test it on a headset. |
 | [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
@@ -119,6 +120,7 @@ Controls, tracks, and what players do.
 
 | Skill | Use it to |
 | --- | --- |
+| [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Take an XR game idea to a playable MVP with little input, checked stage by stage |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
 
 ## Adding or moving a skill
