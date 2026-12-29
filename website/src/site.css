@@ -741,6 +741,9 @@ input[type='range'] {
   gap: 8px;
   margin: 14px 0;
 }
+.covers img:only-child {
+  transform: none;
+}
 .covers {
   display: flex;
 }

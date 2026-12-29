@@ -18,7 +18,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 
 | Workflow | Outcome |
 | --- | --- |
-| [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Take a rigid sedan from measured references to a tested set of detail levels. |
+| [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
@@ -92,6 +92,7 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [add-tilt-controls](skills/gameplay/add-tilt-controls/SKILL.md) | Steer by tilting a phone, with an on-screen fallback |
 | [build-vr-cockpit](skills/gameplay/build-vr-cockpit/SKILL.md) (draft) | Build a seated VR cockpit with a grabbable wheel and levers |
+| [interact-xr-vehicles](skills/gameplay/interact-xr-vehicles/SKILL.md) | Move hinged and sliding vehicle parts, switch lights and keep control state across detail levels |
 | [build-race-tracks](skills/gameplay/build-race-tracks/SKILL.md) | Make circuits or roads with a racing line and computer rivals |
 | [build-vehicle-sound](skills/gameplay/build-vehicle-sound/SKILL.md) | Give vehicles live engine, tire and wind sound without recordings |
 | [add-online-racing](skills/gameplay/add-online-racing/SKILL.md) | Add ghosts, a checked leaderboard and two-player races |

@@ -16,6 +16,11 @@ export type Model = {
   variant?: string
   blend?: string
   compareWith?: string
+  cockpit?: string
+  mechanical?: boolean
+  /** Four doors get four buttons. Two is the default. */
+  doors?: number
+  audit?: { calls: number; textureBytes: number }
 }
 /** One AI model's line of versions inside a use case. */
 export type Branch = {
@@ -37,6 +42,7 @@ export type Study = {
   compare?: [string, string]
   footnote: string
   vehicle?: boolean
+  frameScale?: number
   finishes?: Finish[]
   /** False keeps a study off /showcases. Its page still works and is linked from its skills. */
   listed?: boolean

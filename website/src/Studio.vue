@@ -5,6 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { applyParts, type Parts } from './mechanics.mjs'
+import { loadPicture, wear } from './skin'
 import { studies, finishesOf } from './studies'
 
 const props = withDefaults(
@@ -15,6 +17,7 @@ const props = withDefaults(
     b?: string
     hero?: boolean
     wire?: boolean
+    parts?: Parts
     dusk?: boolean
     turn?: number
     angle?: number
@@ -115,16 +118,7 @@ onMounted(() => {
   }
   const pictures = new Map<string, Promise<T.Texture>>()
   function picture(name: string, color = false) {
-    if (!pictures.has(name))
-      pictures.set(
-        name,
-        new T.TextureLoader().loadAsync(folder + name + '.webp').then((texture) => {
-          if (color) texture.colorSpace = T.SRGBColorSpace
-          texture.flipY = false
-          texture.anisotropy = 4
-          return texture
-        }),
-      )
+    if (!pictures.has(name)) pictures.set(name, loadPicture(folder + name + '.webp', color))
     return pictures.get(name)!
   }
   async function dress(model: T.Group, id: string) {
@@ -138,15 +132,7 @@ onMounted(() => {
       picture(skin + '-gloss'),
       relief ? picture(id + '-relief') : null,
     ])
-    return () =>
-      model.traverse((o) => {
-        if (!(o instanceof T.Mesh) || o.material.name !== 'paint') return
-        Object.assign(o.material, { map, roughnessMap: gloss, metalnessMap: gloss })
-        Object.assign(o.material, { normalMap: bump, roughness: 1, metalness: 1 })
-        o.material.normalScale.set(1, -1)
-        o.material.color.set(0xffffff)
-        o.material.needsUpdate = true
-      })
+    return () => wear(model, map, gloss, bump)
   }
   async function get(id: string) {
     if (!cache.has(id)) {
@@ -209,6 +195,7 @@ onMounted(() => {
   }
   function pose() {
     for (const model of models) {
+      if (props.parts) applyParts(model, props.parts)
       for (const s of ['FL', 'FR']) {
         const pivot = model.getObjectByName('NODE_Steer_' + s)
         if (pivot) pivot.rotation.y = (-props.turn * Math.PI) / 180
@@ -229,7 +216,7 @@ onMounted(() => {
   function distance() {
     const { width, height } = shape()
     if (!study.vehicle) return Math.max(6.4, (6.4 * height) / Math.max(1, width))
-    return Math.max(
+    return (props.parts ? 1.19 : 1) * (study.frameScale ?? 1) * Math.max(
       props.angle === 4 ? 11.5 : props.hero ? 6.25 : 6.7,
       ((props.hero ? 10.9 : 11.5) * height) / Math.max(1, width),
     )
@@ -302,7 +289,7 @@ onMounted(() => {
   reload()
   const stops = [
     watch(() => [props.a, props.b, props.finish], reload),
-    watch(() => [props.wire, props.turn, props.dusk], pose),
+    watch(() => [props.wire, props.turn, props.dusk, props.parts], pose),
     watch(() => props.angle, reset),
     watch(() => props.split, resize),
     watch(cut, draw),

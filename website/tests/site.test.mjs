@@ -27,7 +27,9 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
     [
       'v1', 'v2', 'v3', 'v4-near', 'v4-mid', 'v4-far',
       'miyabi-v1', 'miyabi-v2', 'miyabi-v3', 'miyabi-v4-near', 'miyabi-v4-mid', 'miyabi-v4-far',
-      'heron-v1', 'heron-v2',
+      'heron-v1', 'heron-v2', 'heron-v3', 'heron-v4',
+      'heron-v5-near', 'heron-v5-mid', 'heron-v5-far',
+      'heron-v6-near', 'heron-v6-mid', 'heron-v6-far',
       'gemini-v1', 'gemini-v2', 'gemini-v3', 'gemini-v4',
       'gemini-v5-near', 'gemini-v5-mid', 'gemini-v5-far',
       'gemini-v6-near', 'gemini-v6-mid', 'gemini-v6-far',
@@ -49,6 +51,33 @@ test('Each model decodes with the size, triangles and pictures its manifest stat
       if (!m.images) await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
     }
 })
+test('Challenger comparisons preserve finish and detail and link the matching master', () => {
+  const study = all.find((s) => s.id === 'challenger')
+  assert.equal(study.references.images.length, 11)
+  assert.equal(study.models.length, 30)
+  for (const version of [1, 2, 3, 4, 5])
+    for (const finish of ['amiya', 'silver'])
+      for (const level of ['near', 'mid', 'far']) {
+        const model = study.models.find((m) => m.id === `v${version}-${finish}-${level}`)
+        assert.equal(model.blend, `v${version}-${finish}.blend`)
+        assert.equal(model.compareWith, `v${version === 1 ? 2 : version - 1}-${finish}-${level}`)
+        if (version >= 4) assert.equal(model.mechanical, true)
+        if (version >= 3) assert.equal(model.cockpit, `v${version}-${finish}-near`)
+      }
+})
+
+test('V5 lowers geometry, renderer calls and download size for each matching V4 car', () => {
+  const { models } = all.find((s) => s.id === 'challenger')
+  for (const m of models.filter((m) => m.version === 5)) {
+    const prev = models.find((p) => p.id === m.compareWith)
+    assert(m.triangles < prev.triangles && m.bytes < prev.bytes, m.id)
+    assert(m.audit.calls > 0 && m.audit.calls < prev.audit.calls, m.id)
+    if (m.images) {
+      assert(m.audit.textureBytes > 0 && m.audit.textureBytes < prev.audit.textureBytes, m.id)
+    } else assert.equal(m.audit.textureBytes, 0)
+  }
+})
+
 test('Evo X Gemini V3–V6 preserve RHD cockpit sockets and V4–V6 mechanical pivots across LODs', () => {
   const models = [
     ['gemini-v3', true, false],

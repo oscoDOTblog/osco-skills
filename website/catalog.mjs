@@ -69,6 +69,8 @@ export function catalog() {
   const allowed = new Set(['third-party.txt'])
   for (const study of studies()) {
     if (!workflows.some((w) => w.id === study.workflow)) throw Error('Unknown workflow in ' + study.id)
+    if (study.frameScale !== undefined && !(Number.isFinite(study.frameScale) && study.frameScale > 0))
+      throw Error('Invalid camera scale in ' + study.id)
     for (const file of study.files) {
       if (!existsSync(new URL('website/public/' + file, root))) throw Error('Missing ' + file)
       allowed.add(file)
@@ -82,6 +84,10 @@ export function catalog() {
       if (m.compareWith !== undefined &&
           (m.compareWith === m.id || !study.models.some((other) => other.id === m.compareWith)))
         throw Error('Unknown comparison for ' + study.id + '/' + m.id)
+      if (m.cockpit !== undefined &&
+          !study.models.some((other) => other.id === m.cockpit && other.branch === m.branch && other.version === m.version &&
+            (other.id.endsWith('-near') || !other.variant)))
+        throw Error('Invalid cockpit target for ' + study.id + '/' + m.id)
       if (m.blend !== undefined &&
           (!/^[a-z0-9-]+[.]blend$/.test(m.blend) ||
             !existsSync(new URL('showcases/' + study.id + '/source/' + m.blend, root))))
