@@ -64,8 +64,8 @@
     {
       "id": "codex",
       "provider": "codex",
-      "model": "Codex",
-      "short": "Blender",
+      "model": "GPT-6.3 Astra",
+      "short": "Astra 6.3",
       "title": "Challenger",
       "cover": "v6-amiya-near"
     }

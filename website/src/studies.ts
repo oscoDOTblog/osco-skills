@@ -95,17 +95,6 @@ export function branchOf(study: Study, model?: Model) {
 }
 export const label = (m: Model) =>
   m.version ? 'V' + m.version + (m.variant ? ' · ' + m.variant.toUpperCase() : '') : m.id.toUpperCase()
-/** Near, Mid or Far. Empty for a model without detail levels. */
-export const level = (m: Model) => m.variant?.match(/(Near|Mid|Far)$/)?.[0] ?? ''
-/** The same car, version and detail level with the other kind of paint. */
-export const twin = (study: Study, model: Model) =>
-  study.models.find(
-    (m) =>
-      m.kind !== model.kind &&
-      m.branch === model.branch &&
-      m.version === model.version &&
-      level(m) === level(model),
-  )
 /** The same version and kind of paint from the other branches, first level only. */
 export const peers = (study: Study, model: Model) =>
   (study.branches ?? [])

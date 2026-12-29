@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowRight } from '@lucide/vue'
-import { kinds, kindNames, level, providers, type Study, type Model } from './studies'
+import { kinds, kindNames, providers, type Study, type Model } from './studies'
+import { level } from './choose.mjs'
 const props = defineProps<{ study: Study; shown: string[] }>()
 const emit = defineEmits<{ open: []; swap: [event: MouseEvent] }>()
 const { study } = props
@@ -53,7 +54,7 @@ function missing(version: number, row: (typeof rows)[number], column: number) {
     :style="{ '--n': columns.length, gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }"
   >
     <div class="root mono">
-      {{ study.label }}<template v-if="solo"> / {{ providers[branches[0].provider] }}</template>
+      {{ study.label }}<template v-if="solo"> / {{ branches[0].short }} / {{ providers[branches[0].provider] }}</template>
     </div>
     <div class="fork"></div>
     <header v-for="c in columns" :key="c.title + c.sub">
