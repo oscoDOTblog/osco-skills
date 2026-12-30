@@ -1,6 +1,12 @@
 # XR opportunity assessment — [date]
 
-Candidate / source scan: [ ] | Original concept working name: [ ]
+Hypothesis ID / source scan / search direction: [ ] | Original concept working name: [ ]
+
+- Quest-first role / actual physical verbs / unmet-need hypothesis: [ ]
+- Quest query log / coverage / competitor source rows / direct overlap: [ ]
+- Roblox back-map (direct vs adjacent; independent titles and controls): [ ]
+- Preferred niche screen result / average windows, coverage, freshness / exception reason: [ ]
+- XR-over-flat differentiation / uncertainty: [ ]
 
 | Gate | Pass / fail / unresolved | Evidence / action |
 | --- | --- | --- |
@@ -27,5 +33,5 @@ Candidate / source scan: [ ] | Original concept working name: [ ]
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
 - Shareable moment (tiebreaker): [ ]
-- Strongest counterargument / cheapest test: [ ]
-- Decision: [shortlist / watchlist / hold / reject]
+- Strongest counterargument / cheapest 72-hour reversible test / stop criterion: [ ]
+- Decision: [shortlist / research priority / watchlist / hold / reject]; gate or overlap blocker: [ ]

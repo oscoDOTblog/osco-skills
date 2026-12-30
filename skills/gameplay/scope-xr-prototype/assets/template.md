@@ -5,6 +5,9 @@
 - Required inputs and unresolved gates: [ ]
 - One environment / loop / verbs / variation: [ ]
 - Reuse, new assets and exclusions: [ ]
+- Quest gap / direct vs adjacent demand / differentiation to test: [ ]
+- First 72 hours (inside days 1–3): greybox action / variation + feedback / review & test: [ ]
+- XR-over-flat comparator / stop criterion / modular DLC variation (no payment integration): [ ]
 
 | Day | Deliverable | Owner / effort | Observable pass criterion |
 | --- | --- | --- | --- |
@@ -22,6 +25,8 @@
 | Loop completion | [ ] | untested | [ ] |
 | Voluntary replay | [ ] | untested | [ ] |
 | Comfort / performance | [ ] | untested | [ ] |
+| XR-over-flat value / distinctness | [ ] | untested | [ ] |
+| Interest in meaningful expansion / reused systems | [ ] | untested | [ ] |
 
 - MVP work breakdown (4–6 week hypothesis): [ ]
 - Vercel review URL / commit / deployment status: [pending; only deploy approved scope]

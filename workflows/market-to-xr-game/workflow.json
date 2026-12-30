@@ -3,11 +3,11 @@
   "title": "Market to XR game",
   "steps": [
     {
-      "title": "Scout market demand",
+      "title": "Scout Quest gaps and back-map demand",
       "skills": [
         "scout-game-trends"
       ],
-      "acceptance": "Every candidate has dated sources, a short sourced gameplay description, explicitly identified missing evidence, and separate durability and momentum evidence."
+      "acceptance": "Each hypothesis has a dated Quest query/competitor log, coverage and a falsifiable physical-loop distinction; each Roblox candidate has a short sourced description, direct or adjacent fit, demand screen, history, missing evidence and separate durability and momentum. Record exceptions to the Quest-first order."
     },
     {
       "title": "Screen and rank",
@@ -36,7 +36,7 @@
         "scope-xr-prototype",
         "stress-test-ai-work"
       ],
-      "acceptance": "The seven-day experiment has measurable checks, explicit unknowns and a continue, revise or kill decision."
+      "acceptance": "The seven-day experiment includes a 72-hour research spike hypothesis, XR-over-flat and replay checks, modular expansion test, explicit unknowns and a continue, revise or kill decision."
     },
     {
       "title": "Build and deploy a Vercel review",
