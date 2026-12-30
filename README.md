@@ -21,7 +21,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 | [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
-| [Market to XR game](workflows/market-to-xr-game/WORKFLOW.md) (draft) | Scout market demand, screen original XR opportunities, plan add-ons and scope a testable prototype. |
+| [Market to XR game](workflows/market-to-xr-game/WORKFLOW.md) (draft) | Scout demand, screen original XR opportunities, plan add-ons and deliver an approved prototype on Vercel for review. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
 
 ## Web styles
@@ -76,7 +76,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
 | [wrap-xr-liveries](skills/xr-art/wrap-xr-liveries/SKILL.md) | Paint a livery onto a car so it runs across the doors, and swap it in the game |
 | [grow-xr-plants](skills/xr-art/grow-xr-plants/SKILL.md) | Grow trees and grass, and fill a scene with thousands of them |
-| [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
+| [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene; finish approved playable prototypes with a Vercel review |
 | [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
 
 ### For one project
@@ -109,7 +109,8 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [web-3d-perf-budget](skills/performance-hosting/web-3d-perf-budget/SKILL.md) | Set speed and size limits, and fix a slow 3D app |
 | [playtest-web-game](skills/performance-hosting/playtest-web-game/SKILL.md) | Let a robot play a game, photograph every place and flag glitches |
-| [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an app online with S3, CloudFront, Cloudflare and GitHub Actions |
+| [deploy-xr-preview](skills/performance-hosting/deploy-xr-preview/SKILL.md) (draft) | Deploy an approved XR prototype to Vercel for iteration and review before AWS |
+| [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an approved app online with S3, CloudFront, Cloudflare and GitHub Actions; defer new prototype hosting until its Vercel review is approved |
 
 ## Store release
 

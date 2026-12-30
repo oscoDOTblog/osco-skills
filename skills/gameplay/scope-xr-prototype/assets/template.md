@@ -12,7 +12,7 @@
 | 2 | Complete loop | [ ] | [ ] |
 | 3 | Feedback and variation | [ ] | [ ] |
 | 4 | Progression stub | [ ] | [ ] |
-| 5 | Headset checks | [ ] | [ ] |
+| 5 | Vercel review deployment and headset checks | [ ] | [ ] |
 | 6 | Naive playtest | [ ] | [ ] |
 | 7 | Review | [ ] | [ ] |
 
@@ -24,4 +24,7 @@
 | Comfort / performance | [ ] | untested | [ ] |
 
 - MVP work breakdown (4–6 week hypothesis): [ ]
+- Vercel review URL / commit / deployment status: [pending; only deploy approved scope]
+- Owner approval of exact preview revision: [pending]
+- AWS production: DEFERRED until preview approval and separate authorization to proceed.
 - Decision / reasons / next action: [ ]

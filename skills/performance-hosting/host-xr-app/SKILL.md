@@ -14,6 +14,10 @@ A project usually has one site for `main` and can add a second for `dev`. They s
 
 `scripts/host.mjs` does all of it. It prints a plan by default, changes nothing without `--apply`, and is safe to run again. Set SKILL to this directory.
 
+## Production handoff gate for new XR prototypes
+
+For new projects following the Vercel-first review workflow, defer AWS hosting until the owner explicitly approves the exact Vercel review revision and authorizes the AWS handoff. Use deploy-xr-preview first; retain the review URL, commit, review evidence and approval. A successful build or merged PR is not approval. Before the gate, do not create resources, configure AWS deploy workflows or change DNS. This is not a requirement to migrate existing AWS-hosted apps or to delay their authorized maintenance.
+
 ## 1. Check the project
 
 - It must build to static files in `dist/` with `npm run build`. The workflow also runs `npm test` if the project has that script.

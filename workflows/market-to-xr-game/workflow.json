@@ -37,6 +37,13 @@
         "stress-test-ai-work"
       ],
       "acceptance": "The seven-day experiment has measurable checks, explicit unknowns and a continue, revise or kill decision."
+    },
+    {
+      "title": "Build and deploy a Vercel review",
+      "skills": [
+        "deploy-xr-preview"
+      ],
+      "acceptance": "An approved implemented prototype has a verified Vercel review URL tied to its revision, with test results and pending device checks; AWS stays deferred until explicit approval of that preview and authorization to proceed. If implementation or preview access is not approved, record pending and do not deploy."
     }
   ]
 }
