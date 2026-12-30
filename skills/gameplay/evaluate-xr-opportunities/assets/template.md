@@ -13,16 +13,19 @@ Candidate / source scan: [ ] | Original concept working name: [ ]
 
 | Dimension | Weight | Score (0–5 or unknown) | Contribution | Evidence / confidence |
 | --- | ---: | --- | ---: | --- |
-| XR interaction | 25 | unknown | — | [ ] |
-| Demand | 15 | unknown | — | [ ] |
+| Evergreen demand | 25 | unknown | — | [history, non-event coverage, direct vs adjacent] |
+| XR interaction | 20 | unknown | — | [ ] |
 | Add-ons | 15 | unknown | — | [ ] |
 | Simplicity | 15 | unknown | — | [ ] |
 | Replayability | 10 | unknown | — | [ ] |
-| Viral content | 10 | unknown | — | [ ] |
+| Recent momentum | 5 | unknown | — | [comparable periods] |
 | Quest opportunity | 5 | unknown | — | [ ] |
-| Standalone | 5 | unknown | — | [ ] |
+| Solo viability and asset reuse | 5 | unknown | — | [ ] |
 
+- Rubric version: evergreen-first v0.2 (do not directly compare old totals).
 - Total / interval / coverage: [ ]
-- Competitors and URLs, checked on: [ ]
+- Evidence durability classification and limitations: [ ]
+- Competitors incl. in development / URLs / checked on: [ ]
+- Shareable moment (tiebreaker): [ ]
 - Strongest counterargument / cheapest test: [ ]
-- Decision: [shortlist / watchlist / reject]
+- Decision: [shortlist / watchlist / hold / reject]

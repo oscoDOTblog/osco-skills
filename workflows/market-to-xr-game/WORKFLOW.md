@@ -1,18 +1,18 @@
 # Market to XR game
 
-Draft v0.2 manual template for finding proven demand, building an original Quest/WebXR concept and planning optional paid add-ons. Default to the hybrid strategy: scout trends, build evergreen IP. Repeat weekly only after evidence collection proves useful; nothing here schedules a scan or authorizes a port, launch, purchase or release.
+Draft v0.3 manual template for finding proven demand, building an original Quest/WebXR concept and planning optional paid add-ons. Default to the hybrid strategy: scout trends, build evergreen IP. Repeat weekly only after evidence collection proves useful; nothing here schedules a scan or authorizes a port, launch, purchase or release.
 
 ## Scout market demand
 
-Capture current charts, source links, observations and a watchlist. Do not mistake popularity for growth or assume audience transfer.
+Scout established games first, emerging trends second, and exploratory niches/faded controls last (roughly 70/20/10 per regular scan). Capture short sourced descriptions for every candidate, date-stamped observations, historical normal-period activity when available, and carry-forward watchlists. Do not mistake popularity or age for growth or assume audience transfer.
 
-**Check** — Every candidate has dated sources, an abstract loop and explicitly identified missing evidence.
+**Check** — Every candidate has dated sources, a short sourced gameplay description, explicitly identified missing evidence, and separate durability and momentum evidence.
 
 ## Screen and rank
 
-Check eligibility, Quest substitutes and the weighted rubric. Keep provisional candidates separate from the verified shortlist.
+Check eligibility, released and in-development Quest substitutes, and the evergreen-first weighted rubric. Keep provisional candidates separate from the verified shortlist. Record rubric version and compare prior games under the new weights rather than comparing incompatible totals.
 
-**Check** — Rights and production gates are separate from the 100-point rubric; incomplete evidence remains provisional.
+**Check** — Rights and production gates remain separate from the 100-point evergreen-first rubric (25 points durable demand, 5 momentum); incomplete evidence stays provisional and material competitor overlap can block a high score.
 
 ## Design an original XR concept
 

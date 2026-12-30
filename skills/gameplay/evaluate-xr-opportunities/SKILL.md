@@ -5,7 +5,7 @@ description: "Screen and rank original XR game opportunities from Roblox or othe
 
 # Evaluate XR Opportunities
 
-Draft v0.1 template. Run manually and revise after a real pilot; do not claim the process is automated or validated.
+Draft v0.2 template. Run manually and revise after a real pilot; do not claim the process is automated or validated.
 
 ## Separate eligibility from appeal
 
@@ -24,18 +24,20 @@ Use scores 0–5: 0 absent, 1 poor, 2 weak, 3 plausible, 4 strong, 5 exceptional
 
 | Dimension | Weight | Anchor for 5 |
 | --- | ---: | --- |
-| XR interaction potential | 25 | Physical input is the core pleasure |
-| Proven demand | 15 | Sustained observed demand and repeat evidence |
+| Evergreen demand | 25 | Recurring meaningful activity across year-spanning evidence windows, including non-event periods, and a durable loop |
+| XR interaction potential | 20 | Physical input is the core pleasure |
 | Add-on potential | 15 | Five meaningful optional expansions that fit the loop |
-| Development simplicity | 15 | Small scope, reusable systems and defensible estimate |
+| Development simplicity | 15 | Small scope, feasible implementation and defensible estimate |
 | Replayability | 10 | Systemic variance, skill growth or procedural goals |
-| Viral content | 10 | Several legible 5-second moments that arise naturally |
+| Recent market momentum | 5 | Strong sustained comparable growth, not a one-day spike |
 | Quest opportunity | 5 | Competitor review shows an unmet need |
-| Standalone viability | 5 | Strong solo loop without matchmaking |
+| Solo viability and asset reuse | 5 | Strong solo loop and verified reusable systems/assets |
+
+Evergreen scoring anchors: 0 no durable demand; 1 new hit/weak evidence or faded; 2 promising short history or indirect weak signals; 3 established family of games but imperfect evidence for this specific loop; 4 strong current demand and historical interest/corroboration across independent titles or periods, but incomplete year-spanning non-event continuity; 5 proven recurring meaningful demand across year-spanning comparable evidence including non-event periods. Unknown when age/history/genre relevance is too uncertain to assess. Age alone, historical peaks, single snapshots and latest holiday events cannot justify a 5. Distinguish direct source history from adjacent genre evidence; cap indirect-only support at 3. Momentum uses comparable recent windows (0 adverse/no demand; 1 weak/declining; 2 stable/limited; 3 modest growth; 4 strong growth; 5 sustained strong growth); use unknown if no comparable metric exists. Shareability is a tiebreaker, not a scored dimension. Solo launch remains a hard gate even if reuse is strong.
 
 Contribution = weight × score / 5. Add known contributions; for unknowns report the possible score range [known total, known total + unknown weight] and coverage (100 minus unknown weight). Never convert unknown into a favorable score or normalize partial evidence to 100. A shortlist requires all gates pass, complete rubric and ≥75; otherwise label provisional/watchlist/reject. Scores and thresholds are decision aids, not probabilities.
 
-Check Quest/Horizon Store, relevant VR marketplaces and current web results for competitors and substitute experiences. Record search date, region, URLs, overlap, strengths, weaknesses, and differentiation. Lack of a result is not proof of an empty market. For current platform behavior use official Meta documentation.
+Check Quest/Horizon Store, relevant VR marketplaces and current web results for competitors and substitute experiences. Record search date, region, URLs, overlap, strengths, weaknesses, and differentiation. Include upcoming games/devlogs, Steam, SideQuest and smaller demos, not merely released Quest listings. If a directly overlapping concept already exists, place it on hold regardless of score until substantive distinctness is demonstrated. Lack of a result is not proof of an empty market. For current platform behavior use official Meta documentation.
 
 Rank qualified candidates by score; separate provisional candidates and rank research priorities with uncertainty. Report strongest counterargument and fastest falsification experiment.
 
