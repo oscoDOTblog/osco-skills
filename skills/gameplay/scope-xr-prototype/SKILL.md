@@ -1,0 +1,21 @@
+---
+name: scope-xr-prototype
+description: "Turn a screened original XR concept into a seven-day vertical-slice plan and four-to-six-week MVP hypothesis with playtest gates, reuse inventory, and stop or continue criteria."
+---
+
+# Scope XR Prototype
+
+Draft v0.1 template. Run manually and revise after a real pilot; do not claim the process is automated or validated.
+
+## Make the smallest falsifiable slice
+
+- Input: candidate assessment, concept brief, add-on hypotheses, project constraints, existing code and rights-cleared assets. For unresolved eligibility gates, schedule evidence checks or reversible spikes only; do not start production without approval.
+- Declare a single testable fun hypothesis, one environment, one repeatable loop, 3–5 physical verbs, a small set of props/NPCs and one variation mechanism. Stub nonessential progression. No payment integration or multiplayer until the solo loop demonstrates value.
+- Map each task to reuse or new implementation and a day: D1 interaction spike, D2 core loop, D3 feedback/variation, D4 progression stub, D5 Quest performance/comfort checks, D6 naive player tests, D7 decision. Adapt sequencing to evidence. Keep a separately estimated 4–6 week MVP plan with explicit non-goals and contingency.
+- Choose targets before testing: unaided first action within 30 seconds, repeat loop completion, voluntary replay after an initial round, post-play fun/comfort feedback, technical performance on intended Quest model, and refutable free-loop/add-on hypotheses. Sample sizes and thresholds are preliminary; avoid overstating small playtests.
+- Use web-3d-live-experience, web-3d-perf-budget and playtest-web-game during implementation. A desktop simulation is not a substitute for headset comfort or performance evidence.
+- Report actual findings, defects, blockers, and the decision: continue, revise, or kill. Only continue after agreed checks pass and unresolved rights/platform gates are settled. Do not create or deploy a production project merely because this template is filled.
+
+## Output
+
+Copy [the report template](assets/template.md) into the project's private research folder, fill it with evidence and explicitly mark unknowns. Do not publish project-specific research, credentials, or unpublished business plans without authorization.

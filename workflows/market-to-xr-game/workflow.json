@@ -1,0 +1,42 @@
+{
+  "id": "market-to-xr-game",
+  "title": "Market to XR game",
+  "steps": [
+    {
+      "title": "Scout market demand",
+      "skills": [
+        "scout-game-trends"
+      ],
+      "acceptance": "Every candidate has dated sources, an abstract loop and explicitly identified missing evidence."
+    },
+    {
+      "title": "Screen and rank",
+      "skills": [
+        "evaluate-xr-opportunities"
+      ],
+      "acceptance": "Rights and production gates are separate from the 100-point rubric; incomplete evidence remains provisional."
+    },
+    {
+      "title": "Design an original XR concept",
+      "skills": [
+        "design-original-xr-game"
+      ],
+      "acceptance": "The concept has a distinct identity, physical verbs, a complete free solo loop and concrete differentiation."
+    },
+    {
+      "title": "Plan optional add-ons",
+      "skills": [
+        "plan-xr-addons"
+      ],
+      "acceptance": "At least five coherent optional products preserve the free loop; current platform and entitlement requirements are identified."
+    },
+    {
+      "title": "Scope and decide",
+      "skills": [
+        "scope-xr-prototype",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "The seven-day experiment has measurable checks, explicit unknowns and a continue, revise or kill decision."
+    }
+  ]
+}
