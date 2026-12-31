@@ -1,6 +1,6 @@
 interface:
   display_name: "Skate History Shorts"
-  short_description: "Turn a skate story into a sourced script and Flow prompts"
+  short_description: "Turn a skate story into a sourced, animated short"
   default_prompt: "Use $skate-history-shorts to make a 50-second episode about the 900."
 policy:
   allow_implicit_invocation: true
