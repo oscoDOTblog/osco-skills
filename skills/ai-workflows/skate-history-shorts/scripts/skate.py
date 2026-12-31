@@ -5,6 +5,7 @@
   bible                         write bible.md from series.json
   new SLUG --format F --title T start an episode
   check EP                      validate script, claims, prompts and pacing
+  providers                     show selected capability handoffs (no provider calls)
   build EP [--audio F | --seconds N]
                                 write native render queue, narration, captions, edit sheet, sources
   prompt EP N                   print the prompt for one shot
@@ -27,6 +28,7 @@ import subprocess
 import sys
 import time
 import native_scene
+import provider_profile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -352,7 +354,19 @@ def plan_signature(ser, ep):
     return hashlib.sha256(json.dumps(relevant,sort_keys=True,ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def profile():
+    try:
+        return provider_profile.read_profile(Path.cwd(), SKILL / "assets/providers.template.json")
+    except ValueError as exc:
+        die(str(exc))
+
+
+def cmd_providers(a):
+    print(json.dumps(provider_profile.handoff_plan(profile(), None), indent=2))
+
+
 def build(ser, ep, folder, total=None):
+    selected = profile()
     times = timings(ser, ep, total)
     ings = ingredient_map(ep)
 
@@ -386,6 +400,7 @@ def build(ser, ep, folder, total=None):
                            "scene":sh.get("scene"),"references":refs})
     save(folder / "render-plan.json", {"episode":ep["id"],"signature":plan_signature(ser,ep),"duration":times[-1][1],"shots":scenes})
     (folder / "visual-plan.md").write_text("\n".join(visual), encoding="utf-8")
+    save(folder / "provider-handoffs.json", provider_profile.handoff_plan(selected, ep["id"]))
 
     (folder / "narration.txt").write_text(
         "\n\n".join(s["narration"] for s in ep["shots"]) + "\n", encoding="utf-8")
@@ -417,6 +432,11 @@ def cmd_init(a):
     (root / "episodes").mkdir(parents=True, exist_ok=True)
     (root / "shared-ingredients").mkdir(exist_ok=True)
     shutil.copy(SKILL / "assets/series.template.json", root / "series.json")
+    if not (root / "providers.json").exists():
+        shutil.copy(SKILL / "assets/providers.template.json", root / "providers.json")
+    usage = root / "provider-usage.csv"
+    if not usage.exists():
+        usage.write_text("episode,role,provider,model,asset_or_claim,input_reference,output_file,rights_or_provenance,review_status,elapsed_seconds,usage_amount,usage_unit,notes\n",encoding="utf-8")
     print(f"created {root}/series.json. Set the host, style and voice before the first episode")
 
 
@@ -630,6 +650,7 @@ def main():
     ep, n = (["ep"], {}), (["n"], {"type": int})
     add("init", cmd_init, (["dir"], {}))
     add("bible", cmd_bible)
+    add("providers", cmd_providers)
     add("new", cmd_new, (["slug"], {}), (["--format"], {"required": True, "choices": FORMATS}),
         (["--title"], {"required": True}))
     add("check", cmd_check, ep)

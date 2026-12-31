@@ -1,13 +1,13 @@
 {
   "id": "skate-short-production",
-  "title": "OpenAI-native skate short production",
+  "title": "Provider-agnostic skate short production",
   "steps": [
     {
       "title": "Set the look",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Original host, art direction, narration voice and versioned reference assets are approved."
+      "acceptance": "Original host, art direction, narration voice, versioned references, and capability routing profile are approved."
     },
     {
       "title": "Pick a story and check the facts",

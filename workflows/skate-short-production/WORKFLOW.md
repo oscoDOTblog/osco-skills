@@ -1,13 +1,11 @@
-# OpenAI-native skate short production
+# Provider-agnostic skate short production
 
-Produce a sourced, captioned 45–55 second vertical short using ChatGPT/Astra for research,
-original art and audio, Codex for native animation and assembly, and local rendering tools.
-No external AI video generation or separate AI service subscription is required.
+Produce a sourced, captioned 45–55 second vertical short through interchangeable research, writing, illustration, narration and animation-authoring capabilities, with deterministic local rendering. Choose providers by role in providers.json, or use the current host, manual work and local tools. No external AI video generation or separate AI service subscription is required.
 
 ## 1. Set the look
 Approve an original host, art style, palette, narration voice and caption style. Version
-shared assets. Use OpenAI image/audio tools when available; local Python, SVG, Blender,
-Three.js and FFmpeg are execution engines, not AI providers.
+shared assets. Review the separate provider profile and handoffs. Local Python, SVG, Blender,
+Three.js and FFmpeg are execution engines, not AI providers. Record actual provider/model and provenance when producing assets; never switch to bypass restrictions.
 
 **Check** — Approved series bible, original character and approved shared asset versions.
 
@@ -39,7 +37,7 @@ vertical master, inspect on a phone, review sources/rights/disclosure and publis
 ## Scale only after the pilot
 Complete and time one short, then build reusable scene primitives and a batch of five. The
 current MVP renders native SVG clips; the full assembly engine, rigged host and controlled
-3D trick library are later phases. Track local render seconds, human review time and asset reuse.
+3D trick library are later phases. Track local render seconds, human review time, asset reuse and provider-specific usage units.
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill skate-history-shorts stress-test-ai-work

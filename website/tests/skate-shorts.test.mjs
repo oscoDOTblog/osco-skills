@@ -120,3 +120,34 @@ test('SVG frame rendering escapes text and changes with progress; video export i
   const log = JSON.parse(readFileSync(join(folder,'episode.json'),'utf8')).shots[0].render_log
   assert.ok(log[0].frames > 0)
 })
+
+test('Provider selection changes handoff routing, not scene data, timeline or native frames', (t) => {
+  const {run,cwd,folder,write} = series(t)
+  write(example())
+  const path = join(cwd,'providers.json')
+  const profile = JSON.parse(readFileSync(path,'utf8'))
+  assert.equal(profile.roles.research.provider,null)
+  assert.equal(run('build','1','--seconds','50').status,0)
+  assert.equal(run('render','1','1','--preview','--width','270').status,0)
+  const plan = readFileSync(join(folder,'render-plan.json'),'utf8')
+  const svg = readFileSync(join(folder,'shot01-preview.svg'),'utf8')
+  profile.roles.research = {mode:'manual',provider:'Example research assistant',model:'Example model A'}
+  profile.roles.narration = {mode:'local',provider:'User recording',model:null}
+  writeFileSync(path,JSON.stringify(profile))
+  assert.equal(run('build','1','--seconds','50').status,0)
+  assert.equal(run('render','1','1','--preview','--width','270').status,0)
+  assert.equal(readFileSync(join(folder,'render-plan.json'),'utf8'),plan)
+  assert.equal(readFileSync(join(folder,'shot01-preview.svg'),'utf8'),svg)
+  const handoff = JSON.parse(readFileSync(join(folder,'provider-handoffs.json'),'utf8'))
+  assert.equal(handoff.execution,'handoff_only')
+  assert.equal(handoff.roles.find(x=>x.role==='research').selection.provider,'Example research assistant')
+  assert.equal(handoff.roles.find(x=>x.role==='narration').selection.provider,'User recording')
+  assert.equal(run('providers').status,0)
+  profile.roles.research.mode='api'
+  writeFileSync(path,JSON.stringify(profile))
+  assert.match(run('providers').stderr,/mode must be one of/)
+  assert.notEqual(run('build','1').status,0)
+  rmSync(path)
+  assert.equal(run('providers').status,0) // old series without profile uses neutral defaults
+  assert.equal(run('build','1','--seconds','50').status,0)
+})

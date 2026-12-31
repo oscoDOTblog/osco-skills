@@ -123,7 +123,7 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Take an XR game idea to a playable MVP with little input, checked stage by stage |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
-| [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced script, native animation plan, reusable rendered clips and captions |
+| [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Provider-agnostic sourced scripts, native animation plans, reusable rendered clips and captions |
 
 ## Adding or moving a skill
 

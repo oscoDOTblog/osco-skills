@@ -1,11 +1,12 @@
-# OpenAI-native animation production
+# Provider-agnostic native animation production
 
 ## Architecture
-- **ChatGPT/Astra:** source research, skeptical claim review, script and art direction.
-- **OpenAI ImageGen:** original host turnaround, editorial illustrations and textures; one approved asset reused across episodes. Never use an external generator by default.
-- **OpenAI Sound / speech:** authorized consistent narration, original effects, original instrumental background where needed. Use the applicable skill, keep dry speech separate, mix in post.
-- **Codex:** scene data, reusable motion primitives, native render queue, assets, captions and checks.
-- **Local execution:** Python/SVG and FFmpeg first, Blender or Three.js when complex 3D earns its cost. No separate AI service subscription or API is required. ChatGPT's available tools and usage allowances may vary; local rendering still takes compute and storage.
+- **Research and writing capabilities:** source research, skeptical claim review, script and art direction.
+- **Illustration capability:** original host turnaround, editorial illustrations and textures; one approved asset reused across episodes.
+- **Speech/audio capabilities:** authorized consistent narration, original effects and original/rights-cleared soundtrack. Keep dry speech separate and mix in post. Use the active host's music policy and authorized tools; no automatic provider substitution.
+- **Animation authoring capability:** scene data, reusable motion primitives, native render queue, assets, captions and checks.
+- **Local execution:** Python/SVG and FFmpeg first, Blender or Three.js when complex 3D earns its cost. No separate AI service subscription or paid API is required.
+- **Provider selection:** edit the separate `providers.json` profile and read `references/provider-routing.md`; the renderer never reads provider selections.
 
 ## Native templates v1
 `scripts/native_scene.py` is an actual deterministic frame renderer, not a generative video wrapper. It creates original editorial SVG frames and optionally encodes them through FFmpeg. Shapes are abstractions, not evidence or exact trick mechanics.
