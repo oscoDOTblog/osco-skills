@@ -1,0 +1,42 @@
+{
+  "id": "skate-short-production",
+  "title": "Skate short production",
+  "steps": [
+    {
+      "title": "Set the look",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "The original host, style and versioned reference assets are approved."
+    },
+    {
+      "title": "Pick a story and check the facts",
+      "skills": [
+        "skate-history-shorts",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "Each claim is marked verified, attributed or disputed, and has a working source link."
+    },
+    {
+      "title": "Write the script and shot list",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "skate.py check reports no errors; the user approves the narration and hybrid shot routes."
+    },
+    {
+      "title": "Produce and approve visuals",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "Each shot has an explicitly approved take; actual credits and retries are logged; continuity, period and mechanics pass review."
+    },
+    {
+      "title": "Edit and publish",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "Captions match actual speech, sources and media rights are recorded, and final review and disclosure are complete."
+    }
+  ]
+}

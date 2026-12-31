@@ -1,0 +1,30 @@
+{
+  "name": "My skate history series",
+  "style": "Handmade paper-cutout stop-motion, layered construction paper with visible torn edges and soft shadows, slightly jerky frame rate",
+  "palette": "sun-faded orange, dusty teal, cream and asphalt grey",
+  "host": {
+    "ingredient_id": "host",
+    "name": "Dewey",
+    "description": "an old paper-cutout pelican with a scuffed beak, a faded red windbreaker, mismatched knee pads and a chipped wooden skateboard under one wing"
+  },
+  "voice": "Dry, warm, a bit skeptical. An old local who was there and checks his facts anyway.",
+  "always_end_prompts_with": "No speech, no music, no on-screen text, no logos.",
+  "aspect_ratio": "9:16",
+  "words_per_second": 2.6,
+  "runtime_seconds": [
+    45,
+    55
+  ],
+  "shots_per_episode": [
+    6,
+    8
+  ],
+  "approved": false,
+  "production": {
+    "hero_shots": 3,
+    "max_attempts": 2,
+    "credits_per_attempt": null,
+    "episode_credit_cap": null,
+    "batch_credit_cap": null
+  }
+}
