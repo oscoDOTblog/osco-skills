@@ -11,7 +11,7 @@
   "later": [],
   "look": "",
   "limits": { "attempts": 3, "hours": 6 },
-  "allow": { "push": false, "deployTo": "", "paidAssets": "none", "extraAgents": false },
+  "allow": { "push": false, "testSite": "", "paidAssets": "none", "extraAgents": false },
   "smoke": "npm run runtime -- smoke node",
   "stages": [
     { "id": "base", "goal": "The untouched starter runs, builds and enters XR.", "checks": ["npm run typecheck", "npm run build", "smoke:boot"] },

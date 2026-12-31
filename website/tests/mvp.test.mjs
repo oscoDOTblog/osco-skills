@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,8 +10,9 @@ const script = fileURLToPath(new URL('../../skills/ai-workflows/build-xr-mvp/scr
 function project(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'mvp-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const env = { ...process.env }
   const run = (cmd, ...args) => {
-    const r = spawnSync(cmd, args, { cwd, encoding: 'utf8' })
+    const r = spawnSync(cmd, args, { cwd, env, encoding: 'utf8' })
     return { code: r.status, out: r.stdout + r.stderr }
   }
   const mvp = (...args) => run(process.execPath, script, ...args)
@@ -27,7 +28,7 @@ function project(t) {
   run('git', 'init', '-q')
   mkdirSync(join(cwd, 'scripts'))
   assert.equal(mvp('init').code, 0)
-  return { mvp, write, commit, smoke, edit }
+  return { cwd, env, run, mvp, write, commit, smoke, edit }
 }
 const fill = (brief) => Object.assign(brief, {
   title: 'T', pitch: 'p', fun: 'f', look: 'l', loop: ['a', 'b', 'c'], smoke: 'node', cuts: ['extra'],
@@ -84,4 +85,91 @@ test('Three failed tries stop the agent, and only agreed must-haves can be cut',
   assert.equal(p.mvp('cut', 'main', 'no').code, 2)
   assert.equal(p.mvp('cut', 'extra', 'too', 'slow').code, 0)
   assert.equal(p.mvp('check').code, 0)
+})
+
+// Stands in for Vercel: npx answers like `vercel@69`, and a small server is the public site.
+const fakeNpx = `#!/usr/bin/env node
+const { cpSync, existsSync, mkdirSync, appendFileSync } = require('node:fs'), args = process.argv.slice(2).join(' ')
+appendFileSync('calls.txt', args + '\\n')
+const say = (o, code = 0) => { console[o.reason === 'login_required' ? 'error' : 'log'](JSON.stringify(o)); process.exit(code) }
+if (/project inspect/.test(args)) existsSync('exists') ? say({ name: 'my-game' }) : say({ reason: process.env.REASON || 'project_not_found' }, 1)
+if (/project create/.test(args)) say({})
+if (/deploy/.test(args)) { mkdirSync('live', { recursive: true }); cpSync('dist', 'live', { recursive: true }); say({ deployment: { productionUrl: process.env.SITE } }) }
+`
+const server = `const { createServer } = require('node:http'), { existsSync, readFileSync } = require('node:fs')
+createServer((q, r) => { const f = 'live' + (q.url === '/' ? '/index.html' : q.url)
+  if (existsSync('login')) { r.writeHead(302, { location: 'https://vercel.com/sso-api' }); return r.end() }
+  existsSync(f) ? r.end(readFileSync(f)) : (r.writeHead(404), r.end()) }).listen(0, '127.0.0.1', function () { console.log(this.address().port) })`
+test('Only a passed stage goes online, on a new project, and every file is compared', async (t) => {
+  const p = project(t)
+  p.edit((b) => { fill(b); b.allow.testSite = 'my-team/my-game' })
+  mkdirSync(join(p.cwd, 'bin'))
+  p.write('bin/npx', fakeNpx)
+  chmodSync(join(p.cwd, 'bin/npx'), 0o755)
+  p.write('.gitignore', 'bin\nlive\ndist\ncalls.txt\nexists\nlogin\n')
+  p.write('package.json', JSON.stringify({ scripts: { build: `node -e "const f=require('fs');f.mkdirSync('dist/a',{recursive:true});f.writeFileSync('dist/index.html','hi');f.writeFileSync('dist/a/b.bin','x')"` } }))
+  const site = spawn(process.execPath, ['-e', server], { cwd: p.cwd })
+  t.after(() => site.kill())
+  const port = await new Promise((done) => site.stdout.once('data', (d) => done(String(d).trim())))
+  Object.assign(p.env, { SITE: `http://127.0.0.1:${port}`, PATH: `${join(p.cwd, 'bin')}:${process.env.PATH}` })
+  p.mvp('approve', 'Sam')
+  p.smoke('loop', 'pass')
+  p.commit()
+
+  p.write('exists', '')
+  assert.match(p.mvp('site').out, /already has a project/)
+  rmSync(join(p.cwd, 'exists'))
+  p.env.REASON = 'something_else'
+  assert.equal(p.mvp('site').code, 2, 'an unclear answer creates nothing')
+  p.env.REASON = 'login_required'
+  assert.match(p.mvp('site').out, /The user runs/)
+  delete p.env.REASON
+  assert.doesNotMatch(readFileSync(join(p.cwd, 'calls.txt'), 'utf8'), /create/)
+  assert.equal(p.mvp('site').code, 0)
+
+  assert.equal(p.mvp('publish').code, 2, 'nothing has passed')
+  assert.equal(p.mvp('check').code, 0)
+  assert.match(p.mvp('next').out, /First run: publish/)
+  p.write('later.txt', 'x')
+  p.commit()
+  assert.match(p.mvp('publish').out, /Only tested versions go online/)
+  rmSync(join(p.cwd, 'later.txt'))
+  p.commit()
+  p.write('login', '')
+  assert.match(p.mvp('publish').out, /asks for a login[^]*Attempt 1 of 3/)
+  rmSync(join(p.cwd, 'login'))
+  const done = p.mvp('publish')
+  assert.equal(done.code, 0, done.out)
+  assert.match(done.out, /All 2 files match/)
+  assert.match(readFileSync(join(p.cwd, 'calls.txt'), 'utf8'), /deploy --cwd dist --project my-game --prod .*--scope my-team/)
+  assert.match(p.mvp('next').out, /Online: http/)
+  p.mvp('report')
+  assert.match(readFileSync(join(p.cwd, 'mvp/REPORT.md'), 'utf8'), /Open http:\/\/127/)
+})
+test('With a git site, publish pushes the passed version and waits for a look at it', (t) => {
+  const p = project(t)
+  p.edit((b) => { fill(b); b.allow.testSite = 'my-game' })
+  p.mvp('approve', 'Sam')
+  p.smoke('loop', 'pass')
+  p.commit()
+  assert.match(p.mvp('site', 'git').out, /does not allow "push"/)
+  p.edit((b) => { b.allow.push = true })
+  p.mvp('approve', 'Sam')
+  assert.match(p.mvp('site', 'git').out, /no GitHub repository/)
+  p.run('git', 'init', '-q', '--bare', 'remote')
+  p.write('.gitignore', 'remote\n')
+  p.commit()
+  p.run('git', 'remote', 'add', 'origin', join(p.cwd, 'remote'))
+  assert.equal(p.mvp('site', 'git').code, 0)
+  assert.equal(p.mvp('online', 'https://my-game.vercel.app').code, 2, 'nothing was pushed')
+  p.mvp('check')
+  assert.equal(p.mvp('publish').code, 0)
+  assert.equal(p.run('git', '-C', 'remote', 'rev-parse', 'main').out, p.run('git', 'rev-parse', 'HEAD').out)
+  assert.match(p.mvp('next').out, /run: online/)
+  assert.equal(p.mvp('online', 'my-game').code, 2)
+  assert.equal(p.mvp('online', 'https://my-game.vercel.app').code, 0)
+  assert.match(p.mvp('next').out, /Online: https:\/\/my-game/)
+  p.write('later.txt', 'x')
+  p.commit()
+  assert.match(p.mvp('publish').out, /Only tested versions go online/)
 })
