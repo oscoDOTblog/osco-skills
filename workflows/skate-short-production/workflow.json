@@ -7,7 +7,7 @@
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Original host, art direction, narration voice, versioned references, and capability routing profile are approved."
+      "acceptance": "The host and default style are approved, each role has someone or something assigned, and nothing shows a real person, logo or borrowed character."
     },
     {
       "title": "Pick a story and check the facts",
@@ -15,28 +15,28 @@
         "skate-history-shorts",
         "stress-test-ai-work"
       ],
-      "acceptance": "Each claim is marked verified, attributed or disputed, and has a working source link."
+      "acceptance": "Each claim is marked verified, attributed or disputed, and its source was opened and supports it."
     },
     {
-      "title": "Script, voice and native plan",
+      "title": "Write the script and shot list",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "skate.py check has no errors; narration and native scene plan are approved."
+      "acceptance": "`skate.py check` reports no errors and the user has approved the narration and shot list."
     },
     {
-      "title": "Render and approve visuals",
+      "title": "Record the voice and draw the scenes",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Native or locally authored media are rendered, filed and explicitly approved; continuity, period and mechanics pass review."
+      "acceptance": "Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has chosen the style."
     },
     {
-      "title": "Edit and publish",
+      "title": "Render and publish",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Captions match speech; original/licensed sound and visual rights are confirmed; final human review and disclosure are complete."
+      "acceptance": "The user has watched the finished film, captions match the voice, media rights are recorded and the AI disclosure question is answered for this video."
     }
   ]
 }

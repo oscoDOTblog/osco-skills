@@ -29,13 +29,22 @@ export function until(name, read, test, seconds = 8) {
   check(name, false, value);
 }
 
+const page = () => cli('browser', 'run', 'scripts/xr.mjs').result;
 /** What the game says about itself: the plain object that globalThis.__mvp() returns in the dev build. */
-export const state = () => cli('browser', 'run', 'scripts/xr.mjs').result;
-export default async function read({ page, frame }) {
-  const value = await (frame ?? page).evaluate(() => globalThis.__mvp?.());
+export function state() {
+  const { value } = page();
   if (!value) throw Error('The game has no globalThis.__mvp() yet');
   return value;
 }
+/** The page needs a button that starts XR. The headset browser's own toolbar option is easy to miss. Call it before enter(). */
+export function hasEnterButton() {
+  call('browser', 'reload');
+  until('the page has an Enter button', () => page().buttons, b => b.some(text => /enter (vr|ar|mr|xr)/i.test(text)), 60);
+}
+export default ({ page, frame }) => (frame ?? page).evaluate(() => ({
+  value: globalThis.__mvp?.(),
+  buttons: [...document.querySelectorAll('button')].filter(b => !b.disabled && b.checkVisibility()).map(b => b.textContent.trim()),
+}));
 
 let loadedAt = 0;
 /** Loads the game fresh and enters XR. `mode` is "controller" or "hand". */

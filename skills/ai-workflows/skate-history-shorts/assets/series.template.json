@@ -1,15 +1,18 @@
 {
   "name": "My skate history series",
-  "style": "Original animated skate-zine: bold editorial shapes, paper texture, layered cutout-style motion and restrained camera moves.",
+  "style": "paper-cutout",
+  "look": "Original skate-zine: bold editorial shapes, paper texture, layered cutout motion and restrained camera moves",
   "palette": "sun-faded orange, dusty teal, cream and asphalt grey",
+  "approved": false,
   "host": {
-    "ingredient_id": "host",
     "name": "Dewey",
-    "description": "an old paper-cutout pelican with a scuffed beak, a faded red windbreaker, mismatched knee pads and a chipped wooden skateboard under one wing"
+    "description": "an old pelican with a scuffed beak, a faded red windbreaker, mismatched knee pads and a chipped wooden skateboard under one wing"
   },
   "voice": "Dry, warm, a bit skeptical. An old local who was there and checks his facts anyway.",
-  "always_end_prompts_with": "No speech, no music, no on-screen text, no logos.",
-  "aspect_ratio": "9:16",
+  "voice_model": {
+    "name": "am_michael",
+    "speed": 0.98
+  },
   "words_per_second": 2.6,
   "runtime_seconds": [
     45,
@@ -19,7 +22,6 @@
     6,
     8
   ],
-  "approved": false,
   "native_palette": {
     "paper": "#F2E7D1",
     "ink": "#22282A",

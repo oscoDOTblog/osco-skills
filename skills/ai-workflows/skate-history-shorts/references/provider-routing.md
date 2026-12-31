@@ -34,34 +34,31 @@ the handoff plan but not the scene schema, approved original assets, timeline or
 Voice and style lock still matter; changing an audio or illustration provider may require
 matching references, fresh consent and human approval.
 
-## Capability contracts
+## What each role hands over
 
-| Role | Input | Output |
+| Role | Gets | Returns |
 |---|---|---|
-| research | topic and series bible | claim ledger with direct sources |
-| fact_check | claims + source URLs | verified/attributed/disputed/cut verdict and corrected wording |
-| scripting | verified claims | episode.json narration, beats and visual intent |
-| illustration | asset brief and approved references | versioned original PNG/SVG or user-provided media |
-| narration | approved narration.txt and voice profile | clean voiceover.wav + measured duration |
-| sound | sound brief and approved timeline | separately recorded original or rights-cleared WAV stems |
-| animation_authoring | render-plan.json, visual brief, approved assets | native scene code/rig or rendered clips |
-| quality_review | draft media, sources and captions | explicit approval or corrections |
+| research | Topic and series bible | Claims with direct sources |
+| fact_check | Claims and source links | A verdict and corrected wording for each |
+| scripting | Verified claims | Narration, shots and visual intent in `episode.json` |
+| illustration | `asset-briefs.md` and approved references | Numbered original PNG or SVG files, or the user's own |
+| narration | Approved `narration.txt` and voice direction | One recording per shot, `01.wav`, `02.wav` and so on |
+| sound | Shot timing and the sound notes | Cues in `scenes.js`, or separate original or licensed tracks |
+| animation_authoring | `render-plan.json`, `visual-plan.md` and references | `scenes.js`, a template, or takes to file |
+| quality_review | Finished film, sources and captions | Approval or corrections |
 
-`skate.py build` emits `provider-handoffs.json` with the chosen role labels and expected handoffs.
-The `render-plan.json` contains no provider profile. `skate.py render` uses only native scenes
-and timing, independently of the profile. The helper makes no network/provider calls.
+`skate.py build` writes these choices to `provider-handoffs.json`. `render-plan.json` has no provider in it, and changing
+`providers.json` never changes a frame. The one place a choice is enforced is `film.py voice`: when narration is given to a person or a
+named tool other than Kokoro, it asks for their recordings instead of using the built-in voice.
 
-## Provenance and review
-Use `provider-usage.csv` (created by init; for older series create from the same header in the
-script) to record actual provider/model, role, claim/asset ID, input, output, rights/provenance,
-review status, elapsed seconds, usage amount and unit. Treat token counts, video credits,
-human time and local compute as separate quantities. Never commit credentials, private
-voice samples or unnecessary sensitive data. Maintain license/permission evidence, version
-approved files, and human review before publishing.
+If someone sends one voiceover file for the whole episode, `skate.py build 002 --audio voiceover.wav` fits the captions to its length for
+editing elsewhere. To use it in the film, split it into one file per shot.
 
-For narration/audio: use authorized, consented voices, original or user-provided/rights-cleared
-material; no imitation of a protected composition. In ChatGPT use its authorized Sound tool
-by default for original music. A specific third-party music model is only used when explicitly
-requested for that task; do not suggest alternate generators as a workaround. Keep speech
-separate from music and SFX and review the final mix. The routing abstraction does not override
-the host's safety, rights, pricing or disclosure rules.
+## Records and review
+`provider-usage.csv` records who or what made each asset, its rights, its review status and what it used. `film.py voice` adds its own
+row; add the rest by hand or as you work. Treat tokens, video credits, human time and local render time as different things.
+Never commit keys, private voice samples or personal data you do not need.
+
+Use only voices whose owner agreed, and only original, user-provided or licensed audio. The included effects and music are computed on
+this computer. If the user asks for a certain music service, use that one, and do not suggest another to get around its limits. This file
+does not override any provider's rules on safety, rights, price or disclosure.

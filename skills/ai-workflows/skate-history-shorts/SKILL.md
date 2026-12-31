@@ -1,124 +1,180 @@
 ---
 name: skate-history-shorts
-description: Produce researched, fact-checked 45–55 second skateboarding history shorts in a provider-agnostic workflow using research, original illustrations and audio, deterministic code-based animation, reusable 3D assets and captions. Use for skate history episodes, animation storyboards, native renders, shorts and batch production, including adjacent surf, snowboard, BMX or arcade history.
+description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants to try another animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
 ---
 
-# Provider-agnostic skate history studio
+# Skate history shorts
 
-Build reusable animation infrastructure instead of generating individual video clips with external AI services. Keep the production stages, episode manifest, source ledger, original assets and deterministic renderer independent of any assistant or model vendor. Providers are selected by capability in `providers.json`; the active host's authorized tools or human/local work are the defaults. Explicit provider choices must be respected; if unavailable, explain the blocker or ask before changing the selection. Never switch providers to bypass a refusal. Python, FFmpeg, Blender and Three.js are local execution runtimes; no separate AI subscription or paid API is required.
+Turns one topic into a finished short. The included animation is drawn in code on the user's computer, so there are no
+video credits, the host always looks the same, and one episode can be rendered in any style. No step depends on a
+particular AI provider.
 
-`episode.json` is the source of truth for content; `providers.json` is a separate routing profile, not a scene parameter and never a secret store. Read `references/native-production.md` for scene templates and roadmap, and `references/provider-routing.md` for capability contracts and profile selection.
-
-## 1. Setup and lock the visual system
-
-From a new series folder (Python 3.9+; FFmpeg with librsvg is optional for video export):
-
-```bash
-python3 SKILL/scripts/skate.py init my-series
-cd my-series
-python3 SKILL/scripts/skate.py bible
-python3 SKILL/scripts/skate.py providers
-```
-
-Choose an original host, skate-zine art direction, palette, narrator and caption style. The existing pelican host is a placeholder, not an approved character. Use original, authorized illustration tools or hand-authored art when needed; preserve versioned references and source files. Set `series.json: approved` only after the user approves the series identity. If generating narration, use a selected authorized speech workflow, audition/approve a voice as required and keep a consistent authorized voice. For original sound and music use the active host's allowed audio workflow (in ChatGPT, Sound by default for original music); accept user-provided or rights-cleared assets when appropriate. Use a third-party music model only when the user explicitly requests that specific model for the task. Keep narration separate and mix afterward. Never recreate a protected song or imitate an identifiable skater's voice.
-
-## 2. Select and research
-
-Select a distinct story from `references/topics.md` or a new evergreen topic, and a format from `references/story-formats.md`. Research using available source tools and the selected research role. Start with one pilot, then five distinct stories. Run `skate.py status` first to avoid repetitive angles. Set a shared `batch_id` for a batch.
-
-```bash
-python3 SKILL/scripts/skate.py new dry-pools --format myth-check --title "Did a drought invent pool skating?"
-```
-
-Fill `claims` with what the script actually says. Retain source URLs, excerpts/paraphrases, dates and qualifications. Open the sources rather than relying on model agreement.
-
-| Status | Meaning |
+| File | Holds |
 |---|---|
-| verified | Two independent sources directly support the claim |
-| attributed | One strong source; say who says it |
-| disputed | Good sources conflict; acknowledge the dispute |
-| cut | Not supported; leave out |
+| `episode.json` | The facts, script and shots |
+| `scenes.js` | The drawing for each shot |
+| `providers.json` | Who does the research, writing, voice, art and review. It never changes the picture and never holds a key |
 
-Use a separate skeptical research pass (or the stress-test-ai-work skill) to independently open sources and verify invention credits, dates and causal claims. A second model response is not independent evidence. Source domains are only a heuristic; determine genuine independence. Research links do not confer rights to media.
+Everything else is generated, so fix mistakes in those files and rebuild.
 
-## 3. Script and animation plan
+## Setup (once per series)
 
-Write 6–8 distinct beats timed for about 45–55 seconds, a hook around two seconds, one original insight, and claim IDs per fact-bearing line. Plan each shot using a route:
+`SKILL` means this skill's folder. Run commands from the user's series folder.
 
-| Route | Use |
+```bash
+python3 SKILL/scripts/skate.py init my-series && cd my-series
+python3 SKILL/scripts/skate.py example          # a finished episode to look at
+python3 SKILL/scripts/film.py sheet             # the cast, as reference sheets
+python3 SKILL/scripts/film.py styles 001        # the example in every style
+```
+
+`skate.py` needs only Python 3.9+. `film.py` also needs ffmpeg, Chrome, and
+`pip install playwright numpy pillow`. For the narrator, see `references/animation-guide.md`.
+
+`providers.json` starts neutral: use the tools you have, and the user for the final review. If the user wants a certain
+assistant, person or tool for a role, set it there and keep to it. When a named choice is not available, say so and
+ask before using another. Never switch providers to get around a refusal. Details are in `references/provider-routing.md`.
+
+Settle the host and default style with the user before the first real episode. Dewey the pelican in `cast.js` is an
+example: change him, or replace him with their own character. Set `approved: true` in `series.json` only
+once they agree. `skate.py bible` writes the result to `bible.md`.
+
+## Make an episode
+
+Work through the stages in order. Stop for the user at the two marked points: a wrong fact or a weak
+script is cheap to fix before the scenes are drawn, and slow after.
+
+### 1. Pick the topic and format
+If the user has no topic, offer choices from `references/topics.md` (10 researched topics with view
+evidence, starting facts and known disputes). Choose a format from `references/story-formats.md`.
+Run `skate.py status` first, and vary the story and structure from the last episode, not just the wording or the
+style. YouTube judges repetition by story.
+
+```bash
+python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "He landed it after the clock ran out"
+```
+
+### 2. Research
+Search the web. Fill `claims` in the episode file with only what the script will say. The facts in
+`topics.md` are leads to confirm, not finished research. Give each claim a status:
+
+| Status | Means | In the narration |
+|---|---|---|
+| `verified` | Two or more independent sources agree | State it plainly |
+| `attributed` | One strong source | Name who says so |
+| `disputed` | Good sources conflict | Say that accounts differ, or use wording true under all of them |
+| `cut` | Could not be supported | Leave it out |
+
+Open each source and find the sentence that supports the claim. A search snippet is not enough: in the
+example episode, a photo that seemed to prove an empty pool in 1976 never said the pool was empty.
+Independent means they did not copy each other. A press release and five articles rewriting it are one
+source, and a second model agreeing is not a source. A conflict is usually good material rather than a problem.
+
+### 3. Script and shot list
+Write 6-8 shots into `shots`, following `references/story-formats.md`. Each needs one narration line, one clear
+action, a camera, a setting, a sound and the ids of its claims. The first sentence has to land in about two
+seconds. Pick a `route` for each:
+
+| Route | Use for |
 |---|---|
-| motion-2d | Programmatic original animated titles, maps, cutouts, character scenes |
-| diagram | Precise visual explanation, comparison, timeline or board anatomy |
-| still | Original approved illustration, animated by local camera motion or editorial cuts |
-| controlled-3d | Reusable Blender/Three.js rig, skateboard, location or mechanically accurate trick |
-| archive | Optional rights-cleared source, never essential to an episode |
+| `motion-2d` | The host, or a moment with movement |
+| `still` | A mood or an object that slowly changes |
+| `diagram` | Numbers, dates, maps and comparisons |
+| `controlled-3d` | Board movement that has to look right; see `film/bowl.js` |
+| `archive` | A photo the user has the right to use. Put it in `media/` and fill in `media_credit` |
 
-Prefer 2D first; build 3D only when it adds explanatory or visual value. Use built-in `scene.template` for simple scenes or specify an original custom scene for complex ones. For local reusable asset paths use `shared_file` and versioned filenames. Verify and approve the exact files; do not overwrite approved versions. Any legacy `video` route must be explicitly replanned, not silently treated as a native render.
+For a plain title, comparison, timeline, board or pool diagram, add a `scene` template instead of drawing it by hand. The
+fields are in `references/native-production.md`. If a shot needs original art made elsewhere, describe it under
+`ingredients`, and `build` puts it in `asset-briefs.md`.
 
-```bash
-python3 SKILL/scripts/skate.py check 001
-```
-
-Fix errors. Review warnings and claim accuracy. Show the script, timing and visual plan to the user; set `script_approved: true` only after approval.
-
-## 4. Voice and scene build
-
-Create clean narration through the selected speech capability or use the user's recording. Confirm actual voiceover duration before rendering. Use illustration tools for missing original art only; create/edit deterministic visuals locally where possible. Record provider/model, input, output, provenance, usage units and review status in provider-usage.csv. Build writes provider-handoffs.json separately from the render plan; the helper does not call providers.
+Use contractions and short sentences. Each episode needs one thing viewers will not get from the top
+search result. `show_as` swaps spoken numbers for digits in captions, such as "seventy-six" for "’76".
 
 ```bash
-python3 SKILL/scripts/skate.py build 001 --audio episodes/001-dry-pools/voiceover.wav
-# Or use measured duration if ffprobe is unavailable:
-python3 SKILL/scripts/skate.py build 001 --seconds 50
+python3 SKILL/scripts/skate.py check 002
 ```
 
-| Output | Purpose |
-|---|---|
-| provider-handoffs.json | Capability routing, expected inputs/outputs and approval gates (planning only) |
-| asset-briefs.md | Original illustration/ref creation and reuse instructions |
-| visual-plan.md | All shots, routes and briefs |
-| render-plan.json | Structured start/end times and scene parameters |
-| render-queue.csv | Native/external-local renderer, status and duration per shot |
-| narration.txt, captions.srt | Voiceover and draft captions |
-| edit-sheet.csv, sources.md | Approved takes, edit timing and source credits |
+Fix every error. Weigh each warning, and tell the user about any you leave in place.
 
-Caption times are estimates by word count; sync every caption against spoken narration. Run a preview for the shot's template, iterate the scene parameters and lock the result.
+**Stop here:** show the narration, the runtime and the claims with their sources. Set
+`script_approved: true` only when the user approves.
 
-## 5. Render and approve
+### 4. Voice first
+```bash
+python3 SKILL/scripts/film.py voice 002                          # built-in narrator
+python3 SKILL/scripts/film.py voice 002 --recordings ~/my-takes  # the user's own: 01.wav, 02.wav, one per shot
+```
+
+This measures when each line is spoken, and pictures, captions and sound all follow it. The user's own voice makes
+the video more clearly theirs. If `providers.json` gives narration to a person or another tool, only `--recordings` works.
+Use a voice only with its owner's permission. Say that you cannot hear the result, and ask them to listen.
+
+### 5. Draw the scenes
+Read `references/animation-guide.md`, then write `scenes.js`. `assets/example/scenes.js` is a complete episode.
+Each shot comes from the first of these that exists: its approved take, its scene, its template, or a card with its brief.
+So there is something to watch from the start.
 
 ```bash
-python3 SKILL/scripts/skate.py render 001 1 --preview --width 540
-python3 SKILL/scripts/skate.py ready 001 1
-python3 SKILL/scripts/skate.py render 001 1 --width 1080 --fps 30
-python3 SKILL/scripts/skate.py file 001 1 episodes/001-dry-pools/shot01-native.mp4
-python3 SKILL/scripts/skate.py approve 001 1 1
+python3 SKILL/scripts/film.py frames 002               # one frame from each shot
+python3 SKILL/scripts/film.py frames 002 --at 3.2 4.1  # chosen moments, in seconds
+python3 SKILL/scripts/film.py styles 002 --shots 1 4   # those shots in every style
 ```
 
-`render --preview` produces an SVG without external dependencies. Native video export requires
-FFmpeg including librsvg and libx264. For scenes without a built-in template, author local native
-code or a rig/render using the visual plan, file the resulting media and approve its take. No
-generative-video provider or calls are part of this workflow. Review render candidates before
-approval; the edit sheet contains only explicitly selected takes. Keep old take history.
-The render command records elapsed render time; no external AI video credits are needed. Any optional provider usage is tracked separately.
+Look at the sheets and fix what you see: covered faces, text past its card, anything important under the captions
+(centre 1452) or below 1540, where YouTube puts its buttons. Check the busiest moment of each shot, not only the
+default frame.
 
-Review the correct era, board anatomy, exact skating motion, continuity, mobile legibility and
-rights. Do not present generated drawings as archival evidence, create invented quotations or
-replicate identifiable living people in prompts. If precise 3D mechanics aren't available, use
-a verified diagram instead of an inaccurate animation. Avoid dangerous stunt instruction.
+To use a Blender render, clip or illustration for a shot, file it, look at it with the user, then approve the take they choose.
+Filing never selects a take by itself.
 
-## 6. Edit, publish and learn
+```bash
+python3 SKILL/scripts/skate.py file 002 3 ~/ollie.mp4   # becomes take 1 of shot 3
+python3 SKILL/scripts/skate.py approve 002 3 1          # 0 goes back to the drawn version
+```
 
-Assemble approved clips against the measured narration, add timed captions and separate
-original soundtrack/effects where appropriate. FFmpeg/local editing can handle deterministic
-concatenation and mixing; final creative review is required. The starter renderer exports
-individual native video clips; complete automatic episode assembly, a Blender trick library and
-advanced cutout rigs are subsequent milestones, not implemented features.
+**Stop here:** show the user the frames and let them choose the style. Once they have approved the look and the script,
+`skate.py ready 002` confirms that nothing is missing.
 
-Read `references/youtube-rules.md` before publication; record media rights, label illustrative
-reconstructions honestly, make accurate title and description options, and check current upload
-disclosure requirements. Do not publish automatically. Only mark status published after actual
-publication with user approval.
+### 6. Render
+```bash
+python3 SKILL/scripts/film.py render 002 --scale .5        # quick draft, no approvals needed
+python3 SKILL/scripts/film.py render 002 --clean           # full size once approved, plus each shot without captions
+python3 SKILL/scripts/film.py render 002 --shots 3 6       # redraw only what changed
+```
 
-Pilot one episode; compare render time, original asset creation, review cycles and viewer
-retention. Batch five only once style/accuracy are accepted. `skate.py status` records native
-template count and local render seconds. Track human minutes and AI usage separately from
-local compute; do not compare unlike credit/token units as if equivalent. Avoid interchangeable episode plots, even when sharing the same infrastructure.
+The film goes to `renders/<style>/final.mp4`. For editing elsewhere, `--clean` adds separate shots, and `audio/` has the
+voice, effects and music as separate files. Look at frames from the finished film before you call it done.
+`render-log.csv` records how long each render took. Keep `provider-usage.csv` up to date with who or what made each asset and
+its rights. Count tokens, credits, render time and the user's own minutes separately.
+
+### 7. Package
+Offer 10 titles and opening lines that differ in angle, not just in wording. Do not promise anything
+the claims do not support. Read `references/youtube-rules.md` before the first upload and whenever
+the user asks about monetization or AI labels. Paste `sources.md` into the description. Set `status` to `published`
+only after the user has published it.
+
+## Trying other styles
+
+Set `style` in `series.json` for the series, in `episode.json` for one episode, or pass `--style` to try one without
+changing anything. Four are included: `paper-cutout`, `clay`, `chalkboard` and `zine`. `assets/styles.jpg` shows them.
+To make another, read `references/styles.md` and add a file to the series folder's `styles/`. Scenes need no changes.
+
+## Rules that protect the channel
+
+- **No real likenesses.** Name real people in the narration if the sources support it, and list them in
+  `real_people`. Never draw them or put invented words in their mouths. Show the story through the host,
+  objects, hands and silhouettes.
+- **No logos or borrowed characters.** Draw a generic object.
+- **Label reconstructions.** Put "Illustrated reconstruction" on scenes that show a historical moment.
+- **Be careful with living people's worst moments.** Addiction, crime and family trouble get views, but
+  a cartoon of them in 50 seconds is unfair and risky. Prefer stories about attempts, inventions,
+  places and businesses.
+- **Get the skating right.** Check the era, the board and the motion. A labeled diagram is better than a trick that moves wrongly.
+- **No how-to for dangerous stunts.** Injuries can be reported without being shown.
+- **Only media the user has rights to.** The included sounds and music are computed from scratch. Do not imitate a real
+  person's voice or a known song.
+
+## Batching
+
+Finish one complete episode before scaling. For five, do research and script approval for all first, then voices,
+then scenes, then renders. Give them the same `batch_id`. `skate.py status` lists every episode and writes `episodes.csv`.

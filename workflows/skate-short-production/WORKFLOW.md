@@ -1,43 +1,42 @@
 # Provider-agnostic skate short production
 
-Produce a sourced, captioned 45–55 second vertical short through interchangeable research, writing, illustration, narration and animation-authoring capabilities, with deterministic local rendering. Choose providers by role in providers.json, or use the current host, manual work and local tools. No external AI video generation or separate AI service subscription is required.
+Take one skateboarding story from research to a finished 45 to 55 second vertical video. The animation is drawn in code on your own computer, so one episode can be rendered in any style with no video service. Any assistant, person or local tool can take each role.
 
-## 1. Set the look
-Approve an original host, art style, palette, narration voice and caption style. Version
-shared assets. Review the separate provider profile and handoffs. Local Python, SVG, Blender,
-Three.js and FFmpeg are execution engines, not AI providers. Record actual provider/model and provenance when producing assets; never switch to bypass restrictions.
+## Set the look
 
-**Check** — Approved series bible, original character and approved shared asset versions.
+Settle the narrator, one original recurring host and a default animation style. Compare the included styles on the example episode. Choose who handles research, writing, voice, art and review in `providers.json`, or keep the neutral defaults. Save the result as the series bible.
 
-## 2. Pick a story and check facts
-Research and source every material claim, including disputed firsts. Independently challenge
-the sources with stress-test-ai-work or a separate skeptical research pass.
+**Check** — The host and default style are approved, each role has someone or something assigned, and nothing shows a real person, logo or borrowed character.
 
-**Check** — Each claim has direct evidence and verified/attributed/disputed wording.
+## Pick a story and check the facts
 
-## 3. Script, voice and native plan
-Write six to eight distinct beats, approve the script, create the clean narration, then build
-the scene manifest against measured audio. Route shots to motion-2d, diagram, still or
-controlled-3d (rights-cleared archive is optional).
+Choose one story, not the whole history of skateboarding. The skill lists ten researched topics with view counts and known disputes. Open every source, then challenge the claims with a second model when one is available.
 
-**Check** — `skate.py check` reports no errors; user approves narrative and visual plan.
+**Check** — Each claim is marked verified, attributed or disputed, and its source was opened and supports it.
 
-## 4. Render and review
-Preview built-in SVG scenes, use `skate.py ready`, render locally with optional FFmpeg, or
-author custom native 2D/3D media. File and explicitly approve each selected take.
+## Write the script and shot list
 
-**Check** — All media match the era, continuity, original art, physical board mechanics and rights.
+Write six to eight shots in a different story format from the last episode. Choose 2D motion, a still, a diagram, controlled 3D or a licensed photo for each.
 
-## 5. Edit, review and publish
-Align approved shots and captions to narration, mix original sound separately, export a
-vertical master, inspect on a phone, review sources/rights/disclosure and publish manually.
+**Check** — `skate.py check` reports no errors and the user has approved the narration and shot list.
 
-**Check** — Human final approval; no automatic publication.
+## Record the voice and draw the scenes
 
-## Scale only after the pilot
-Complete and time one short, then build reusable scene primitives and a batch of five. The
-current MVP renders native SVG clips; the full assembly engine, rigged host and controlled
-3D trick library are later phases. Track local render seconds, human review time, asset reuse and provider-specific usage units.
+Record the narration first, because every picture is timed to it. Draw the scenes in code or use a template, compare styles on real frames and fix what looks wrong. File any clip or art made elsewhere, and approve the take to use.
+
+**Check** — Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has chosen the style.
+
+## Render and publish
+
+Render a draft, then the full-size film once the look and script are approved. Redraw only the shots that change. Listen to it once from start to finish. Add the sources to the description.
+
+**Check** — The user has watched the finished film, captions match the voice, media rights are recorded and the AI disclosure question is answered for this video.
+
+## Batch production
+
+Finish one complete episode first. Then research and script five together, record their voices, draw the scenes and render. Vary the story and structure between episodes. A new style alone does not make a repeated story original.
+
+## Install the skills used across these steps
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill skate-history-shorts stress-test-ai-work

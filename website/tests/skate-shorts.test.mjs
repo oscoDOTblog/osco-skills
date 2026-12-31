@@ -1,153 +1,254 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import vm from 'node:vm'
 
 const skill = resolve('skills/ai-workflows/skate-history-shorts')
+const styleFiles = readdirSync(join(skill, 'film/styles')).sort()
+const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 function series(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'skate-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  const run = (...args) => spawnSync('python3', [join(skill, 'scripts/skate.py'), ...args], { cwd, encoding: 'utf8' })
+  const run = (...args) =>
+    spawnSync('python3', [join(skill, 'scripts/skate.py'), ...args], { cwd, encoding: 'utf8' })
   assert.equal(run('init', '.').status, 0)
-  assert.equal(run('new', 'dry-pools', '--format', 'myth-check', '--title', 'Pools').status, 0)
+  assert.equal(run('example').status, 0)
   const folder = join(cwd, 'episodes/001-dry-pools')
   const write = (episode) => writeFileSync(join(folder, 'episode.json'), JSON.stringify(episode))
-  return { run, cwd, folder, write }
+  return { run, cwd, folder, write, episode: () => json(join(folder, 'episode.json')) }
 }
-const example = () => JSON.parse(readFileSync(join(skill, 'assets/example-episode.json'), 'utf8'))
 
-test('Native episode builds eight planned shots and voiceover-timed captions; no video-generation queue', (t) => {
-  const { run, folder, write } = series(t)
-  write(example())
+test('Skate example builds, and captions run to the chosen length without crossing a cut', (t) => {
+  const { run, cwd, folder } = series(t)
   const built = run('build', '1', '--seconds', '50')
   assert.equal(built.status, 0, built.stdout + built.stderr)
-  assert.match(readFileSync(join(folder, 'captions.srt'), 'utf8'), /--> 00:00:50,000\n.+\n$/)
-  const plan = JSON.parse(readFileSync(join(folder, 'render-plan.json'), 'utf8'))
-  assert.equal(plan.shots.length, 8)
-  assert.equal(plan.shots.filter(s => s.renderer === 'built-in-svg').length, 7)
-  assert.equal(plan.shots.filter(s => s.renderer === 'blender-or-three').length, 1)
-  assert.ok(Math.abs(plan.duration - 50) < 1e-6)
-  assert.equal(existsSync(join(folder, 'flow-queue.csv')), false)
+  const timing = json(join(folder, 'timing.json'))
+  assert.equal(timing.shots.length, 8)
+  assert.ok(Math.abs(timing.total - 50) < 0.01)
+  for (const c of timing.captions) {
+    const shot = timing.shots.find((s) => s.n === c.n)
+    assert.ok(c.t0 >= shot.start - 0.01 && c.t1 <= shot.end + 0.01 && c.t1 > c.t0, c.s)
+  }
+  const captions = readFileSync(join(folder, 'captions.srt'), 'utf8')
+  assert.match(captions, /--> 00:00:50,000\n.+\n$/)
+  assert.match(captions, /150,000/)
+  assert.match(captions, /’76/)
+  assert.equal(readFileSync(join(folder, 'visual-plan.md'), 'utf8').match(/^### Shot /gm).length, 8)
+  assert.ok(existsSync(join(cwd, 'cast.js')))
 })
 
-test('Skate check stops thin sourcing, real names in prompts, legacy video routes and invalid scene params', (t) => {
-  const { run, write } = series(t)
+test('Skate check stops thin sourcing, drawn real people, uncredited photos and overlong lines', (t) => {
+  const { run, write, episode } = series(t)
+  const original = episode()
   const cases = [
     [(e) => e.claims.find((c) => c.status === 'verified').sources.pop(), /needs two independent sites/],
-    [(e) => (e.shots[0].action = 'Hugh Holland waves'), /contains the real name/],
-    [(e) => (e.shots[0].route = 'video'), /migrate legacy video/],
-    [(e) => (e.shots[0].scene.template = 'nonexistent'), /scene.template/],
+    [(e) => (e.shots[0].action = 'Tony Alva waves'), /contains the real name/],
+    [(e) => (e.shots[0].narration = 'word '.repeat(30)), /Split the shot/],
+    [(e) => (e.shots[1].route = 'archive'), /needs media_credit/],
+    [(e) => (e.shots[1].route = 'nonsense'), /invalid route/],
+    [(e) => (e.shots[0].route = 'video'), /Plan it again as one of/],
+    [(e) => (e.shots[0].scene.template = 'nonsense'), /scene.template must be one of/],
+    [(e) => (e.shots[0].ingredients = ['van']), /ingredient 'van' is not defined/],
+    [(e) => (e.ingredients = [{ id: 'van', file: '../../van.png', image_prompt: 'A van' }]), /unsafe path/],
+    [(e) => (e.style = 'oil-paint'), /is not one of: chalkboard, clay, paper-cutout, zine/],
   ]
   for (const [damage, message] of cases) {
-    const episode = example()
-    damage(episode)
-    write(episode)
+    const e = structuredClone(original)
+    damage(e)
+    write(e)
     const checked = run('check', '1')
     assert.equal(checked.status, 1)
     assert.match(checked.stdout, message)
   }
+  // The older name for this route still works.
+  const old = structuredClone(original)
+  old.shots[0].route = 'animation'
+  write(old)
+  assert.equal(run('check', '1').status, 0)
 })
 
-test('Native preview is deterministic and production preflight requires explicit approval', (t) => {
-  const { run, cwd, folder, write } = series(t)
-  const e = example()
+test('Measured voice timing is kept until the narration changes', (t) => {
+  const { run, folder, write, episode } = series(t)
+  assert.equal(run('build', '1', '--seconds', '50').status, 0)
+  const path = join(folder, 'timing.json')
+  writeFileSync(path, JSON.stringify({ ...json(path), measured: true }))
+  assert.match(run('build', '1').stdout, /50\.0s, timed to the voice/)
+  const e = episode()
+  e.shots[4].narration = 'Water got cut back. Pools sat bone dry.'
   write(e)
-  assert.match(run('ready','1','1').stderr, /approve the series bible and script/)
-  let preview = run('render','1','1','--preview','--width','270')
-  assert.equal(preview.status,0,preview.stderr)
-  const path = join(folder,'shot01-preview.svg')
-  const first = readFileSync(path,'utf8')
-  assert.match(first,/width="270" height="480"/)
-  assert.equal(run('render','1','1','--preview','--width','270').status,0)
-  assert.equal(readFileSync(path,'utf8'),first)
-  const sp = join(cwd,'series.json')
-  const s = JSON.parse(readFileSync(sp,'utf8'))
-  s.approved = true
-  e.script_approved = true
-  write(e)
-  writeFileSync(sp,JSON.stringify(s))
-  assert.equal(run('ready','1','1').status,0)
-  assert.match(run('ready','1','6').stderr,/must be approved and exist/)
-  assert.match(run('render','1','1').stderr,/run build first/)
+  const rebuilt = run('build', '1')
+  assert.match(rebuilt.stdout, /Run film.py voice again/)
+  assert.match(rebuilt.stdout, /estimated timing/)
 })
 
-test('Filing never selects a take until explicit review approval', (t) => {
-  const { run, cwd, folder, write } = series(t)
-  write(example())
-  const source = join(cwd, 'test.mp4')
-  writeFileSync(source, 'test-only media')
-  assert.equal(run('file', '1', '1', source).status, 0)
-  assert.equal(run('file', '1', '1', source).status, 0)
-  let e = JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))
-  assert.equal(e.shots[0].status, 'review')
-  assert.equal(e.shots[0].approved_take, undefined)
+// Runs the real drawing code against a canvas that records nothing but rejects bad numbers.
+function stage(style, timing, episode, scenes) {
+  const context = () => {
+    const state = { globalAlpha: 1, setTransform() {}, getTransform: () => ({ inverse: () => ({}) }) }
+    state.measureText = (s) => ({ width: s.length * 40 })
+    state.createImageData = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+    state.createLinearGradient = state.createRadialGradient = () => ({ addColorStop: (k, c) => assert.match(c, /^(#[0-9a-f]{6}|rgba?\()/i) })
+    state.createPattern = () => ({ setTransform() {} })
+    return new Proxy(state, {
+      get: (o, k) => k in o ? o[k] : (...a) => a.forEach((v) => typeof v === 'number' && assert.ok(Number.isFinite(v), `${style}: ${String(k)}(${a})`)),
+      set: (o, k, v) => {
+        if (/Style$/.test(k) && typeof v === 'string') assert.match(v, /^(#[0-9a-f]{3,8}|rgba?\([^N]*\))$/i, `${style}: ${k}=${v}`)
+        o[k] = v
+        return true
+      },
+    })
+  }
+  const box = vm.createContext({ console, structuredClone, OffscreenCanvas: class { getContext() { return context() } } })
+  const load = (path) => vm.runInContext(readFileSync(path, 'utf8'), box, { filename: path })
+  load(join(skill, 'film/engine.js'))
+  styleFiles.forEach((f) => load(join(skill, 'film/styles', f)))
+  load(join(skill, 'film/bowl.js'))
+  load(join(skill, 'film/templates.js'))
+  load(join(skill, 'assets/cast.js'))
+  box.data = { timing, episode, ctx: context() }
+  vm.runInContext(`const EPISODE=data.episode;TM=data.timing;SH=TM.shots;ctx=data.ctx;useStyle(${JSON.stringify(style)})`, box)
+  if (scenes) load(scenes)
+  return (code) => vm.runInContext(code, box)
+}
+
+test('Every style draws every shot of the example, and every sound cue exists', (t) => {
+  const { run, folder, episode } = series(t)
   assert.equal(run('build', '1').status, 0)
+  const timing = json(join(folder, 'timing.json'))
+  const known = readFileSync(join(skill, 'scripts/sound.py'), 'utf8')
+  for (const file of styleFiles) {
+    const js = stage(file.replace('.js', ''), timing, episode(), join(folder, 'scenes.js'))
+    assert.equal(30 % js('STYLE.poses'), 0, file)
+    assert.equal(js('SCENES.filter(Boolean).length'), 8)
+    for (const s of timing.shots)
+      for (const k of [0.02, 0.35, 0.7, 0.98]) js(`draw(${s.start + (s.end - s.start) * k})`)
+    for (const c of js('CUES')) {
+      assert.match(known, new RegExp(`^def ${c.fx}\\(d, o\\):`, 'm'))
+      assert.ok(c.t >= 0 && c.t < timing.total, c.fx)
+    }
+  }
+})
+
+test('Every template draws in every style, and a shot without one shows its brief', (t) => {
+  const { run, folder, episode } = series(t)
+  assert.equal(run('build', '1').status, 0)
+  const e = episode()
+  const item = { label: 'October 1976', detail: 'As many letters as a detail line can have, 48 ok' }
+  const scenes = [
+    { template: 'title', title: 'A long title that uses up all of the seventy-two letters it is allowed!' },
+    { template: 'comparison', title: 'Wheels', left: 'Clay', right: 'Polyurethane', subtitle: 'Not to scale' },
+    { template: 'timeline', title: 'Dates', items: [item, item] },
+    { template: 'timeline', title: 'Dates', items: [item, item, item, item] },
+    { template: 'board-profile', title: 'Board' },
+    { template: 'pool-profile', title: 'Pool' },
+  ]
+  e.shots.forEach((s, i) => (s.scene = scenes[i]))
+  for (const file of styleFiles) {
+    const js = stage(file.replace('.js', ''), json(join(folder, 'timing.json')), e)
+    assert.deepEqual([...js('Object.keys(TEMPLATES)')].sort(), [...new Set(scenes.map((s) => s.template))].sort())
+    js('for(const s of SH)for(const k of [0,.1,.35,.7,.99])draw(s.start+(s.end-s.start)*k)')
+  }
+})
+
+test('Pool riders keep their energy and their wheels stay on the wall', (t) => {
+  const { run, folder, episode } = series(t)
+  assert.equal(run('build', '1').status, 0)
+  const js = stage('clay', json(join(folder, 'timing.json')), episode(), join(folder, 'scenes.js'))
+  for (const [drift, gap, top] of js(`RIDES.map(([p])=>{const e=p.slice(0,240).map(energy);return[(Math.max(...e)-Math.min(...e))/e[0],Math.max(...Array.from({length:120},(_,i)=>rideAt(p,i/30).gap)),Math.max(...p.map(s=>surf(Math.abs(s[0])).z))]})`)) {
+    assert.ok(drift < 1e-3 && gap < 1e-6, `drift ${drift}, gap ${gap}`)
+    assert.ok(top > 1 && top < js('T0'), `height ${top}`)
+  }
+})
+
+test('Filing never selects a take; approving one does, for its route only', (t) => {
+  const { run, cwd, folder, write, episode } = series(t)
+  const clip = join(cwd, 'test.mp4')
+  writeFileSync(clip, 'test-only media')
+  assert.equal(run('file', '1', '1', clip).status, 0)
+  assert.equal(run('file', '1', '1', clip).status, 0)
+  assert.equal(episode().shots[0].status, 'review')
+  assert.equal(episode().shots[0].approved_take, undefined)
+  const madeBy = () => {
+    assert.equal(run('build', '1').status, 0)
+    return json(join(folder, 'render-plan.json')).shots[0].made_by
+  }
+  assert.equal(madeBy(), 'scenes.js')
   assert.doesNotMatch(readFileSync(join(folder, 'edit-sheet.csv'), 'utf8'), /shot01_take/)
   assert.equal(run('approve', '1', '1', '1').status, 0)
-  e = JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))
-  assert.equal(e.shots[0].approved_take, 'clips/shot01_take1.mp4')
-  assert.equal(run('build', '1').status, 0)
-  const csv = readFileSync(join(folder, 'edit-sheet.csv'), 'utf8')
-  assert.match(csv, /shot01_take1\.mp4/)
-  assert.doesNotMatch(csv, /shot01_take2\.mp4/)
-  assert.equal(run('file', '1', '1', source).status, 0)
-  e = JSON.parse(readFileSync(join(folder, 'episode.json'), 'utf8'))
-  assert.equal(e.shots[0].approved_take, 'clips/shot01_take1.mp4')
+  assert.equal(madeBy(), 'approved take')
+  assert.match(readFileSync(join(folder, 'edit-sheet.csv'), 'utf8'), /shot01_take1\.mp4/)
+  assert.equal(run('file', '1', '1', clip).status, 0)
+  assert.equal(episode().shots[0].approved_take, 'clips/shot01_take1.mp4')
+  const e = episode()
   e.shots[0].route = 'still'
   write(e)
   assert.match(run('check', '1').stdout, /approved take belongs to a different route/)
+  assert.equal(run('approve', '1', '1', '0').status, 0)
+  assert.equal(madeBy(), 'scenes.js')
+  writeFileSync(join(folder, 'scenes.js'), '// scene(1,()=>{})\n')
+  assert.equal(madeBy(), 'template')
 })
 
-test('SVG frame rendering escapes text and changes with progress; video export if FFmpeg supports SVG', (t) => {
-  const {run,cwd,folder,write} = series(t)
-  const e = example()
-  const s = JSON.parse(readFileSync(join(cwd,'series.json'),'utf8'))
-  s.approved=true
-  e.script_approved=true
+test('Production waits for the look, the script and every reference to be approved', (t) => {
+  const { run, cwd, write, episode } = series(t)
+  const e = episode()
+  e.ingredients = [{ id: 'van', kind: 'prop', shared_file: 'shared-ingredients/van_v1.png', approved: true, image_prompt: 'A van' }]
+  e.shots[4].ingredients = ['van']
+  write(e)
+  assert.match(run('ready', '1').stderr, /the series look .*the script .*reference 'van'/)
+  const path = join(cwd, 'series.json')
+  writeFileSync(path, JSON.stringify({ ...json(path), approved: true }))
+  e.script_approved = true
+  write(e)
+  assert.equal(run('ready', '1', '1').status, 0)
+  assert.match(run('ready', '1').stderr, /reference 'van'/)
+  writeFileSync(join(cwd, 'shared-ingredients/van_v1.png'), 'test-only media')
+  assert.equal(run('ready', '1').status, 0)
+})
+
+test('A template sketch is repeatable, escapes its text and makes a clip where FFmpeg can read SVG', (t) => {
+  const { run, folder, write, episode } = series(t)
+  const e = episode()
   e.shots[0].scene.title = 'A < B & C'
   write(e)
-  writeFileSync(join(cwd,'series.json'),JSON.stringify(s))
-  assert.equal(run('render','1','1','--preview','--width','270').status,0)
-  assert.match(readFileSync(join(folder,'shot01-preview.svg'),'utf8'), /A &lt; B &amp; C/)
-  const deps = spawnSync('ffmpeg',['-hide_banner','-decoders'],{encoding:'utf8'})
-  if (deps.status !== 0 || !deps.stdout.includes('librsvg')) return t.diagnostic('FFmpeg with librsvg absent; SVG preview verified')
-  assert.equal(run('build','1','--seconds','50').status,0)
-  const r = run('render','1','1','--fps','2','--width','270')
-  assert.equal(r.status,0,r.stderr)
-  assert.ok(existsSync(join(folder,'shot01-native.mp4')))
-  const log = JSON.parse(readFileSync(join(folder,'episode.json'),'utf8')).shots[0].render_log
-  assert.ok(log[0].frames > 0)
+  const sketch = () => {
+    const r = run('sketch', '1', '1', '--width', '270')
+    assert.equal(r.status, 0, r.stderr)
+    return readFileSync(join(folder, 'shot01-sketch.svg'), 'utf8')
+  }
+  const first = sketch()
+  assert.match(first, /width="270" height="480"/)
+  assert.match(first, /A &lt; B &amp; C/)
+  assert.equal(sketch(), first)
+  const deps = spawnSync('ffmpeg', ['-hide_banner', '-decoders'], { encoding: 'utf8' })
+  if (deps.status !== 0 || !deps.stdout.includes('librsvg')) return t.diagnostic('FFmpeg with librsvg absent; SVG only')
+  const clip = run('sketch', '1', '1', '--video', '--fps', '2', '--width', '270')
+  assert.equal(clip.status, 0, clip.stderr)
+  assert.ok(existsSync(join(folder, 'shot01-sketch.mp4')))
+  assert.match(readFileSync(join(folder, 'render-log.csv'), 'utf8'), /svg sketch/)
 })
 
-test('Provider selection changes handoff routing, not scene data, timeline or native frames', (t) => {
-  const {run,cwd,folder,write} = series(t)
-  write(example())
-  const path = join(cwd,'providers.json')
-  const profile = JSON.parse(readFileSync(path,'utf8'))
-  assert.equal(profile.roles.research.provider,null)
-  assert.equal(run('build','1','--seconds','50').status,0)
-  assert.equal(run('render','1','1','--preview','--width','270').status,0)
-  const plan = readFileSync(join(folder,'render-plan.json'),'utf8')
-  const svg = readFileSync(join(folder,'shot01-preview.svg'),'utf8')
-  profile.roles.research = {mode:'manual',provider:'Example research assistant',model:'Example model A'}
-  profile.roles.narration = {mode:'local',provider:'User recording',model:null}
-  writeFileSync(path,JSON.stringify(profile))
-  assert.equal(run('build','1','--seconds','50').status,0)
-  assert.equal(run('render','1','1','--preview','--width','270').status,0)
-  assert.equal(readFileSync(join(folder,'render-plan.json'),'utf8'),plan)
-  assert.equal(readFileSync(join(folder,'shot01-preview.svg'),'utf8'),svg)
-  const handoff = JSON.parse(readFileSync(join(folder,'provider-handoffs.json'),'utf8'))
-  assert.equal(handoff.execution,'handoff_only')
-  assert.equal(handoff.roles.find(x=>x.role==='research').selection.provider,'Example research assistant')
-  assert.equal(handoff.roles.find(x=>x.role==='narration').selection.provider,'User recording')
-  assert.equal(run('providers').status,0)
-  profile.roles.research.mode='api'
-  writeFileSync(path,JSON.stringify(profile))
-  assert.match(run('providers').stderr,/mode must be one of/)
-  assert.notEqual(run('build','1').status,0)
-  rmSync(path)
-  assert.equal(run('providers').status,0) // old series without profile uses neutral defaults
-  assert.equal(run('build','1','--seconds','50').status,0)
+test('Changing providers changes the handoffs, not the render plan', (t) => {
+  const { run, cwd, folder } = series(t)
+  const path = join(cwd, 'providers.json')
+  const profile = json(path)
+  assert.equal(profile.roles.research.provider, null)
+  assert.equal(run('build', '1', '--seconds', '50').status, 0)
+  const plan = readFileSync(join(folder, 'render-plan.json'), 'utf8')
+  profile.roles.research = { mode: 'manual', provider: 'Example assistant', model: 'Example model' }
+  writeFileSync(path, JSON.stringify(profile))
+  assert.equal(run('build', '1', '--seconds', '50').status, 0)
+  assert.equal(readFileSync(join(folder, 'render-plan.json'), 'utf8'), plan)
+  const handoff = json(join(folder, 'provider-handoffs.json'))
+  assert.equal(handoff.execution, 'handoff_only')
+  assert.equal(handoff.roles.find((x) => x.role === 'research').selection.provider, 'Example assistant')
+  profile.roles.research.mode = 'api'
+  writeFileSync(path, JSON.stringify(profile))
+  assert.match(run('providers').stderr, /mode must be one of/)
+  assert.notEqual(run('build', '1').status, 0)
+  rmSync(path) // a series without the file uses the neutral defaults
+  assert.equal(run('build', '1').status, 0)
 })

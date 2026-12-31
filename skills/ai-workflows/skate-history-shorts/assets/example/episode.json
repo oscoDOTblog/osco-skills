@@ -5,10 +5,16 @@
   "hook_pattern": "question",
   "status": "scripted",
   "script_approved": false,
+  "style": null,
   "batch_id": "pilot-01",
   "real_people": [
-    "Hugh Holland"
+    "Tony Alva"
   ],
+  "show_as": {
+    "a hundred and fifty thousand": "150,000",
+    "seventy-six": "’76",
+    "seventy-seven": "’77"
+  },
   "claims": [
     {
       "id": "c1",
@@ -24,7 +30,7 @@
     },
     {
       "id": "c2",
-      "text": "Many of these pools were smooth concrete with curved walls",
+      "text": "Many of these pools had curved walls",
       "status": "verified",
       "sources": [
         {
@@ -32,8 +38,8 @@
           "url": "https://www.cam.ac.uk/node/243701"
         },
         {
-          "title": "Wikipedia: Z-Boys",
-          "url": "https://en.wikipedia.org/wiki/Z-Boys"
+          "title": "Murtha & Ozyurtcu, International Journal of the History of Sport, 2021",
+          "url": "https://www.gwern.net/doc/technology/2021-murtha.pdf"
         }
       ]
     },
@@ -41,7 +47,7 @@
       "id": "c3",
       "text": "1976 and 1977 were the driest consecutive two years of the 20th century in California",
       "status": "attributed",
-      "note": "Same study. Wikipedia words it as the 1st and 4th driest years on record, which does not conflict.",
+      "note": "Checked against the paper: 'the driest consecutive 2 years of the 20th century'. Same study as c1, named in shot 2.",
       "sources": [
         {
           "title": "Büntgen et al., PNAS Nexus 2023",
@@ -62,11 +68,12 @@
           "title": "NPR",
           "url": "https://www.npr.org/sections/pictureshow/2010/09/16/129916872/skateboarding"
         }
-      ]
+      ],
+      "note": "Cambridge reports the ban on filling pools. NPR separately ties drought to emptied pools."
     },
     {
       "id": "c5",
-      "text": "Surfers brought their surfing style to the empty pools",
+      "text": "Surfers took their style into the empty pools",
       "status": "verified",
       "sources": [
         {
@@ -74,65 +81,55 @@
           "url": "https://www.climatology.uni-mainz.de/files/2023/12/Buentgen_2023_PNAS.pdf"
         },
         {
-          "title": "Wikipedia: Z-Boys",
-          "url": "https://en.wikipedia.org/wiki/Z-Boys"
+          "title": "History.com on skateboarding's California origins",
+          "url": "https://www.history.com/articles/skateboarding-origins-california"
         }
       ]
     },
     {
       "id": "c6",
-      "text": "A Hugh Holland photo at Arthur's Pool, Santa Monica, is dated October 1976; the state order came in 1977",
+      "text": "An October 1976 magazine cover shows Tony Alva riding a pool; the state's water order came in 1977",
       "status": "attributed",
-      "note": "The same article dates the drought to summer 1975, so the timing is loose across sources. Look at the photo itself before publishing.",
+      "note": "Replaces the Hugh Holland photo: its page never says that pool was empty. Both dates come from the study, so the line says so. The drought itself had begun by 1976, so this narrows the myth and does not disprove it.",
       "sources": [
         {
-          "title": "The Marginalian on Holland's Locals Only",
-          "url": "https://www.themarginalian.org/index.php/2010/11/30/hugh-holland-locals-only/"
+          "title": "Büntgen et al., PNAS Nexus 2023",
+          "url": "https://www.climatology.uni-mainz.de/files/2023/12/Buentgen_2023_PNAS.pdf"
         },
         {
           "title": "PNAS Nexus abstract (1977 order)",
           "url": "https://www.proquest.com/docview/3191454560"
         }
       ]
-    }
-  ],
-  "ingredients": [
-    {
-      "id": "host",
-      "kind": "character",
-      "file": "ingredients/host.png",
-      "shared_file": "shared-ingredients/host_v1.png",
-      "approved": false,
-      "image_prompt": "Full-body reference of {host}, standing, three-quarter view, plain cream background, even light"
     },
     {
-      "id": "pool",
-      "kind": "location",
-      "file": "ingredients/pool.png",
-      "approved": false,
-      "image_prompt": "An empty kidney-shaped backyard swimming pool with deep curved walls and a tile rim, seen from the shallow end, low suburban house behind, no people"
-    },
-    {
-      "id": "surfers",
-      "kind": "character",
-      "file": "ingredients/surfers.png",
-      "approved": false,
-      "image_prompt": "Three paper-puppet sea lions with sun-bleached mop hair, striped shirts and simple wooden skateboards, full body, plain cream background, even light"
+      "id": "c7",
+      "text": "The study's authors describe the drought as one trigger among several, with pools, surf culture and new wheels",
+      "status": "attributed",
+      "note": "Supports the verdict in shot 8.",
+      "sources": [
+        {
+          "title": "University of Cambridge",
+          "url": "https://www.cam.ac.uk/node/243701"
+        },
+        {
+          "title": "Büntgen et al., PNAS Nexus 2023",
+          "url": "https://www.climatology.uni-mainz.de/files/2023/12/Buentgen_2023_PNAS.pdf"
+        }
+      ]
     }
   ],
+  "ingredients": [],
   "shots": [
     {
       "n": 1,
       "route": "motion-2d",
       "narration": "Did a drought invent pool skating? Drain the water and find out.",
       "claims": [],
-      "ingredients": [],
       "camera": "Low wide shot from the bottom of the deep end, slow push in",
       "action": "the host pulls a giant bath plug on a chain and the last water spirals away around his feet",
       "setting": "backyard pool, hard noon sun",
       "sound": "gurgling drain",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "title",
         "title": "Did a drought invent pool skating?",
@@ -146,13 +143,10 @@
       "claims": [
         "c1"
       ],
-      "ingredients": [],
       "camera": "High aerial view, steady pull back",
       "action": "blue paper pools pop up one after another behind rows of small houses until they fill the frame",
       "setting": "paper-cutout Southern California suburb, bright morning",
       "sound": "quick paper pops",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "timeline",
         "title": "California's backyard pools",
@@ -170,18 +164,15 @@
     },
     {
       "n": 3,
-      "route": "diagram",
+      "route": "still",
       "narration": "Not boxy ones, either. A lot of them had curved walls, smooth as a wave that never breaks.",
       "claims": [
         "c2"
       ],
-      "ingredients": [],
       "camera": "Close tracking shot along the curve of the wall",
       "action": "the pool wall ripples and becomes a rolling paper ocean wave, then settles back into concrete",
       "setting": "inside the empty pool, warm side light",
       "sound": "surf fading to silence",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "pool-profile",
         "title": "A wave that never breaks",
@@ -190,18 +181,15 @@
     },
     {
       "n": 4,
-      "route": "diagram",
+      "route": "still",
       "narration": "Then the rain quit. That study calls seventy-six and seventy-seven the driest pair of years that century.",
       "claims": [
         "c3"
       ],
-      "ingredients": [],
       "camera": "Static wide shot",
       "action": "paper clouds are peeled off the sky one by one while the lawn below curls and turns brown",
       "setting": "suburban street, light shifting from blue to burnt orange",
       "sound": "dry wind, paper tearing",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "timeline",
         "title": "Two dry years",
@@ -219,18 +207,15 @@
     },
     {
       "n": 5,
-      "route": "diagram",
-      "narration": "Water got rationed. All over Southern California, pools sat bone dry.",
+      "route": "motion-2d",
+      "narration": "Water got cut back. All over Southern California, pools sat bone dry.",
       "claims": [
         "c4"
       ],
-      "ingredients": [],
       "camera": "Slow crane up over a fence to reveal yard after yard",
       "action": "a garden hose drips its last drop beside an empty pool while leaves skitter across the bottom",
       "setting": "row of backyards, late afternoon",
       "sound": "single drip, dry leaves",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "pool-profile",
         "title": "Pools sat empty",
@@ -244,42 +229,33 @@
       "claims": [
         "c5"
       ],
-      "ingredients": [
-        "surfers",
-        "pool"
-      ],
       "camera": "Low angle at the rim, whip pan following the movement",
       "action": "three sea lion puppets peek over a fence, then sweep along the curved wall in long surf-like arcs, one hand trailing",
       "setting": "empty pool, golden hour",
-      "sound": "wheels rumbling on concrete",
-      "status": "todo",
-      "takes": []
+      "sound": "wheels rumbling on concrete"
     },
     {
       "n": 7,
       "route": "diagram",
-      "narration": "Check the dates. Hugh Holland has a pool photo from October seventy-six, before the state's order in seventy-seven.",
+      "narration": "Check the study's own dates. Tony Alva rides a pool on an October seventy-six magazine cover. The water order came in seventy-seven.",
       "claims": [
         "c6"
       ],
-      "ingredients": [],
-      "camera": "Over-the-shoulder close-up, slow tilt down",
-      "action": "the host pins a blank photo print to a paper calendar and squints at it through a magnifying glass",
+      "camera": "Flat front view, slow push from the first card to the second",
+      "action": "two cards are pinned along a string timeline, first a blank magazine cover with a board flying over a pool rim, then a water notice, while the host leans in with a magnifying glass",
       "setting": "cluttered garage workbench, one desk lamp",
       "sound": "pin pushing into cork",
-      "status": "todo",
-      "takes": [],
       "scene": {
         "template": "timeline",
         "title": "Check the dates",
         "items": [
           {
             "label": "October 1976",
-            "detail": "Pool photograph"
+            "detail": "Magazine cover shows pool skating"
           },
           {
             "label": "1977",
-            "detail": "State order"
+            "detail": "State water order"
           }
         ]
       }
@@ -290,15 +266,14 @@
       "narration": "So no, not on its own. Surfers had the style. Pools had the curve. The drought just opened the gate.",
       "claims": [
         "c4",
-        "c5"
+        "c5",
+        "c7"
       ],
-      "ingredients": [],
       "camera": "Wide shot, slow pull back through a garden gate",
       "action": "the host nudges a backyard gate open with one foot, looks at the empty pool, and drops his board",
       "setting": "backyard at dusk, pool lit from the last sun",
       "sound": "gate creak, one board clack",
-      "status": "todo",
-      "takes": [],
+      "vignette": 0.4,
       "scene": {
         "template": "title",
         "title": "The drought opened the gate",

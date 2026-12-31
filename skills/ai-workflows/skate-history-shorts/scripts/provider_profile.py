@@ -11,9 +11,9 @@ ROLES = {
     "fact_check": ("proposed claims and source ledger", "corrected claim wording and verdicts", "independent evidence; producer approval"),
     "scripting": ("verified claims and series bible", "episode.json narration, beats and visual intent", "script approval"),
     "illustration": ("asset-briefs.md and approved references", "versioned original PNG/SVG or user-supplied assets", "visual, provenance and rights review"),
-    "narration": ("narration.txt and approved voice direction", "voiceover.wav and measured duration", "authorized voice and transcript review"),
-    "sound": ("approved shot timing and sound brief", "separate original or rights-cleared WAV stems", "rights and listening review"),
-    "animation_authoring": ("render-plan.json, visual-plan.md and reference assets", "native scene code/rig or rendered media", "mechanical and visual review"),
+    "narration": ("narration.txt and approved voice direction", "one recording per shot: 01.wav, 02.wav and so on", "authorized voice and transcript review"),
+    "sound": ("approved shot timing and sound brief", "cues in scenes.js, or separate original or rights-cleared WAV stems", "rights and listening review"),
+    "animation_authoring": ("render-plan.json, visual-plan.md and reference assets", "scenes.js, a scene template, or takes to file", "mechanical and visual review"),
     "quality_review": ("approved claims, selected media, captions and final candidate", "QC notes and approve/reject decision", "human final approval"),
 }
 MODES = ("host", "manual", "local")
