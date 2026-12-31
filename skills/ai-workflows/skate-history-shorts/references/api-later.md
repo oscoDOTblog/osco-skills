@@ -7,15 +7,15 @@ instead. Veo is still offered on Google Cloud. Check these first:
 - https://ai.google.dev/gemini-api/docs/video
 - https://ai.google.dev/gemini-api/docs/omni
 
-The episode file has no provider-specific fields, so only a small adapter is needed.
+Keep the manifest provider-independent. Only submit shots whose route is video, with explicit preflight approval and current pricing; other routes go to local production.
 
 | `episode.json` | Request |
 |---|---|
 | Prompt from `skate.py prompt 001 3` | text input |
-| `ingredients` on the shot, via each `file` | reference images |
+| `ingredients` on shot, resolve `shared_file` (series root) or `file` (episode root) | approved reference images |
 | `aspect_ratio` | `9:16` |
 | `clip_seconds` | duration (Omni Flash docs: 3 to 15 seconds) |
-| `takes` | where to record results; save to `clips/` |
+| `takes`, `approved_take`, `attempts` | file candidates, select after review, log actual charges |
 
 Build it with a dry run that prints the prompt, images and estimated cost for each shot, a limit on takes per shot, and a skip for
-shots already marked `done`. Generate one shot and have the user approve it before running the rest.
+shots with an approved take. Respect the episode and batch caps; log actual costs including failures and stop after the retry limit. Generate one shot and have the user approve it before running the rest.

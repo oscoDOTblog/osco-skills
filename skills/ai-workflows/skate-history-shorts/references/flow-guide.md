@@ -6,17 +6,19 @@ Flow is a manual web app and its menus change. If a label differs, follow the cl
 1. **Make the reference images first.** Use Flow's image tool or Gemini. For a character: one figure, full body, plain background,
    even light. For an object: the object alone. For a location: no people in it.
 2. **Choose the best one, save it** under the file name shown in `flow-prompts.md`, and use that same image in every shot.
-3. **Generate shots with Ingredients to Video**, attaching the images listed for that shot. Three is the limit.
+3. **Generate only video-route shots with Ingredients/References to Video**, attaching the actual files listed for that shot. Confirm the active model's reference limits in the UI (the manifest uses a conservative three).
    Set portrait 9:16 before generating.
 4. **Paste each prompt whole.** The character description is repeated word for word on purpose, because rewording it is a common
    cause of drift.
-5. **Download the keepers** and file them with `skate.py file`.
+5. **Log every attempt**, download the usable media, file it with `skate.py file`, then review and approve a specific take. Keep the versioned shared ingredients unchanged.
 
 ## Clip length
-With reference images, Veo clips are 8 seconds. Other models in Flow may offer other lengths. Narration lines run shorter than
-that, so generate the full clip and cut to the length in `edit-sheet.csv`. The spare seconds let you choose the best moment.
-
-Use Extend only when one action has to run past 8 seconds. For a new angle, generate a new shot with the same ingredients.
+Flow models, supported reference modes, generation durations and prices change. Read
+https://support.google.com/flow/answer/16352836 and the active prompt settings before spending.
+The example uses 8 seconds as a planning default, not a promise. Choose a supported length that
+covers the timeline cut and log the actual credits. Extend only when a continuous action really
+needs more footage; for a new angle use a new shot with the same references. Do not regenerate
+the same action unnecessarily.
 
 ## When a shot goes wrong
 | Problem | Try |
@@ -25,10 +27,10 @@ Use Extend only when one action has to run past 8 seconds. For a new angle, gene
 | Board or trick looks impossible | Show the setup and the aftermath, or a close-up of wheels, hands or shadow |
 | Garbled lettering | Ask for blank signs; add text in the editor |
 | Style slips toward realism | Move the style words first; use a style reference as an ingredient |
-| Refusal | Remove names, brands and children. Google's API docs allow adults only with reference images, so make young skaters puppets or animals |
+| Refusal | Review the reason; choose a compliant original fictional scene, adult host or non-person visual, or use a diagram. Do not bypass safety filters. |
 | Shots do not cut together | Match screen direction and time of day; repeat the location ingredient |
 
-Tricks are the hardest thing for these models. Suggesting a trick usually looks better than showing it.
+Tricks are the hardest thing for these models. Suggesting a trick usually looks better than showing it. For an exact trick explanation use a verified sequence diagram or reusable controlled 3D. After one repair attempt, switch routes unless more spend is expressly approved.
 
 ## Sound
 Generated sound effects can stay low in the mix. Prompts ask for no speech and no music, so the voiceover is clean and nothing

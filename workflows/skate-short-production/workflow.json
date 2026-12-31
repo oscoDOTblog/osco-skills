@@ -7,7 +7,7 @@
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "The host description is approved and no reference image shows a real person, logo or borrowed character."
+      "acceptance": "The original host, style and versioned reference assets are approved."
     },
     {
       "title": "Pick a story and check the facts",
@@ -22,21 +22,21 @@
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "`skate.py check` reports no errors and the user has approved the narration."
+      "acceptance": "skate.py check reports no errors; the user approves the narration and hybrid shot routes."
     },
     {
-      "title": "Generate the clips in Flow",
+      "title": "Produce and approve visuals",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Each shot has a filed clip, and the host, clothes and props match the reference images."
+      "acceptance": "Each shot has an explicitly approved take; actual credits and retries are logged; continuity, period and mechanics pass review."
     },
     {
       "title": "Edit and publish",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Captions match the voiceover, the title is supported by the claims and the AI disclosure question is answered for this video."
+      "acceptance": "Captions match actual speech, sources and media rights are recorded, and final review and disclosure are complete."
     }
   ]
 }

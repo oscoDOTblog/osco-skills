@@ -10,12 +10,17 @@
   prompt EP N                   print the prompt for one shot
   file EP N CLIP                copy a downloaded clip in as the next take
   status                        list episodes and write episodes.csv
+  ready EP N --next-credits C   preflight one Flow generation (no external call)
+  attempt EP N --credits C ...  log actual Flow attempts, including failures
+  budget EP                     show planned and spent credits
+  approve EP N TAKE             select one reviewed, filed take
 
 Run from the series folder. EP is an episode number (001) or folder name.
 """
 import argparse
 import csv
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -29,6 +34,71 @@ FORMATS = ["impossible-attempt", "origin-story", "myth-check",
 CLAIM_STATUS = ["verified", "attributed", "disputed", "cut"]
 MAX_INGREDIENTS = 3
 HOOK_SECONDS = 3.0
+ROUTES = ("video", "still", "diagram", "controlled-3d", "archive")
+DEFAULT_PRODUCTION = {"max_attempts": 2, "hero_shots": 3, "episode_credit_cap": None,
+                      "batch_credit_cap": None, "credits_per_attempt": None}
+
+
+def route(shot):
+    # Old manifests retain their all-video behavior.
+    return shot.get("route", "video")
+
+
+def production(ser):
+    return {**DEFAULT_PRODUCTION, **ser.get("production", {})}
+
+
+def valid_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
+
+
+def ingredient_path(folder, ing):
+    # Both paths are explicit: shared_file is series-relative, file episode-relative.
+    shared = ing.get("shared_file")
+    root, name = (Path.cwd(), shared) if shared else (folder, ing.get("file", ""))
+    path = Path(name)
+    if not name or path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"unsafe ingredient path: {name}")
+    target = (root / path).resolve()
+    if not target.is_relative_to(root.resolve()):
+        raise ValueError(f"ingredient path escapes its root: {name}")
+    return target
+
+
+def ingredient_label(folder, ing):
+    path = ingredient_path(folder, ing)
+    return str(path.relative_to(Path.cwd().resolve()))
+
+
+def attempt_rows(shot):
+    return shot.get("attempts", [])
+
+
+def video_attempts(shot):
+    return sum(a.get("kind", "video") in ("video", "extend") for a in attempt_rows(shot))
+
+
+def cost(episode):
+    return sum(a["credits"] for s in episode.get("shots", []) for a in attempt_rows(s))
+
+
+def cap(ser, ep):
+    return ep.get("credit_cap", production(ser)["episode_credit_cap"])
+
+
+def budget_info(ser, ep):
+    config = production(ser)
+    video = [s for s in ep.get("shots", []) if route(s) == "video"]
+    known = [s.get("credits_per_attempt", config["credits_per_attempt"]) for s in video]
+    max_attempts = config["max_attempts"]
+    # Estimate remaining first attempts separately from maximum remaining attempts.
+    remaining = [max(0, max_attempts - video_attempts(s)) if not (s.get("status") == "done" and s.get("approved_take")) else 0 for s in video]
+    first = [1 if r and not video_attempts(s) else 0 for s, r in zip(video, remaining)]
+    return {"video_shots": len(video), "attempts": sum(len(attempt_rows(s)) for s in ep.get("shots", [])),
+            "actual_credits": cost(ep), "episode_cap": cap(ser, ep),
+            "planned_first_attempt_credits": sum(n * c for n, c in zip(first, known)) if all(valid_number(c) for c in known) else None,
+            "remaining_attempt_ceiling_credits": sum(n * c for n, c in zip(remaining, known)) if all(valid_number(c) for c in known) else None}
+
 
 
 def die(msg):
@@ -145,10 +215,26 @@ def check(ser, ep, folder):
     if not claims:
         E("no claims. List each fact that the script states, with sources")
 
+    config = production(ser)
+    for key in ("credits_per_attempt", "episode_credit_cap", "batch_credit_cap"):
+        if config[key] is not None and not valid_number(config[key]):
+            E(f"production.{key} must be nonnegative or null")
+    if not isinstance(config["max_attempts"], int) or isinstance(config["max_attempts"], bool) or config["max_attempts"] < 1:
+        E("production.max_attempts must be a positive integer")
+    if not isinstance(config["hero_shots"], int) or isinstance(config["hero_shots"], bool) or config["hero_shots"] < 0:
+        E("production.hero_shots must be a nonnegative integer")
+    if cap(ser, ep) is not None and not valid_number(cap(ser, ep)):
+        E("episode credit cap must be nonnegative or null")
     ings = ingredient_map(ep)
+    if len(ings) != len(ep.get("ingredients", [])):
+        E("ingredient IDs must be unique")
     for i in ep.get("ingredients", []):
         if not i.get("image_prompt") or not i.get("file"):
             E(f"ingredient '{i.get('id')}' needs an image_prompt and a file")
+        try:
+            ingredient_path(folder, i)
+        except (ValueError, TypeError) as exc:
+            E(str(exc))
 
     shots = ep.get("shots", [])
     if not shots:
@@ -160,16 +246,37 @@ def check(ser, ep, folder):
     if [s.get("n") for s in shots] != list(range(1, len(shots) + 1)):
         E("shot numbers must run 1, 2, 3 with no gaps")
 
+    n_video = sum(route(s) == "video" for s in shots)
+    if isinstance(config["hero_shots"], int) and n_video > config["hero_shots"]:
+        W(f"{n_video} video shots; the hybrid target is {config['hero_shots']}. Consider stills or diagrams.")
     wps, used = ser["words_per_second"], set()
     for s, (a, b) in zip(shots, timings(ser, ep)):
         tag = f"shot {s.get('n')}"
+        if route(s) not in ROUTES:
+            E(f"{tag}: invalid route '{route(s)}'; choose {', '.join(ROUTES)}")
+        if s.get("credits_per_attempt") is not None and not valid_number(s["credits_per_attempt"]):
+            E(f"{tag}: credits_per_attempt must be nonnegative or null")
+        if any(not isinstance(a, dict) or not valid_number(a.get("credits")) for a in attempt_rows(s)):
+            E(f"{tag}: attempt records must have nonnegative credits")
+        if s.get("status") == "done":
+            take = s.get("approved_take")
+            if not take:
+                W(f"{tag}: legacy done status; approve a specific take before export")
+            else:
+                path = Path(take)
+                if take not in s.get("takes", []) or path.is_absolute() or ".." in path.parts or not (folder / path).is_file():
+                    E(f"{tag}: approved take is missing or invalid")
+                else:
+                    metadata = (folder / path).with_suffix(".json")
+                    if metadata.exists() and load(metadata).get("route") != route(s):
+                        E(f"{tag}: approved take belongs to a different route; clear it and review the replacement")
         for field in ("narration", "camera", "action", "setting"):
             if not str(s.get(field, "")).strip():
                 E(f"{tag}: {field} is empty")
         for i in s.get("ingredients", []):
             if i not in ings:
                 E(f"{tag}: ingredient '{i}' is not defined")
-        if len(s.get("ingredients", [])) > MAX_INGREDIENTS:
+        if route(s) == "video" and len(s.get("ingredients", [])) > MAX_INGREDIENTS:
             E(f"{tag}: {len(s['ingredients'])} ingredients; Flow takes up to {MAX_INGREDIENTS}")
         for c in s.get("claims", []):
             used.add(c)
@@ -185,7 +292,9 @@ def check(ser, ep, folder):
                 and "?" not in first_sentence(s.get("narration", "")):
             W(f"{tag}: sounds like a factual statement but lists no claim")
         clip = s.get("clip_seconds", 8)
-        if b - a > clip:
+        if route(s) == "video" and (not valid_number(clip) or clip <= 0):
+            E(f"{tag}: clip_seconds must be positive")
+        elif route(s) == "video" and b - a > clip:
             E(f"{tag}: narration runs {b - a:.1f}s but the clip is {clip}s. Split the shot or trim the line")
 
     for cid, c in claims.items():
@@ -295,18 +404,39 @@ def build(ser, ep, folder, total=None):
     ings = ingredient_map(ep)
 
     md = [f"# {ep['title']}: Flow prompts", "",
-          f"Portrait {ser['aspect_ratio']}. Make the reference images first, then paste each shot prompt whole.", "",
-          "## Reference images", ""]
+          f"Portrait {ser['aspect_ratio']}. Make missing reference images first; attach approved files in Flow.", "",
+          "Paths are relative to the series root. Do not regenerate a locked shared asset.", "", "## Reference images", ""]
     for i in ep.get("ingredients", []):
-        md += [f"### {i['id']} ({i.get('kind', 'reference')})", f"Save as `{i['file']}`", "",
-               "```text", image_prompt(ser, i), "```", ""]
-    md += ["## Shots", ""]
-    for s, (a, b) in zip(ep["shots"], times):
-        attach = ", ".join(f"`{ings[i]['file']}`" for i in s.get("ingredients", [])) or "none"
-        md += [f"### Shot {s['n']:02}", f"> {s['narration']}", "",
-               f"- Attach: {attach}", f"- Generate {s.get('clip_seconds', 8)}s, use about {b - a:.1f}s", "",
-               "```text", shot_prompt(ser, ep, s), "```", ""]
+        label = ingredient_label(folder, i)
+        md += [f"### {i['id']} ({i.get('kind', 'reference')})", f"Use or save as `{label}`", "",
+               "Reuse if it exists; get approval before generating shots.", "", "```text", image_prompt(ser, i), "```", ""]
+    md += ["## Video shots only", ""]
+    visual = [f"# {ep['title']}: all visual routes", ""]
+    with open(folder / "flow-queue.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["shot", "status", "reference_files", "generate_seconds", "cut_seconds", "attempts", "prompt"])
+        for sh, (a, b) in zip(ep["shots"], times):
+            refs = [ingredient_label(folder, ings[i]) for i in sh.get("ingredients", [])]
+            attach = ", ".join(f"`{r}`" for r in refs) or "none"
+            prompt = shot_prompt(ser, ep, sh)
+            r = route(sh)
+            visual += [f"### Shot {sh['n']:02} — {r}", f"> {sh['narration']}", "",
+                       f"- References: {attach}", f"- Timeline: {a:.1f}s – {b:.1f}s", f"- Visual brief: {prompt}", ""]
+            if r == "video":
+                md += [f"### Shot {sh['n']:02}", f"> {sh['narration']}", "",
+                       f"- Attach: {attach}", f"- Generate {sh.get('clip_seconds', 8)}s if supported; trim to {b - a:.1f}s",
+                       "- Run ready before spending credits; skip an approved take.", "",
+                       "```text", prompt, "```", ""]
+                w.writerow([sh["n"], sh.get("status", "todo"), "; ".join(refs), sh.get("clip_seconds", 8),
+                            f"{b-a:.1f}", video_attempts(sh), prompt])
+            elif r == "still":
+                visual += ["Generate one still image, then animate framing in the editor; do not request video.", ""]
+            elif r in ("diagram", "controlled-3d"):
+                visual += ["Build a deterministic, evidence-checked visual; add readable labels in the editor.", ""]
+            else:
+                visual += ["Use only rights-cleared archival material and record its provenance.", ""]
     (folder / "flow-prompts.md").write_text("\n".join(md), encoding="utf-8")
+    (folder / "visual-plan.md").write_text("\n".join(visual), encoding="utf-8")
 
     (folder / "narration.txt").write_text(
         "\n\n".join(s["narration"] for s in ep["shots"]) + "\n", encoding="utf-8")
@@ -314,10 +444,10 @@ def build(ser, ep, folder, total=None):
 
     with open(folder / "edit-sheet.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["shot", "start_s", "cut_length_s", "clip", "status", "narration", "camera", "action"])
+        w.writerow(["shot", "start_s", "cut_length_s", "clip", "status", "route", "narration", "camera", "action"])
         for s, (a, b) in zip(ep["shots"], times):
-            clip = s["takes"][-1] if s.get("takes") else ""
-            w.writerow([s["n"], f"{a:.1f}", f"{b - a:.1f}", clip, s.get("status", "todo"),
+            clip = s.get("approved_take", "") if s.get("status") == "done" else ""
+            w.writerow([s["n"], f"{a:.1f}", f"{b - a:.1f}", clip, s.get("status", "todo"), route(s),
                         s["narration"], s["camera"], s["action"]])
 
     seen, src = set(), [f"Sources for \"{ep['title']}\"", ""]
@@ -336,6 +466,7 @@ def cmd_init(a):
     if (root / "series.json").exists():
         die(f"{root}/series.json already exists")
     (root / "episodes").mkdir(parents=True, exist_ok=True)
+    (root / "shared-ingredients").mkdir(exist_ok=True)
     shutil.copy(SKILL / "assets/series.template.json", root / "series.json")
     print(f"created {root}/series.json. Set the host, style and voice before the first episode")
 
@@ -353,6 +484,8 @@ def cmd_bible(a):
 
 ## Rules
 - Repeat the host description word for word in every prompt that shows the host.
+- Reuse the approved, versioned host sheet; revise to a new path and approve it before use.
+- Prefer three hero video shots and use stills, diagrams or controlled 3D for the rest.
 - No real person's name or likeness in image or video prompts. No logos or borrowed characters.
 - Every fact in the narration has a source. When sources conflict, say so or word around it.
 - Do not use the same story structure twice in a row.
@@ -373,12 +506,13 @@ def cmd_new(a):
     host = ser["host"]["ingredient_id"]
     save(folder / "episode.json", {
         "id": eid, "title": a.title, "format": a.format, "hook_pattern": "", "status": "research",
-        "real_people": [],
+        "script_approved": False, "batch_id": "", "real_people": [],
         "claims": [{"id": "c1", "text": "", "status": "", "note": "", "sources": [{"title": "", "url": ""}]}],
         "ingredients": [{"id": host, "kind": "character", "file": f"ingredients/{host}.png",
+                         "shared_file": f"shared-ingredients/{host}_v1.png", "approved": False,
                          "image_prompt": "Full-body reference of {host}, standing, three-quarter view, "
                                          "plain cream background, even light"}],
-        "shots": [{"n": 1, "narration": "", "claims": [], "ingredients": [host], "clip_seconds": 8,
+        "shots": [{"n": 1, "narration": "", "claims": [], "ingredients": [host], "route": "video", "clip_seconds": 8,
                    "camera": "", "action": "", "setting": "", "sound": "", "status": "todo", "takes": []}]})
     print(f"created {folder}/episode.json")
 
@@ -394,13 +528,13 @@ def cmd_build(a):
     if report(ser, ep, d):
         sys.exit("nothing built. Fix the errors first")
     total = audio_seconds(a.audio) if a.audio else a.seconds
-    if total is not None and total <= 0:
+    if total is not None and (not valid_number(total) or total <= 0):
         die("length must be more than zero")
     build(ser, ep, d, total)
     print(f"built files in {d} ({'timed to ' + format(total, '.1f') + 's of audio' if total else 'estimated timing'})")
     if total:
         for s, (x, y) in zip(ep["shots"], timings(ser, ep, total)):
-            if y - x > s.get("clip_seconds", 8):
+            if route(s) == "video" and y - x > s.get("clip_seconds", 8):
                 print(f"  warning  shot {s['n']} needs {y - x:.1f}s but its clip is {s.get('clip_seconds', 8)}s")
 
 
@@ -422,17 +556,97 @@ def cmd_file(a):
         die(f"{src} not found")
     ep = load(d / "episode.json")
     shot = get_shot(ep, a.n)
+    if src.suffix.lower() not in (".mp4", ".mov", ".webm", ".png", ".jpg", ".jpeg", ".webp"):
+        die("use an image or video file")
     (d / "clips").mkdir(exist_ok=True)
     take = 1 + max((int(m[1]) for p in (d / "clips").iterdir()
                     if (m := re.match(rf"shot{a.n:02}_take(\d+)\.", p.name))), default=0)
     name = f"shot{a.n:02}_take{take}"
-    shutil.copy2(src, d / "clips" / f"{name}{src.suffix.lower()}")
-    (d / "clips" / f"{name}.txt").write_text(shot_prompt(series(), ep, shot) + "\n", encoding="utf-8")
-    shot.setdefault("takes", []).append(f"clips/{name}{src.suffix.lower()}")
+    target = f"clips/{name}{src.suffix.lower()}"
+    prompt = Path(a.prompt_file).read_text(encoding="utf-8") if a.prompt_file else shot_prompt(series(), ep, shot)
+    shutil.copy2(src, d / target)
+    (d / "clips" / f"{name}.txt").write_text(prompt + "\n", encoding="utf-8")
+    save(d / "clips" / f"{name}.json", {"route": route(shot), "file": target})
+    shot.setdefault("takes", []).append(target)
+    if shot.get("status") != "done":
+        shot["status"] = "review"
+    save(d / "episode.json", ep)
+    print(f"filed {target}; review it, then run approve {a.ep} {a.n} {len(shot['takes'])}")
+
+
+def cmd_approve(a):
+    d = find_episode(a.ep)
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    takes = shot.get("takes", [])
+    if not 1 <= a.take <= len(takes):
+        die("take number is the 1-based index in the shot's takes list")
+    selected = takes[a.take - 1]
+    path = Path(selected)
+    if path.is_absolute() or ".." in path.parts or not (d / path).is_file():
+        die("selected take does not exist in the episode")
+    metadata = (d / path).with_suffix(".json")
+    if metadata.exists() and load(metadata).get("route") != route(shot):
+        die("selected take belongs to a different production route")
+    shot["approved_take"] = selected
     shot["status"] = "done"
     save(d / "episode.json", ep)
-    done = sum(s.get("status") == "done" for s in ep["shots"])
-    print(f"filed {name}{src.suffix.lower()} with its prompt. {done}/{len(ep['shots'])} shots have a clip")
+    print(f"approved {selected}; rebuild the edit sheet")
+
+
+def cmd_budget(a):
+    ep = load(find_episode(a.ep) / "episode.json")
+    print(json.dumps(budget_info(series(), ep), indent=2))
+
+
+def cmd_ready(a):
+    d, ser = find_episode(a.ep), series()
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    if report(ser, ep, d):
+        die("fix manifest errors first")
+    if not ser.get("approved") or not ep.get("script_approved"):
+        die("approve the series bible and script before spending credits")
+    if route(shot) != "video":
+        die("this is not a video shot; follow visual-plan.md")
+    if shot.get("status") == "done" and shot.get("approved_take"):
+        die("shot already approved; skip it")
+    if not valid_number(a.next_credits):
+        die("next credits must be a finite nonnegative amount")
+    config = production(ser)
+    if video_attempts(shot) >= config["max_attempts"]:
+        die("attempt limit reached; use a still/diagram/controlled-3d fallback or get producer approval to change the limit")
+    ingredients = ingredient_map(ep)
+    for i in shot.get("ingredients", []):
+        ing = ingredients[i]
+        if not ing.get("approved") or not ingredient_path(d, ing).is_file():
+            die(f"ingredient {i} must be approved and exist")
+    ceiling = cap(ser, ep)
+    if ceiling is not None and cost(ep) + a.next_credits > ceiling:
+        die("next attempt would exceed episode credit cap")
+    batch = ep.get("batch_id")
+    batch_cap = config["batch_credit_cap"]
+    if batch_cap is not None:
+        if not batch:
+            die("set batch_id before spending against a batch cap")
+        batch_cost = sum(cost(other) for other in (load(p / "episode.json") for p in episode_dirs())
+                         if other.get("batch_id") == batch)
+        if batch_cost + a.next_credits > batch_cap:
+            die("next attempt would exceed batch credit cap")
+    print("preflight passed; manually generate one shot using the current Flow quote, then log the actual attempt")
+
+
+def cmd_attempt(a):
+    d = find_episode(a.ep)
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    if not valid_number(a.credits) or not valid_number(a.seconds):
+        die("credits and seconds must be finite and nonnegative")
+    # Always log actual charges, even if they exceed the planning cap.
+    shot.setdefault("attempts", []).append({"kind": a.kind, "model": a.model, "resolution": a.resolution,
+        "seconds": a.seconds, "credits": a.credits, "outcome": a.outcome, "note": a.note})
+    save(d / "episode.json", ep)
+    print(json.dumps(budget_info(series(), ep), indent=2))
 
 
 def cmd_status(a):
@@ -441,8 +655,10 @@ def cmd_status(a):
         e = load(d / "episode.json")
         shots = e.get("shots", [])
         rows.append({"episode": e["id"], "title": e["title"], "format": e["format"], "status": e["status"],
-                     "clips": f"{sum(s.get('status') == 'done' for s in shots)} of {len(shots)}",
+                     "clips": f"{sum(s.get('status') == 'done' and bool(s.get('approved_take')) for s in shots)} of {len(shots)}",
                      "seconds": round(timings(ser, e)[-1][1]) if shots else 0,
+                     "video_shots": sum(route(s) == "video" for s in shots),
+                     "actual_credits": cost(e), "batch_id": e.get("batch_id", ""),
                      "sources": len({x["url"] for c in e["claims"] for x in c.get("sources", []) if x.get("url")})})
     if not rows:
         print("no episodes yet")
@@ -478,7 +694,18 @@ def main():
     g.add_argument("--audio")
     g.add_argument("--seconds", type=float)
     add("prompt", cmd_prompt, ep, n)
-    add("file", cmd_file, ep, n, (["clip"], {}))
+    add("file", cmd_file, ep, n, (["clip"], {}), (["--prompt-file"], {}))
+    add("approve", cmd_approve, ep, n, (["take"], {"type": int}))
+    add("budget", cmd_budget, ep)
+    add("ready", cmd_ready, ep, n, (["--next-credits"], {"required": True, "type": float}))
+    add("attempt", cmd_attempt, ep, n,
+        (["--credits"], {"required": True, "type": float}),
+        (["--kind"], {"choices": ["video", "extend", "image", "reference", "upscale"], "default": "video"}),
+        (["--model"], {"required": True}),
+        (["--resolution"], {"required": True}),
+        (["--seconds"], {"required": True, "type": float}),
+        (["--outcome"], {"required": True, "choices": ["usable", "rejected", "error"]}),
+        (["--note"], {"default": ""}))
     add("status", cmd_status)
     a = p.parse_args()
     a.fn(a)
