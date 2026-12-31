@@ -1,0 +1,42 @@
+{
+  "id": "skate-short-production",
+  "title": "Skate short production",
+  "steps": [
+    {
+      "title": "Set the look",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "The host description is approved and no reference image shows a real person, logo or borrowed character."
+    },
+    {
+      "title": "Pick a story and check the facts",
+      "skills": [
+        "skate-history-shorts",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "Each claim is marked verified, attributed or disputed, and has a working source link."
+    },
+    {
+      "title": "Write the script and shot list",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "`skate.py check` reports no errors and the user has approved the narration."
+    },
+    {
+      "title": "Generate the clips in Flow",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "Each shot has a filed clip, and the host, clothes and props match the reference images."
+    },
+    {
+      "title": "Edit and publish",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "Captions match the voiceover, the title is supported by the claims and the AI disclosure question is answered for this video."
+    }
+  ]
+}

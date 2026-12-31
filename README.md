@@ -22,6 +22,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
+| [Skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video. |
 
 ## Web styles
 
@@ -120,6 +121,7 @@ Controls, tracks, and what players do.
 | Skill | Use it to |
 | --- | --- |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
+| [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced script, shot list, Google Flow prompts and captions |
 
 ## Adding or moving a skill
 
