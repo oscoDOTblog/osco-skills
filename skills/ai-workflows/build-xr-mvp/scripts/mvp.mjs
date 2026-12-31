@@ -12,8 +12,10 @@ const HELP = `node mvp.mjs <command>
   red <id>          run a new smoke before the feature exists. It has to fail
   check             run the current stage's checks on committed work
   cut <id> "<why>"  drop a must-have that is on the brief's cut list
-  site              create the brief's test site on Vercel, once, while the user is there to sign in
-  publish           put the last passed stage on the test site and check it from outside
+  site git <branch> use a Vercel project that builds every push to <branch>, made with Claude's Vercel connector
+  site              or create the project with the Vercel CLI, while the user is there to sign in
+  publish           put the last passed stage on the test site
+  online <url>      record the site after a git publish, once you saw this version there without signing in
   report            write mvp/REPORT.md for the headset test
 Exit codes: 0 fine, 1 a check failed, 2 can't run, 3 stop trying and cut or hand over`;
 const BRIEF = 'mvp/brief.json', LOG = 'mvp/log.json', NOTES = 'mvp/notes.md';
@@ -78,7 +80,7 @@ function run(check, { brief, log }) {
   return { code: broke ? 2 : result.status ?? 2, output };
 }
 
-// The test site. Its production address is the only one that opens without a Vercel login, so every version goes there.
+// The test site. With "site git", Vercel builds what publish pushes. Otherwise publish uploads the build itself. Its production address is the only one that opens without a Vercel login, so every version goes there.
 // That is safe only because the project is new and holds nothing but this game.
 function vercel(command, { brief }) {
   const [project, team] = brief.allow.testSite.split('/').reverse();
@@ -135,7 +137,7 @@ const commands = {
     for (const m of must) console.log(`- ${m.id}: ${m.do} -> ${m.see}`);
     for (const c of log.cut) console.log(`- ${c.id}: CUT, ${c.why}`);
     if (log.site?.url) console.log(`Online: ${log.site.url} has "${log.site.stage}" (${log.site.commit})`);
-    if (unpublished(state)) console.log(log.site ? `First run: publish. "${lastPassed(state).id}" passed and is not online yet.` : 'No test site yet. While the user is there, run: site');
+    if (unpublished(state)) console.log(log.site?.pushed?.commit === log.passed[lastPassed(state).id].commit ? 'First check the pushed version, then run: online <url>' : log.site ? `First run: publish. "${lastPassed(state).id}" passed and is not online yet.` : 'No test site yet. While the user is there, run: site');
     if (!stage && log.site && unpublished(state)) stop(0, 'Then run: next');
     if (!stage) stop(0, existsSync('mvp/REPORT.md') ? 'READY FOR THE HEADSET. See mvp/REPORT.md' : 'All stages passed. Run: report');
     console.log(`Now: ${stage.id}. ${stage.goal}`);
@@ -186,10 +188,16 @@ const commands = {
     log.cut.push({ id, why, at: now() }); delete log.fails['smoke:' + id]; save(log);
     stop(0, `Cut "${id}". Remove its unfinished parts from the game, so the player doesn't find them.`);
   },
-  site() {
+  site(how, branch = 'main') {
     const state = load(), { brief, log } = state, project = brief.allow?.testSite;
     if (!project) stop(2, 'The brief has no "testSite", so nothing may go online');
     if (log.site) stop(0, `${project} is ready`);
+    if (how === 'git') {
+      if (!brief.allow.push) stop(2, 'This route publishes by pushing to GitHub, and the brief does not allow "push"');
+      if (!git('remote', 'get-url', 'origin')) stop(2, 'This project has no GitHub repository as "origin"');
+      log.site = { project, branch, createdAt: now() }; save(log);
+      stop(0, `${project} builds every push to ${branch}. From now on only publish pushes to ${branch}.`);
+    }
     // "project create" also succeeds for a project that exists, so look first. Publishing there would replace a live site.
     const found = vercel('project inspect PROJECT --json', state);
     if (found.ok) stop(2, `Vercel already has a project called ${project}. Choose a new name in the brief and get a new yes.`);
@@ -211,6 +219,12 @@ const commands = {
       const tries = log.fails.publish = (log.fails.publish ?? 0) + 1; save(log);
       stop(tries < brief.limits.attempts ? 1 : 3, `${why}\nAttempt ${tries} of ${brief.limits.attempts}.${tries < brief.limits.attempts ? '' : ` Write it in ${NOTES} under Parked and go on building. The next passed stage tries again.`}`);
     };
+    if (log.site.branch) {
+      const pushed = spawnSync('git', ['push', 'origin', `HEAD:refs/heads/${log.site.branch}`], { encoding: 'utf8' });
+      if (pushed.status !== 0) failed('The push failed:\n' + pushed.stderr.trim());
+      log.site = { ...log.site, pushed: { commit, stage: last.id, head: git('rev-parse', 'HEAD') } }; save(log);
+      stop(0, `Pushed "${last.id}" as ${log.site.pushed.head}. Wait until the connector shows that Vercel's build of this commit is ready. Then open the project's address in a browser that is not signed in, and run: online <url>`);
+    }
     const build = spawnSync('npm run build', { shell: true, encoding: 'utf8', maxBuffer: 64e6 });
     if (build.status !== 0) failed((build.stdout + build.stderr).trim().slice(-2000));
     const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath ?? f.path}/${f.name}`.replaceAll('\\', '/').replace(/^dist\//, ''));
@@ -223,6 +237,13 @@ const commands = {
     if (wrong) failed(wrong);
     log.site = { ...log.site, url, stage: last.id, commit, at: now() }; delete log.fails.publish; save(log);
     stop(0, `"${last.id}" is online at ${url}. All ${files.length} files match, and it opens without a login.`);
+  },
+  online(url) {
+    const { log } = load(), { pushed, ...site } = log.site ?? {};
+    if (!pushed) stop(2, 'Nothing was pushed. Run: publish');
+    if (!/^https:\/\/[^/]+$/.test(url ?? '')) stop(2, 'Give the address, such as https://my-game.vercel.app');
+    log.site = { ...site, url, stage: pushed.stage, commit: pushed.commit, at: now() }; delete log.fails.publish; save(log);
+    stop(0, `"${pushed.stage}" is online at ${url}`);
   },
   report() {
     const { brief, log, must, stage } = load();

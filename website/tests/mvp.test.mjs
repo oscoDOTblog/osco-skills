@@ -28,7 +28,7 @@ function project(t) {
   run('git', 'init', '-q')
   mkdirSync(join(cwd, 'scripts'))
   assert.equal(mvp('init').code, 0)
-  return { cwd, env, mvp, write, commit, smoke, edit }
+  return { cwd, env, run, mvp, write, commit, smoke, edit }
 }
 const fill = (brief) => Object.assign(brief, {
   title: 'T', pitch: 'p', fun: 'f', look: 'l', loop: ['a', 'b', 'c'], smoke: 'node', cuts: ['extra'],
@@ -145,4 +145,31 @@ test('Only a passed stage goes online, on a new project, and every file is compa
   assert.match(p.mvp('next').out, /Online: http/)
   p.mvp('report')
   assert.match(readFileSync(join(p.cwd, 'mvp/REPORT.md'), 'utf8'), /Open http:\/\/127/)
+})
+test('With a git site, publish pushes the passed version and waits for a look at it', (t) => {
+  const p = project(t)
+  p.edit((b) => { fill(b); b.allow.testSite = 'my-game' })
+  p.mvp('approve', 'Sam')
+  p.smoke('loop', 'pass')
+  p.commit()
+  assert.match(p.mvp('site', 'git').out, /does not allow "push"/)
+  p.edit((b) => { b.allow.push = true })
+  p.mvp('approve', 'Sam')
+  assert.match(p.mvp('site', 'git').out, /no GitHub repository/)
+  p.run('git', 'init', '-q', '--bare', 'remote')
+  p.write('.gitignore', 'remote\n')
+  p.commit()
+  p.run('git', 'remote', 'add', 'origin', join(p.cwd, 'remote'))
+  assert.equal(p.mvp('site', 'git').code, 0)
+  assert.equal(p.mvp('online', 'https://my-game.vercel.app').code, 2, 'nothing was pushed')
+  p.mvp('check')
+  assert.equal(p.mvp('publish').code, 0)
+  assert.equal(p.run('git', '-C', 'remote', 'rev-parse', 'main').out, p.run('git', 'rev-parse', 'HEAD').out)
+  assert.match(p.mvp('next').out, /run: online/)
+  assert.equal(p.mvp('online', 'my-game').code, 2)
+  assert.equal(p.mvp('online', 'https://my-game.vercel.app').code, 0)
+  assert.match(p.mvp('next').out, /Online: https:\/\/my-game/)
+  p.write('later.txt', 'x')
+  p.commit()
+  assert.match(p.mvp('publish').out, /Only tested versions go online/)
 })

@@ -4,13 +4,13 @@ Turn a game idea into a playable IWSDK MVP. You approve a one-page brief, the ag
 
 ## Agree on the brief
 
-The user answers at most five questions and approves one page: the pitch, the core loop, up to five must-haves, what to cut first, limits, and what the agent may do alone. If test builds may go online, create the Vercel test site now, while the user can sign in. Challenge the idea here, while changing it is free. Settle concept art for a hero object now or leave it for after the headset test.
+The user answers at most five questions and approves one page: the pitch, the core loop, up to five must-haves, what to cut first, limits, and what the agent may do alone. If test builds may go online, agree on the name of the test site. Challenge the idea here, while changing it is free. Settle concept art for a hero object now or leave it for after the headset test.
 
 **Check** — The user said yes to the finished brief, and it is frozen.
 
 ## Start from something that runs
 
-Scaffold with IWSDK's planner and blocks, commit the untouched starter, and add iwsdk-agent-kit for its runtime guard. Stay with one agent. Record anything that already fails, so it isn't blamed on new code later.
+Scaffold with IWSDK's planner and blocks, commit the untouched starter, and add iwsdk-agent-kit for its runtime guard. Stay with one agent. Record anything that already fails, so it isn't blamed on new code later. If the brief has a test site, create it now, while the user is there.
 
 **Check** — The untouched starter builds, enters XR in the emulator and logs no errors.
 
@@ -64,10 +64,11 @@ For a long run, put `/goal` in front in Claude Code or Codex, and allow `npm`, `
 
 ## Test builds online
 
-With a `testSite` in the brief, every passed stage goes to one Vercel address that stays the same, so you can try the core loop on your headset while the agent goes on. Only versions that passed their checks are published, and each file is compared after the upload.
+With a `testSite` in the brief, every passed stage goes to one Vercel address that stays the same, so you can try the core loop on your headset while the agent goes on. Only versions that passed their checks are published.
 
-- **You do once:** `npx vercel@69 login`. New games then need no hosting work from you.
-- **Anyone with the address can open it.** It holds only the built game, not your code.
+- **In Claude, connect Vercel once.** For a new game you create the GitHub repository, and the agent sets up the site. Every push to `main` then goes live.
+- **In Codex or without the connector,** run `npx vercel@69 login` once per computer.
+- **Anyone with the address can open it.** The site holds only the built game, not your source.
 - **AWS comes later.** When you decide to keep a game, give it its own address with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
 - **Check your plan.** Vercel's [free plan](https://vercel.com/docs/limits/fair-use-guidelines) is for non-commercial personal use.
 

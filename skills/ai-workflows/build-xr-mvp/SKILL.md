@@ -34,7 +34,13 @@ Scaffold (step 2), run `node "$SKILL/scripts/mvp.mjs" init` and fill in `mvp/bri
 
 Show the brief as a short list and get a yes. Then `mvp.mjs approve "<name>"`. From here the brief is frozen, and a changed one needs a new yes. Never approve it yourself.
 
-If the brief has a `testSite`, run `mvp.mjs site` while the user is still there. It creates the Vercel project and refuses a name that already exists. If it says that nobody is signed in, the user runs `npx vercel@69 login`, or sets `VERCEL_TOKEN` on a machine without a browser. Never ask for the token in chat.
+If the brief has a `testSite`, set it up right after the starter is committed (step 2), while the user is still there. Use the first route that fits:
+
+1. **Claude's Vercel connector**, when its tools are in the session. The user needs no login. It needs a GitHub repository as `origin`, and `push` allowed in the brief.
+   1. Look for the name with `list_projects` and stop if it exists. `create_git_project` would reuse a project that is already linked to this repository.
+   2. Push the untouched starter to `main` and create the project with `create_git_project`. Vercel then builds every push to `main`.
+   3. Run `mvp.mjs site git`.
+2. **The Vercel CLI**, in Codex or without the connector. `mvp.mjs site` creates the project and refuses a name that exists. If nobody is signed in, the user runs `npx vercel@69 login`, or sets `VERCEL_TOKEN` on a machine without a browser. Never ask for the token in chat.
 
 **Concept art needs the user's choices.** If one object has to look a certain way, settle its picture with model-from-concept-art together with the brief, or leave it for after the headset test.
 
@@ -91,7 +97,8 @@ if (import.meta.env.DEV) globalThis.__mvp = () => ({ phase, score, held, places:
 ```
 
 ```js
-import { enter, grab, moveTo, noErrors, press, squeeze, state, target, until } from './xr.mjs';
+import { enter, grab, hasEnterButton, moveTo, noErrors, press, squeeze, state, target, until } from './xr.mjs';
+hasEnterButton();
 enter();
 for (const side of ['right', 'left']) {
   press('start', side);
@@ -105,22 +112,26 @@ for (const side of ['right', 'left']) {
 noErrors();
 ```
 
+`hasEnterButton()` fails when the page has no HTML button such as "Enter VR". Add one that calls `world.launchXR()`, and hide it during the session. Without it, people have to find a small option in the headset browser's toolbar.
+
 Only read `__mvp`. A smoke that sets the score proves nothing.
 
 **`look`.** Take pictures with `picture()` at the start, mid-action and at the end, open them, and compare each with the brief in `mvp/look.md`: what matches, what doesn't, what you changed. Check that the first thing to use is in the first view, within reach, resting on something, and not covered by another thing. Use the blocks' props and scene kits first. Make your own models only where the pitch needs one, with direct-xr-art, build-xr-assets and audit-xr-glb.
 
 **`ship`.** Serve the production build and run playtest-web-game's `chaos` on it. Then have a reviewer who hasn't seen the work read the brief, the pictures and the code, and name what would spoil the first playtest. Use a fresh session if `allow.extraAgents` is false, and say so if you had to review it yourself. Put findings and fixes in `mvp/review.md`.
 
-**The test site.** `publish` builds the version that passed, uploads that build to Vercel, then downloads every file without signing in and compares it. The address stays the same, so the user can try the core loop on a headset while you go on.
+**The test site.** Its address stays the same, so the user can try the core loop on a headset while you go on. `publish` refuses anything but a passed version. If you already changed the game, pass the next stage first.
 
-- Only a passed stage goes online. If you already changed the game, pass the next stage first.
-- It uses the project's production address, because Vercel asks for a login on preview addresses by default. That is why the project has to be new and hold only this game.
+- **With the connector,** `publish` pushes to `main`. Don't push there yourself before the last stage. Work on another branch if you want to push in between. Wait for the build of that commit with `list_deployments`, and read a failed one with `list_deployment_events`. Then open the address without signing in and run `mvp.mjs online <url>`.
+- **With the CLI,** `publish` uploads the build, downloads every file without signing in and compares it.
+- Use the project's production address, such as `https://my-game.vercel.app`. Vercel asks for a login on the others by default. That is why the project has to be new and hold only this game.
+- **A blank page can be your browser.** A browser without WebGL shows nothing. Serve the same build locally in one that has it before you look for a bug.
 - If the site asks for a login anyway, don't change the protection or use a bypass. Park it for the user.
-- If publishing fails, keep building. The runner tries again after the next passed stage.
+- If publishing fails, keep building. The next passed stage tries again.
 
 ## 5. Hand over
 
-`mvp.mjs report` writes `mvp/REPORT.md` with the headset test, what works, what was cut and your notes. With a test site it also has the address and the version that is there. Without one, fill in the steps for the user's headset from the project's `iwsdk-native-xr-test` skill or its AGENTS.md.
+`mvp.mjs report` writes `mvp/REPORT.md` with the headset test, what works, what was cut and your notes. With a test site it also has the address and the version that is there. Commit it, and push once more if the site builds from `main`. The game itself is unchanged by that. Without one, fill in the steps for the user's headset from the project's `iwsdk-native-xr-test` skill or its AGENTS.md.
 
 Tell the user in a few lines: how to play, what was cut, what is parked, and that comfort, reach and real frame rate are untested. The emulator can't show those.
 
@@ -131,7 +142,8 @@ If the user decides to keep the game, host-xr-app gives it its own address on AW
 ## Limits
 
 - Tried once from start to finish, on a small seated game with controllers in a cloud container without a graphics card. Hands, mixed reality, a real headset and an overnight run haven't been tried.
-- `site` and `publish` ran with the real Vercel CLI against a local stand-in for Vercel, not yet with a real account.
+- The connector route ran on a real account with a public repository. The CLI route ran only against a local stand-in for Vercel.
+- On Vercel's Hobby plan, commits by anyone but the account's owner can be blocked in private repositories.
 - Vercel's free Hobby plan is for non-commercial personal use and takes up to 100 MB per upload. A game that is meant to earn money needs a paid plan or another host.
 - The runner is a guard rail, not a lock. An agent that edits `mvp/log.json` can get around it.
 - For a car game add build-race-tracks and build-vr-cockpit. For parallel work on a finished MVP use the agent kit's feature batches.
