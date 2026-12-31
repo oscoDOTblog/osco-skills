@@ -1,6 +1,6 @@
 {
   "name": "My skate history series",
-  "style": "Handmade paper-cutout stop-motion, layered construction paper with visible torn edges and soft shadows, slightly jerky frame rate",
+  "style": "Original animated skate-zine: bold editorial shapes, paper texture, layered cutout-style motion and restrained camera moves.",
   "palette": "sun-faded orange, dusty teal, cream and asphalt grey",
   "host": {
     "ingredient_id": "host",
@@ -20,11 +20,10 @@
     8
   ],
   "approved": false,
-  "production": {
-    "hero_shots": 3,
-    "max_attempts": 2,
-    "credits_per_attempt": null,
-    "episode_credit_cap": null,
-    "batch_credit_cap": null
+  "native_palette": {
+    "paper": "#F2E7D1",
+    "ink": "#22282A",
+    "accent": "#B83D2E",
+    "secondary": "#276E70"
   }
 }

@@ -1,13 +1,13 @@
 {
   "id": "skate-short-production",
-  "title": "Skate short production",
+  "title": "OpenAI-native skate short production",
   "steps": [
     {
       "title": "Set the look",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "The original host, style and versioned reference assets are approved."
+      "acceptance": "Original host, art direction, narration voice and versioned reference assets are approved."
     },
     {
       "title": "Pick a story and check the facts",
@@ -18,25 +18,25 @@
       "acceptance": "Each claim is marked verified, attributed or disputed, and has a working source link."
     },
     {
-      "title": "Write the script and shot list",
+      "title": "Script, voice and native plan",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "skate.py check reports no errors; the user approves the narration and hybrid shot routes."
+      "acceptance": "skate.py check has no errors; narration and native scene plan are approved."
     },
     {
-      "title": "Produce and approve visuals",
+      "title": "Render and approve visuals",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Each shot has an explicitly approved take; actual credits and retries are logged; continuity, period and mechanics pass review."
+      "acceptance": "Native or locally authored media are rendered, filed and explicitly approved; continuity, period and mechanics pass review."
     },
     {
       "title": "Edit and publish",
       "skills": [
         "skate-history-shorts"
       ],
-      "acceptance": "Captions match actual speech, sources and media rights are recorded, and final review and disclosure are complete."
+      "acceptance": "Captions match speech; original/licensed sound and visual rights are confirmed; final human review and disclosure are complete."
     }
   ]
 }

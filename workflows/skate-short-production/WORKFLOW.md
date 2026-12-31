@@ -1,42 +1,45 @@
-# Skate short production
+# OpenAI-native skate short production
 
-Take one skateboarding story from research to a finished 45 to 55 second vertical video. Generate only hero clips by hand in Google Flow; use illustrated stills and deterministic diagrams or controlled 3D for the rest.
+Produce a sourced, captioned 45–55 second vertical short using ChatGPT/Astra for research,
+original art and audio, Codex for native animation and assembly, and local rendering tools.
+No external AI video generation or separate AI service subscription is required.
 
-## Set the look
+## 1. Set the look
+Approve an original host, art style, palette, narration voice and caption style. Version
+shared assets. Use OpenAI image/audio tools when available; local Python, SVG, Blender,
+Three.js and FFmpeg are execution engines, not AI providers.
 
-Settle the art style, palette, narrator and one original recurring host. Save the series bible for any other model you use. Version and lock shared references.
+**Check** — Approved series bible, original character and approved shared asset versions.
 
-**Check** — The host description is approved and no reference image shows a real person, logo or borrowed character.
+## 2. Pick a story and check facts
+Research and source every material claim, including disputed firsts. Independently challenge
+the sources with stress-test-ai-work or a separate skeptical research pass.
 
-## Pick a story and check the facts
+**Check** — Each claim has direct evidence and verified/attributed/disputed wording.
 
-Choose one story, not the whole history of skateboarding. The skill lists ten researched topics with view counts and known disputes. Challenge the claims with a second model when one is available.
+## 3. Script, voice and native plan
+Write six to eight distinct beats, approve the script, create the clean narration, then build
+the scene manifest against measured audio. Route shots to motion-2d, diagram, still or
+controlled-3d (rights-cleared archive is optional).
 
-**Check** — Each claim is marked verified, attributed or disputed, and has a working source link.
+**Check** — `skate.py check` reports no errors; user approves narrative and visual plan.
 
-## Write the script and shot list
+## 4. Render and review
+Preview built-in SVG scenes, use `skate.py ready`, render locally with optional FFmpeg, or
+author custom native 2D/3D media. File and explicitly approve each selected take.
 
-Write six to eight shots, with about three on the video route, in a different story format from the last episode. Read the narration and sources before spending credits.
+**Check** — All media match the era, continuity, original art, physical board mechanics and rights.
 
-**Check** — `skate.py check` reports no errors and the user has approved the narration.
+## 5. Edit, review and publish
+Align approved shots and captions to narration, mix original sound separately, export a
+vertical master, inspect on a phone, review sources/rights/disclosure and publish manually.
 
-## Produce and approve visuals
+**Check** — Human final approval; no automatic publication.
 
-Make and approve missing reference images first. Check the current Flow quote with `skate.py ready`, log actual attempts and use fallback routes after the configured retry limit. File and approve specific takes, not simply the last download.
-
-**Check** — Each shot has an explicitly approved media take, the budget/retry log is current, and the host, period details, props and mechanics pass review.
-
-## Edit and publish
-
-Record the voiceover before expensive generation when possible; rebuild captions to its real length and sync them in the editor. Cut from the edit sheet, then add the sources to the description.
-
-**Check** — Captions match the voiceover, the title is supported by the claims and the AI disclosure question is answered for this video.
-
-## Batch production
-
-Pilot one complete episode; then research and script five distinct episodes together, prepare missing shared assets, generate only hero shots, review, edit and package. Track actual credits via `skate.py status` and `skate.py budget`. Use a shared batch_id and configured cap. Human approval remains required for spending and publishing.
-
-## Install the skills used across these steps
+## Scale only after the pilot
+Complete and time one short, then build reusable scene primitives and a batch of five. The
+current MVP renders native SVG clips; the full assembly engine, rigged host and controlled
+3D trick library are later phases. Track local render seconds, human review time and asset reuse.
 
 ```sh
 npx skills add oscoDOTblog/osco-skills --skill skate-history-shorts stress-test-ai-work
