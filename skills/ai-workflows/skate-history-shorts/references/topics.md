@@ -7,7 +7,7 @@ millions. In a search for the general evolution of skateboarding, the top result
 next few had 7K-10K. So never pitch "the history of skateboarding"; pitch one story inside it.
 
 **What they do not prove.** Most are long videos with real footage, some more than ten years old. They show
-interest in the story, not how an AI-animated short will do.
+interest in the story, not how an animated short will do.
 
 "Starting facts" need confirming in stage 2. "Watch out" lists where sources disagreed.
 
@@ -120,7 +120,7 @@ interest in the story, not how an AI-animated short will do.
 ## 9. Did a drought invent pool skating?
 - **Evidence:** The Dog Bowl, 766K. https://www.youtube.com/watch?v=_US7hzuohTo
 - **Hook:** "Did a drought invent pool skating?"
-- **Starting facts:** see the finished example in `assets/example-episode.json`.
+- **Starting facts:** see the finished example in `assets/example/`.
 - **Watch out:** accounts date the emptied pools to 1975, 1976 or 1977.
 - **Sources:** https://www.climatology.uni-mainz.de/files/2023/12/Buentgen_2023_PNAS.pdf -
   https://www.cam.ac.uk/node/243701 - https://www.npr.org/sections/pictureshow/2010/09/16/129916872/skateboarding
