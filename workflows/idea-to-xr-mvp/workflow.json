@@ -52,8 +52,7 @@
     {
       "title": "Hand over for the headset",
       "skills": [
-        "build-xr-mvp",
-        "host-xr-app"
+        "build-xr-mvp"
       ],
       "acceptance": "The user can open the game and has the test in hand. Comfort, reach and frame rate on the device are marked untested."
     }

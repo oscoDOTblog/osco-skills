@@ -12,10 +12,13 @@ const HELP = `node mvp.mjs <command>
   red <id>          run a new smoke before the feature exists. It has to fail
   check             run the current stage's checks on committed work
   cut <id> "<why>"  drop a must-have that is on the brief's cut list
+  site              create the brief's test site on Vercel, once, while the user is there to sign in
+  publish           put the last passed stage on the test site and check it from outside
   report            write mvp/REPORT.md for the headset test
 Exit codes: 0 fine, 1 a check failed, 2 can't run, 3 stop trying and cut or hand over`;
 const BRIEF = 'mvp/brief.json', LOG = 'mvp/log.json', NOTES = 'mvp/notes.md';
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
+const SITE = /^([a-z0-9][a-z0-9-]*\/)?[a-z0-9][a-z0-9-]{0,80}$/;
 const save = log => writeFileSync(LOG, JSON.stringify(log, null, 2) + '\n');
 const stop = (code, text) => { console.log(text); process.exit(code); };
 const git = (...args) => spawnSync('git', args, { encoding: 'utf8' }).stdout.trim();
@@ -31,6 +34,7 @@ function problems(brief) {
   if ((brief.cuts ?? []).some(id => !ids.includes(id))) found.push('"cuts" may only list ids from "must"');
   if (ids.length > 1 && !brief.cuts?.length) found.push('"cuts" needs the ids to drop first when time runs out');
   if (!(brief.limits?.attempts > 0 && brief.limits?.hours > 0)) found.push('"limits" needs attempts and hours');
+  if (brief.allow?.testSite && !SITE.test(brief.allow.testSite)) found.push('"testSite" is a new Vercel project name, such as my-game or my-team/my-game, in lowercase');
   if (!brief.stages?.length || !brief.smoke) found.push('keep "stages" and "smoke" from the template');
   return found;
 }
@@ -74,6 +78,37 @@ function run(check, { brief, log }) {
   return { code: broke ? 2 : result.status ?? 2, output };
 }
 
+// The test site. Its production address is the only one that opens without a Vercel login, so every version goes there.
+// That is safe only because the project is new and holds nothing but this game.
+function vercel(command, { brief }) {
+  const [project, team] = brief.allow.testSite.split('/').reverse();
+  const result = spawnSync(`npx -y vercel@69 ${command.replace('PROJECT', project)} --non-interactive${team ? ` --scope ${team}` : ''}`, { shell: true, encoding: 'utf8', timeout: 6e5, maxBuffer: 64e6 });
+  let reply = {};
+  // Errors arrive as JSON on either stream.
+  for (const text of [result.stderr, result.stdout]) try { reply = JSON.parse(text); } catch {}
+  return { ok: result.status === 0, reply, output: (result.stdout + result.stderr).trim().slice(-1500) };
+}
+const lastPassed = ({ brief, log }) => brief.stages.findLast(s => log.passed[s.id]);
+function unpublished(state) {
+  const { brief, log } = state, last = lastPassed(state);
+  return brief.allow?.testSite && last && log.site?.commit !== log.passed[last.id].commit && !((log.fails.publish ?? 0) >= brief.limits.attempts);
+}
+const get = url => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+/** Compares every file with what a stranger gets from the site. Returns what is wrong, or nothing. */
+async function compare(url, files) {
+  for (let i = 0; ; i++) {
+    const page = await get(url + '/').catch(error => ({ status: 0, why: error.cause?.message ?? error.message }));
+    if ([401, 403].includes(page.status) || /vercel\.com/.test(page.headers?.get('location') ?? '')) return 'It asks for a login. Leave the protection alone and park it: the user can set Deployment Protection to Standard Protection in the project settings.';
+    if (page.status === 200 && Buffer.from(await page.arrayBuffer()).equals(readFileSync('dist/index.html'))) break;
+    if (i === 10) return `${url} does not show this version (${page.why ?? 'status ' + page.status})`;
+    await new Promise(done => setTimeout(done, 3000));
+  }
+  for (const file of files) {
+    const reply = await get(`${url}/${file.split('/').map(encodeURIComponent).join('/')}`);
+    if (file !== 'index.html' && (reply.status !== 200 || !Buffer.from(await reply.arrayBuffer()).equals(readFileSync('dist/' + file)))) return `${file} is missing or different (status ${reply.status})`;
+  }
+}
+
 const commands = {
   init() {
     if (existsSync(BRIEF)) stop(2, BRIEF + ' already exists');
@@ -90,7 +125,8 @@ const commands = {
     if (found.length) stop(2, found.map(p => '- ' + p).join('\n'));
     const old = existsSync(LOG) ? json(LOG) : {};
     // A new brief means new acceptance: earlier passes no longer count, but smokes already seen failing do.
-    save({ approvedBy: who, approvedAt: now(), brief, passed: {}, fails: {}, red: old.red ?? {}, cut: [] });
+    save({ approvedBy: who, approvedAt: now(), brief, passed: {}, fails: {}, red: old.red ?? {}, cut: [],
+      ...(old.site && old.site.project === brief.allow?.testSite ? { site: old.site } : {}) });
     stop(0, `Approved by ${who}. Now run: next`);
   },
   next() {
@@ -98,6 +134,9 @@ const commands = {
     console.log(`${brief.title}: ${Object.keys(log.passed).length} of ${brief.stages.length} stages passed, ${Math.max(0, hoursLeft(state)).toFixed(1)} h left`);
     for (const m of must) console.log(`- ${m.id}: ${m.do} -> ${m.see}`);
     for (const c of log.cut) console.log(`- ${c.id}: CUT, ${c.why}`);
+    if (log.site?.url) console.log(`Online: ${log.site.url} has "${log.site.stage}" (${log.site.commit})`);
+    if (unpublished(state)) console.log(log.site ? `First run: publish. "${lastPassed(state).id}" passed and is not online yet.` : 'No test site yet. While the user is there, run: site');
+    if (!stage && log.site && unpublished(state)) stop(0, 'Then run: next');
     if (!stage) stop(0, existsSync('mvp/REPORT.md') ? 'READY FOR THE HEADSET. See mvp/REPORT.md' : 'All stages passed. Run: report');
     console.log(`Now: ${stage.id}. ${stage.goal}`);
     for (const check of stage.checks.flatMap(c => expand(c, must))) console.log(`  [ ] ${check}${log.fails[check] ? `   failed ${log.fails[check]} of ${brief.limits.attempts}` : ''}`);
@@ -135,7 +174,8 @@ const commands = {
       if (code === 1 && check.startsWith('smoke:') && brief.cuts.includes(id)) stop(3, `Attempt ${failed}: stop here. "${id}" is on the cut list. Build a simpler version that still does what the brief says, or cut it.`);
       stop(3, `Attempt ${failed}: stop here. This can't be cut. Try one clearly different approach. If that fails too, write the cause in ${NOTES} under Parked and hand over the last version that passed.`);
     }
-    log.passed[stage.id] = { commit: git('rev-parse', '--short', 'HEAD'), at: now() }; save(log);
+    log.passed[stage.id] = { commit: git('rev-parse', '--short', 'HEAD'), at: now() };
+    delete log.fails.publish; save(log);
     stop(0, `Stage "${stage.id}" passed at ${log.passed[stage.id].commit}. Run: next`);
   },
   cut(id, ...rest) {
@@ -146,13 +186,51 @@ const commands = {
     log.cut.push({ id, why, at: now() }); delete log.fails['smoke:' + id]; save(log);
     stop(0, `Cut "${id}". Remove its unfinished parts from the game, so the player doesn't find them.`);
   },
+  site() {
+    const state = load(), { brief, log } = state, project = brief.allow?.testSite;
+    if (!project) stop(2, 'The brief has no "testSite", so nothing may go online');
+    if (log.site) stop(0, `${project} is ready`);
+    // "project create" also succeeds for a project that exists, so look first. Publishing there would replace a live site.
+    const found = vercel('project inspect PROJECT --json', state);
+    if (found.ok) stop(2, `Vercel already has a project called ${project}. Choose a new name in the brief and get a new yes.`);
+    if (found.reply.reason === 'login_required') stop(2, 'Not signed in to Vercel. The user runs: npx vercel@69 login');
+    if (found.reply.reason !== 'project_not_found') stop(2, 'Vercel did not answer clearly, so nothing was created:\n' + found.output);
+    const made = vercel('project create PROJECT', state);
+    if (!made.ok) stop(2, made.output);
+    log.site = { project, createdAt: now() }; save(log);
+    stop(0, `Created ${project}. Run publish after each passed stage.`);
+  },
+  async publish() {
+    const state = load(), { brief, log } = state, last = lastPassed(state);
+    if (!log.site) stop(2, 'No test site. Run: site');
+    if (!last) stop(2, 'No stage has passed yet');
+    const { commit } = log.passed[last.id];
+    if (git('status', '--porcelain', '--', '.', ':!mvp') || git('diff', '--name-only', commit, 'HEAD', '--', '.', ':!mvp'))
+      stop(2, `The game changed after "${last.id}" passed at ${commit}. Only tested versions go online, so pass the next stage first.`);
+    const failed = why => {
+      const tries = log.fails.publish = (log.fails.publish ?? 0) + 1; save(log);
+      stop(tries < brief.limits.attempts ? 1 : 3, `${why}\nAttempt ${tries} of ${brief.limits.attempts}.${tries < brief.limits.attempts ? '' : ` Write it in ${NOTES} under Parked and go on building. The next passed stage tries again.`}`);
+    };
+    const build = spawnSync('npm run build', { shell: true, encoding: 'utf8', maxBuffer: 64e6 });
+    if (build.status !== 0) failed((build.stdout + build.stderr).trim().slice(-2000));
+    const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath ?? f.path}/${f.name}`.replaceAll('\\', '/').replace(/^dist\//, ''));
+    const secret = files.find(f => /(^|\/)\.env|\.(pem|key|p12|jks|keystore)$/i.test(f));
+    if (secret) stop(2, `dist/${secret} looks like a secret. Nothing was uploaded.`);
+    const sent = vercel('deploy --cwd dist --project PROJECT --prod --yes --json', state);
+    const url = sent.reply.deployment?.productionUrl;
+    if (!sent.ok || !url) failed('The upload failed:\n' + sent.output);
+    const wrong = await compare(url, files).catch(error => error.message);
+    if (wrong) failed(wrong);
+    log.site = { ...log.site, url, stage: last.id, commit, at: now() }; delete log.fails.publish; save(log);
+    stop(0, `"${last.id}" is online at ${url}. All ${files.length} files match, and it opens without a login.`);
+  },
   report() {
     const { brief, log, must, stage } = load();
     const read = path => existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
     const notes = read(NOTES).replace(/^# .*\n+/, '').replace(/^## /gm, '### ');
     const lines = [`# ${brief.title}`, '', brief.pitch, '',
       stage ? `**Not finished.** It stopped at "${stage.id}".` : '**Every stage passed in the emulator.** Nobody has played it on a headset yet.', '',
-      '## Play it', '', '<!-- Address or commands to open it on the headset -->', '',
+      '## Play it', '', log.site?.url ? `Open ${log.site.url} in the headset's browser and enter XR. It has the version that passed "${log.site.stage}" (${log.site.commit}). Anyone with the address can open it.` : '<!-- Commands to open it on the headset -->', '',
       '## Headset test, about 10 minutes', '', `Play twice without help, ${brief.player.posture}, with ${brief.player.input.join(' and ')}. Say what you expect before each action.`, '',
       '| Question | Answer |', '| --- | --- |',
       '| What did you try first, and was it the right thing? | |',
@@ -169,9 +247,9 @@ const commands = {
       '## Notes', '', notes, ''];
     if (existsSync('mvp/REPORT.md')) stop(2, 'mvp/REPORT.md already exists. Move it first');
     writeFileSync('mvp/REPORT.md', lines.join('\n'));
-    stop(0, 'Wrote mvp/REPORT.md. Fill in "Play it", then hand over.');
+    stop(0, `Wrote mvp/REPORT.md. ${log.site?.url ? 'Hand it over.' : 'Fill in "Play it", then hand over.'}`);
   },
 };
 const [command, ...args] = process.argv.slice(2);
 if (!commands[command]) stop(command === undefined || command === 'help' ? 0 : 2, HELP);
-commands[command](...args);
+await commands[command](...args);
