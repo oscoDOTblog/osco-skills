@@ -2,23 +2,23 @@
 
 Find out what is worth building and end with one approved game plan in its own repository. Nothing gets built here. [XR plan to MVP](../xr-plan-to-mvp/WORKFLOW.md) builds the plan, in a new session.
 
-The market scan and the handover haven't been used for a real game yet.
+The market scan is a manual research process; pilot findings are directional, not validation of demand transfer. The handover still requires explicit approval.
 
 ## Find gaps and demand
 
-Search Quest first for physical activities that nobody offers well. Then check whether Roblox players show lasting demand for the same kind of play. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
+Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve), then derive roles. Search Quest first for unmet needs, including announced and in-development competitors. Then check whether Roblox players perform the same action and show lasting demand. Hold adjacent-only, holiday-driven, or unconfirmed evidence rather than assuming a gap. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
 
-**Check** — Each hypothesis has dated Quest searches, its competitors and a reason it needs physical interaction. Each Roblox candidate has a source, its history and what is missing.
+**Check** — Each hypothesis has dated Quest searches, released/upcoming competitor evidence and a falsifiable physical-interaction advantage. Every Roblox candidate has a sourced description, direct/adjacent fit, durability class, comparable metrics or explicit unknowns.
 
 ## Rank the options
 
-Check rights, scope and direct competitors before scoring. Then rank what is left. A close competitor keeps a concept on hold until there is a real difference, whatever its score.
+Check rights, scope and direct competitors before scoring, including an independent upcoming-title recheck. Then rank what is left. Separate same-day discovery from later confirmation, and do not promote event spikes. If no candidate qualifies, record the decision and stop or propose a reversible 72-hour experiment on paper; do not force a prototype. A close competitor keeps a concept on hold until there is a real difference, whatever its score.
 
 **Check** — Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional.
 
 ## Write the plan
 
-Turn the leading candidate into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, and what the build agent may do alone. Challenge the plan here, while changing it is free.
+If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, and what the build agent may do alone. Challenge the plan here, while changing it is free.
 
 **Check** — Someone who reads only the plan and the brief could build the game, and no game code exists yet.
 

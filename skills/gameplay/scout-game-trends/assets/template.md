@@ -2,11 +2,13 @@
 
 - Search direction: Quest-first (default) / Roblox-first trend follow-up (exception + rationale): [ ]
 - Platform/audience/region/timezone, scope and observation window: [ ]
-- Target mix: ~70% established / 20% emerging / 10% exploratory; actual mix / deviations: [ ]
+- Target mix by evidence class (not creation age): ~70% established/proven / 20% promising/trending / 10% exploratory/faded; unknown separately; actual counts, denominator and deviations: [ ]
 - Preferred niche screen: 1,000–10,000 30-day average CCU and ≥85% positive votes; overrides/rationale: [ ]
 - Unavailable data, tracker freshness/coverage, season/events, selection bias: [ ]
 
 ## 1. XR opportunity hypotheses (before Roblox back-map)
+
+Record each physical verb cluster before selecting roles. Include shared interaction primitives, immediate feedback, variation, constraints and candidate reusable assets; identify held ideas checked against earlier decisions.
 
 | Hypothesis ID / role | Physical verbs / feedback / variation / comfort | Why XR over flat / DLC expansion | Query log (role, verbs, synonyms; platform, region, date) | Coverage / unmet need hypothesis | Decision / falsifier |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +18,7 @@
 | --- | --- | --- | --- | --- | --- |
 | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
-No results is not an established gap; record search coverage and limits even if a query returns no listings.
+Separate released/early access from announced/prototype/canceled/unknown; log independent upcoming-title searches and a pre-score recheck with dates. Separate confirmed from planned features. No results is not an established gap; record search coverage and limits even if a query returns no listings.
 
 ## 2. Roblox demand back-map
 
@@ -30,4 +32,5 @@ No results is not an established gap; record search coverage and limits even if 
 - In-band / watch (above/below-band, cooling, emerging) / unverified / exclude (reason): [ ]
 - Holds (direct overlap without demonstrated distinction or unresolved evidence): [ ]
 - Carry forward previous candidates with descriptions and original dated metrics; do not silently overwrite observations: [ ]
-- Next collection date, normal-period rechecks and evidence gaps: [ ]
+- Same-day discovery vs. 7-/14-day confirmation log (due dates or pending, never invented); comparable normal-period evidence, freshness, source confidence, region/device and gaps: [ ]
+- Next collection date only if owner requests a future scan; no automatic scheduling: [ ]

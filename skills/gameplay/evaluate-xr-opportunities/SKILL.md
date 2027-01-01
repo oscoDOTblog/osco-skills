@@ -5,7 +5,7 @@ description: "Screen and rank original XR game opportunities from Quest-first ga
 
 # Evaluate XR Opportunities
 
-Draft v0.4 template (rubric v0.2 unchanged). Run manually and revise after a real pilot; do not claim the process is automated or validated.
+Draft v0.5 template (rubric v0.2 unchanged). Run manually and revise after a real pilot; do not claim the process is automated or validated.
 
 ## Separate eligibility from appeal
 
@@ -14,7 +14,7 @@ Start with the scout-game-trends hypothesis ID, query/competitor log, Roblox bac
 - Rights: plan an original identity, assets, levels, audio, UI, and mechanics implementation. Do not recreate a particular game. If an official port is proposed, require documented authorization covering the relevant rights and XR commercialization. Flag franchise/likeness/licensed material and seek appropriate review.
 - Solo launch: fun without matchmaking; no reliance on established player community.
 - Scope: the core loop is one physical interaction that build-xr-mvp can prove with plain shapes, plus at most five must-haves; store-ready target 4–6 weeks, with named assumptions and asset reuse.
-- XR fit: physical verbs, comfortable movement, readable interactions, feasible Quest performance and input.
+- XR fit: physical verbs, comfortable movement, readable interactions, feasible Quest performance and input. Isolate the delight of the core physical action without upgrade currencies, idle accrual, matchmaking, or licensed/source-specific content; state what the flat comparator would do and why the interaction should be better in XR.
 - Add-ons: five credible optional products or content expansions with a satisfying free game.
 - Store and audience suitability: confirm current Meta guidance, age suitability, permissions, safety and privacy; no unverified compliance claim.
 
@@ -37,9 +37,9 @@ Evergreen scoring anchors: 0 no durable demand; 1 new hit/weak evidence or faded
 
 Contribution = weight × score / 5. Add known contributions; for unknowns report the possible score range [known total, known total + unknown weight] and coverage (100 minus unknown weight). Never convert unknown into a favorable score or normalize partial evidence to 100. A shortlist requires all gates pass, complete rubric and ≥75; otherwise label provisional/watchlist/reject. Scores and thresholds are decision aids, not probabilities.
 
-Review the Quest-first scan before ideation. Recheck Quest/Horizon Store, relevant VR marketplaces, upcoming titles/devlogs and current web results for competitors and substitutes using role and physical-action terms. Record search date, region, coverage, URLs, overlap, strengths, weaknesses and differentiation. A directly overlapping loop stays HOLD regardless of score until substantive distinction is demonstrated; a new setting or low competitor review count does not clear it. Lack of a result is not proof of an empty market; mark Quest opportunity unknown when coverage is insufficient. Do not score a large adjacent audience as direct demand for an untested role. Record the difference between preferred 30-day CCU/rating band evidence and actual eligibility. For current platform behavior use official Meta documentation.
+Review the Quest-first scan before ideation. Check the evidence-class mix separately from age counts, and separate recent growth/decline from durable demand. A fresh same-day scan is discovery, not a completed 7-/14-day or ordinary-period confirmation. Recheck Quest/Horizon Store, relevant VR marketplaces, upcoming titles/devlogs and current web results for competitors and substitutes using role and physical-action terms. Record search date, region, device/platform, coverage, URLs, overlap, strengths, weaknesses and differentiation. Run an independent in-development competitor search immediately before ranking; label planned versus released features and unknown status. A directly overlapping loop stays HOLD regardless of score until substantive distinction is demonstrated; a new setting or low competitor review count does not clear it. Lack of a result is not proof of an empty market; mark Quest opportunity unknown when coverage is insufficient. Do not score a large adjacent audience as direct demand for an untested role. Record the difference between preferred 30-day CCU/rating band evidence and actual eligibility. For current platform behavior use official Meta documentation.
 
-For a promising but unresolved hypothesis, propose a small build-xr-mvp build that covers little more than the core loop. It needs the user's approval. Agree first on what the headset test has to show, including why it is better in XR than on a flat screen and which result ends the idea. A complete ≥75-point score without all gates passing is research priority only, not a shortlist or production greenlight.
+For a promising but unresolved hypothesis, propose a reversible 72-hour test on paper: one core physical loop, named reusable systems/assets (verified vs hypothesized), same-task flat comparator, time-boxed milestones, test measures, pass thresholds and explicit kill criteria. No code, repo creation, device test or deployment in the market/planning workflow. It needs the user's explicit plan approval and approved handover to the separate XR plan to MVP workflow. If that workflow later prepares an authorized review, use the Vercel-first gate and defer AWS until the user approves the exact review build and separately authorizes AWS. Missing tests/approvals stay pending. Do not force a prototype when no candidate merits one. A complete ≥75-point score without all gates passing is research priority only, not a shortlist or production greenlight.
 
 Rank qualified candidates by score; separate provisional candidates and rank research priorities with uncertainty. Report strongest counterargument and fastest falsification experiment.
 

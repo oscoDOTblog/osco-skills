@@ -7,6 +7,9 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 - Roblox back-map (direct vs adjacent; independent titles and controls): [ ]
 - Preferred niche screen result / average windows, coverage, freshness / exception reason: [ ]
 - XR-over-flat differentiation / uncertainty: [ ]
+- Reusable interaction primitives / assets (verified vs hypothesis): [ ]
+- Independent upcoming-title search, status and pre-score recheck: [ ]
+- Same-day discovery vs 7-/14-day or normal-period confirmation; evidence class vs recent momentum: [ ]
 
 | Gate | Pass / fail / unresolved | Evidence / action |
 | --- | --- | --- |
@@ -33,5 +36,7 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
 - Shareable moment (tiebreaker): [ ]
-- Strongest counterargument / cheapest reversible test / stop criterion: [ ]
+- Strongest counterargument / cheapest reversible test (72-hour proposal only, no build): [ ]
+- One core loop without idle/upgrade/matchmaking dependencies / matched flat comparator / time-boxed milestones: [ ]
+- Test measures / agreed pass thresholds / explicit kill criterion / pending owner approval: [ ]
 - Decision: [shortlist / research priority / watchlist / hold / reject]; gate or overlap blocker: [ ]
