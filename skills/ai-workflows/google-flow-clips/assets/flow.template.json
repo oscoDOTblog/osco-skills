@@ -1,0 +1,19 @@
+{
+  "title": "Untitled",
+  "look": "",
+  "limits": {"credits": null, "usd": null, "attempts": 2},
+  "video": {"model": "gemini-omni-1.2-flash", "resolution": "720p", "seconds": [3, 15], "max_references": 6},
+  "image": {"model": "gemini-nano-banana-3", "size": "2K", "max_references": 14},
+  "prices_checked": "2026-12-31",
+  "flow_credits": {"per_second": {"360p": 1, "720p": 3}, "image": null},
+  "usd": {
+    "video_per_second": {"360p": 0.023, "720p": 0.07, "1080p": 0.104, "4k": 0.209},
+    "image": {"1K": 0.0336, "2K": 0.0504, "4K": 0.113}
+  },
+  "references": [
+    {"id": "host", "name": "The host", "aspect_ratio": "1:1", "prompt": "", "approved": null}
+  ],
+  "shots": [
+    {"n": 1, "make": "video", "seconds": 6, "prompt": "", "references": [], "first_frame": null}
+  ]
+}

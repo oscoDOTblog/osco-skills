@@ -25,6 +25,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
 | [Provider-agnostic skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video. |
+| [Skate short with Google Flow](workflows/google-flow-short-production/WORKFLOW.md) | Make the same kind of short with generated shots, by hand in Flow or through the Gemini API. |
 
 ## Web styles
 
@@ -129,6 +130,7 @@ Controls, tracks, and what players do.
 | [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Build an approved XR game plan into a playable MVP with little input, checked stage by stage |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
 | [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced, narrated short, animated in code in the style you pick, with any AI assistant or none |
+| [google-flow-clips](skills/ai-workflows/google-flow-clips/SKILL.md) | Make a short's images and clips in Google Flow or through the Gemini API, with prices, limits and a spending log |
 
 ## Adding or moving a skill
 
