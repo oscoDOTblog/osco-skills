@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Make skate shorts from a clone of this repository. Everything you make stays in stories/, which git ignores.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")" && pwd)
+skill="$root/skills/ai-workflows/skate-history-shorts"
+stories=${SHORTS_DIR:-$root/stories}
+venv="$root/.venv"
+
+usage() {
+  cat <<'HELP'
+./shorts setup                        install what the shorts need (once)
+./shorts init SERIES [--style S]      start a series in stories/SERIES
+./shorts list                         list your series
+./shorts SERIES COMMAND [...]         run a command in that series
+
+  plan     new, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
+  produce  voice, frames, sheet, render
+
+For example: ./shorts my-series render 001 --scale .5
+File paths are relative to stories/SERIES. Set SHORTS_DIR to keep stories somewhere else.
+HELP
+}
+
+die() { echo "error: $*" >&2; exit 1; }
+
+find_python() {
+  local p
+  for p in python3.13 python3.12 python3.11 python3.10 python3; do
+    if command -v "$p" >/dev/null && "$p" -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] < (3, 14))' 2>/dev/null; then
+      echo "$p"
+      return
+    fi
+  done
+  die "Python 3.10 to 3.13 is needed. On a Mac: brew install python@3.13"
+}
+
+# The narrator: Kokoro, about 350 MB, shared by every project on this computer.
+get_model() {
+  local folder=${KOKORO_DIR:-$HOME/.cache/kokoro} name=$1 sum=$2
+  [ -f "$folder/$name" ] && return
+  mkdir -p "$folder"
+  echo "Downloading the narrator: $name"
+  curl -fL --retry 3 --progress-bar -o "$folder/$name.part" \
+    "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$name"
+  "$venv/bin/python" - "$folder/$name.part" "$sum" <<'PY' || { rm -f "$folder/$name.part"; die "$name did not download correctly. Run setup again"; }
+import hashlib, sys
+h = hashlib.sha256()
+with open(sys.argv[1], "rb") as f:
+    while block := f.read(1 << 20):
+        h.update(block)
+sys.exit(h.hexdigest() != sys.argv[2])
+PY
+  mv "$folder/$name.part" "$folder/$name"
+}
+
+setup() {
+  local python
+  command -v ffmpeg >/dev/null || die "ffmpeg is needed. On a Mac: brew install ffmpeg"
+  if [ ! -x "$venv/bin/python" ]; then
+    python=$(find_python)
+    "$python" -m venv "$venv"
+  fi
+  "$venv/bin/python" -m pip install --quiet --upgrade playwright numpy pillow kokoro-onnx
+  if [ ! -d "/Applications/Google Chrome.app" ] && ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null; then
+    "$venv/bin/python" -m playwright install chromium
+  fi
+  get_model kokoro-v1.0.onnx beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a
+  get_model voices-v1.0.bin bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
+  mkdir -p "$stories"
+  echo "Ready. Start a series with: ./shorts init my-series --style paper-cutout"
+}
+
+python=python3
+[ -x "$venv/bin/python" ] && python="$venv/bin/python"
+
+case ${1:-help} in
+  help | -h | --help) usage ;;
+  setup) setup ;;
+  list)
+    for file in "$stories"/*/series.json; do
+      [ -f "$file" ] && basename "$(dirname "$file")"
+    done
+    true
+    ;;
+  init)
+    [[ ${2:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "name the series with lowercase letters, digits and hyphens, e.g. my-series"
+    case $2 in setup | init | list | help) die "'$2' is a command. Choose another name" ;; esac
+    mkdir -p "$stories"
+    cd "$stories"
+    shift
+    exec "$python" "$skill/scripts/skate.py" init "$@"
+    ;;
+  *)
+    series=$1 command=${2:-status}
+    [ -f "$stories/$series/series.json" ] || die "no series '$series' in $stories. See: ./shorts list"
+    shift
+    [ $# -gt 0 ] && shift
+    cd "$stories/$series"
+    case $command in
+      voice | frames | sheet | render)
+        [ -x "$venv/bin/python" ] || die "run ./shorts setup first"
+        exec "$python" "$skill/scripts/film.py" "$command" "$@"
+        ;;
+      init) die "use ./shorts init SERIES" ;;
+      *) exec "$python" "$skill/scripts/skate.py" "$command" "$@" ;;
+    esac
+    ;;
+esac

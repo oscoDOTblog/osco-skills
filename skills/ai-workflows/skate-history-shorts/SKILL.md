@@ -39,6 +39,7 @@ longer approved: set `script_approved` back to `false` and ask again.
 ## Step 0: Setup (once per series)
 
 `SKILL` means this skill's folder. Run commands from the user's series folder.
+In a clone of the osco-skills repository, use `./shorts` instead, as its `AGENTS.md` says.
 
 Ask the user which style they want before anything else, and show them `assets/styles.jpg`: `paper-cutout` (the default), `clay`,
 `chalkboard`, `zine`, `zine-ditto`, `zine-newsprint`, `zine-cutpaste` or `zine-riso`. `references/styles.md` says what each one suits. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
