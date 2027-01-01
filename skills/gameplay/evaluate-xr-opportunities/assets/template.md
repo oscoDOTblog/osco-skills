@@ -3,10 +3,17 @@
 Hypothesis ID / source scan / search direction: [ ] | Original concept working name: [ ]
 
 - Quest-first role / actual physical verbs / unmet-need hypothesis: [ ]
-- Quest query log / coverage / competitor source rows / direct overlap: [ ]
+- Quest query log / coverage / competitor rows / direct overlap: [ ]
+- Per-title dated rating counts vs written reviews / bands / release age / updates / comparable growth / quality, depth, value and recurring feedback: [ ]
+- Market-validation confidence (direct vs adjacent demand) / competitive pressure (fragmented or dominant; upcoming threats) / unmet need and original advantage / unknowns: [ ]
 - Roblox back-map (direct vs adjacent; independent titles and controls): [ ]
 - Preferred niche screen result / average windows, coverage, freshness / exception reason: [ ]
 - XR-over-flat differentiation / uncertainty: [ ]
+- Actual source-game action, primary vs optional, motor vs decision, social/upgrade/idle confounds: [ ]
+- Dynamic input feasibility (tracking, occlusion, timing/release tolerances, fatigue, physics budget, recovery): [ ]
+- Reusable interaction primitives / assets (verified vs hypothesis): [ ]
+- Independent upcoming-title search, status and pre-score recheck: [ ]
+- Same-day discovery vs 7-/14-day or normal-period confirmation; evidence class vs recent momentum: [ ]
 
 | Gate | Pass / fail / unresolved | Evidence / action |
 | --- | --- | --- |
@@ -19,19 +26,26 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 
 | Dimension | Weight | Score (0–5 or unknown) | Contribution | Evidence / confidence |
 | --- | ---: | --- | ---: | --- |
-| Evergreen demand | 25 | unknown | — | [history, non-event coverage, direct vs adjacent] |
+| Evergreen demand | 20 | unknown | — | [history, non-event coverage, direct vs adjacent] |
 | XR interaction | 20 | unknown | — | [ ] |
-| Add-ons | 15 | unknown | — | [ ] |
-| Simplicity | 15 | unknown | — | [ ] |
-| Replayability | 10 | unknown | — | [ ] |
-| Recent momentum | 5 | unknown | — | [comparable periods] |
-| Quest opportunity | 5 | unknown | — | [ ] |
-| Solo viability and asset reuse | 5 | unknown | — | [ ] |
+| Organic content potential | 15 | unknown | — | [moment-producing mechanics, frequency, source, evidence vs hypothesis] |
+| Add-ons | 8 | unknown | — | [ ] |
+| Simplicity | 8 | unknown | — | [ ] |
+| Replayability | 9 | unknown | — | [ ] |
+| Quest opportunity | 15 | unknown | — | [pressure, unmet need, original advantage; confidence separate from demand] |
+| Recent momentum | 3 | unknown | — | [comparable periods] |
+| Solo viability and asset reuse | 2 | unknown | — | [ ] |
 
-- Rubric version: evergreen-first v0.2 (do not directly compare old totals).
+- Rubric version: competition-aware v0.4 (preserve v0.2/v0.3 totals; explicit like-for-like rescore only).
 - Total / interval / coverage: [ ]
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
-- Shareable moment (tiebreaker): [ ]
-- Strongest counterargument / cheapest reversible test / stop criterion: [ ]
+- Per-title bands: 0–49 minimal / 50–249 early niche / 250–999 open/emerging / 1,000–4,999 established / 5,000–19,999 major / 20,000+ potential leader / unknown. Heuristics, not gates; no auto-HOLD or gap-proof below 1,000; assess growth, age, quality, overlap, aggregate and upcoming risk: [ ]
+- Prior competition-only holds re-reviewed (reason and dated evidence; owner rejections preserved): [ ]
+- Organic content: [mechanics → moment → payoff; distinct types, natural frequency, first-person/vertical legibility; source and evidence vs hypothesis]
+- Manual clip test proposal: [10 minutes of normal play; ≥3 distinct compelling 10–30-second moments; timestamp/trigger/payoff/readability log; do not stage or publish; untested until human play]
+- Strongest counterargument / cheapest reversible test (72-hour proposal only, no build): [ ]
+- One core loop without idle/upgrade/matchmaking dependencies / matched flat comparator / time-boxed milestones: [ ]
+- Dynamic test measures if applicable (successful input / unintentional failures / recovery time / comfort / voluntary replay / target-device frame stability): [ ]
+- Test measures / agreed pass thresholds / explicit kill criterion / pending owner approval: [ ]
 - Decision: [shortlist / research priority / watchlist / hold / reject]; gate or overlap blocker: [ ]

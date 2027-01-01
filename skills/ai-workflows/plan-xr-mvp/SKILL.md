@@ -28,6 +28,7 @@ Copy `assets/plan.md` to `mvp/plan.md` and fill it in, about one page. Keep sour
 - **Use general demand, never a particular game.** No copied characters, levels, text, music or names. Name three design choices of your own. One has to be an interaction that works because the player's hands are in the space.
 - **Keep it small.** One interaction that is fun with plain boxes, and a round of a few minutes. Progression and longer sessions come later.
 - Choose posture, hands or controllers, reach and movement. Plan for either hand.
+- Name one or more kinds of short-form moment the normal core interaction could produce (trigger/action/payoff), without staging or bolting on capture mechanics. Agree on the manual organic clip target: 10 minutes of ordinary gameplay, at least 3 distinct compelling 10–30-second moments with a readable action and payoff. Note that it tests content potential, not virality or a mandatory go/no-go outcome.
 - List what can be reused, and check permission before counting on licensed assets.
 - Describe add-on ideas in one line under `later`. Plan them with plan-xr-addons only when the user keeps the game after a headset test.
 - If one object has to look a certain way, settle its picture now with model-from-concept-art, or leave it for after the headset test.
@@ -40,7 +41,7 @@ The build agent works from `mvp/brief.json`. Decide everything you can. Collect 
 | --- | --- |
 | `pitch`, `fun` | One sentence each: what the player does, and what should be true if it's fun. The headset test asks about `fun` |
 | `loop` | The one interaction, from start to start again |
-| `test` | What the headset test has to show, agreed before anyone is attached to the result. `firstActionSeconds`: how soon a new player does the right first thing. `whyVr`: what a flat screen would lose. `stop`: the result that ends the idea, such as "nobody wants a second round" |
+| `test` | What the headset test has to show, agreed before anyone is attached to the result. `firstActionSeconds`: how soon a new player does the right first thing. `whyVr`: what a flat screen would lose. `stop`: the result that ends the idea, such as "nobody wants a second round". `organicContent`: fill `hypotheses` with specific natural moment types; keep the default 10-minute / 3 distinct / 10–30-second target unless the user explicitly approves different values. This is a manual observation, separate from `stop` |
 | `must` | 1 to 5 things on top of the loop. `do` is the player's action, `see` is what the game shows. Leave out anything the loop already covers |
 | `cuts` | Ids from `must` to give up, least important first |
 | `later` | Good ideas that aren't in this version |
@@ -54,7 +55,7 @@ Use stress-test-ai-work on the plan. Which assumption would make a well-built ve
 
 ## 5. Ask for the yes
 
-Show the plan in the chat: the game in one sentence, why this one, the strongest argument against it, the loop, the must-haves, what gets cut first, which headset result ends the idea, and what the build agent may do alone. Then offer four answers: **build it, change something, try another candidate, or stop.**
+Show the plan in the chat: the game in one sentence, why this one, the strongest argument against it, the loop, the must-haves, what gets cut first, which headset result ends the idea, the organic content hypotheses and manual clip target, and what the build agent may do alone. Then offer four answers: **build it, change something, try another candidate, or stop.**
 
 - Only a clear yes to this plan counts. "Looks interesting" or silence doesn't. Never approve it yourself.
 - **Yes:** run `mvp.mjs approve "<name>"`. It freezes the plan and the brief. Any later change needs a new yes.

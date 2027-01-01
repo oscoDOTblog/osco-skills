@@ -2,23 +2,25 @@
 
 Find out what is worth building and end with one approved game plan in its own repository. Nothing gets built here. [XR plan to MVP](../xr-plan-to-mvp/WORKFLOW.md) builds the plan, in a new session.
 
-The market scan and the handover haven't been used for a real game yet.
+The market scan is a manual research process; pilot findings are directional, not validation of demand transfer. The handover still requires explicit approval.
 
 ## Find gaps and demand
 
-Search Quest first for physical activities that nobody offers well. Then check whether Roblox players show lasting demand for the same kind of play. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
+Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve; also balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve), then derive roles. For dynamic loops describe changing state, consequence and recovery, and distinguish motor skill from decision-making. Search Quest first for unmet needs, including announced and in-development competitors. Then check whether Roblox players perform the same core action and show lasting demand; separate optional actions, flat button timing and social/economy-dependent engagement from solo embodied play. Hold adjacent-only, holiday-driven, or unconfirmed evidence rather than assuming a gap. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
 
-**Check** — Each hypothesis has dated Quest searches, its competitors and a reason it needs physical interaction. Each Roblox candidate has a source, its history and what is missing.
+**Check** — Each hypothesis has dated Quest searches, released/upcoming competitor evidence, rating-count bands or unknowns, market validation separated from competitive pressure, and a falsifiable physical-interaction advantage. Every Roblox candidate has a sourced description, direct/adjacent fit, durability class, comparable metrics or explicit unknowns. Count reviewed/deduplicated IDs and coverage; never equate missing data with zero demand.
 
 ## Rank the options
 
-Check rights, scope and direct competitors before scoring. Then rank what is left. A close competitor keeps a concept on hold until there is a real difference, whatever its score.
+Check rights, scope and direct competitors before scoring, including an independent upcoming-title recheck. Then rank what is left. Separate same-day discovery from later confirmation, and do not promote event spikes. If no candidate qualifies, record the decision and stop or propose a reversible 72-hour experiment on paper; do not force a prototype. For a dynamic core, explicitly record tracking/timing/recovery, comfort and performance risks and the smallest system that could be reused. Separate market validation, competitive pressure and original differentiation. Use public rating-count bands and age/growth/quality/overlap, including upcoming risks; sub-1,000 ratings are a soft open-market signal, not proof of demand or whitespace and not an automatic HOLD. Discard concepts with no defensible original advantage or unresolved material blockers; re-review research holds based solely on competition when warranted without overriding owner rejections.
+
+Rubric v0.4 gives Quest opportunity and organic content potential 15/100 each; evergreen demand and XR interaction 20 each. Can ordinary gameplay generate distinct, understandable 10–30-second moments from its mechanics? Log evidence or design hypotheses, not inferred virality. Preserve past v0.2/v0.3 totals; explicitly rescore like-for-like rather than comparing versions directly.
 
 **Check** — Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional.
 
 ## Write the plan
 
-Turn the leading candidate into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, and what the build agent may do alone. Challenge the plan here, while changing it is free.
+If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, organic content hypotheses and a manual 10-minute / 3-distinct-clip target, and what the build agent may do alone. Challenge the plan here, while changing it is free.
 
 **Check** — Someone who reads only the plan and the brief could build the game, and no game code exists yet.
 
