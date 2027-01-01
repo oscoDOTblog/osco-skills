@@ -4,7 +4,7 @@ Turn a game idea into a playable IWSDK MVP. You approve a one-page brief, the ag
 
 ## Agree on the brief
 
-The user answers at most five questions and approves one page: the pitch, the core loop, up to five must-haves, what to cut first, limits, and what the agent may do alone. If test builds may go online, agree on the name of the test site. Challenge the idea here, while changing it is free. Settle concept art for a hero object now or leave it for after the headset test.
+The user answers at most five questions and approves one page: the pitch, the core loop, up to five must-haves, what to cut first, limits, and what the agent may do alone. It also says what the headset test has to show: how soon a new player gets going, why the game needs VR, and which result ends the idea. If test builds may go online, agree on the name of the test site. Challenge the idea here, while changing it is free. Settle concept art for a hero object now or leave it for after the headset test.
 
 **Check** — The user said yes to the finished brief, and it is frozen.
 
@@ -40,7 +40,7 @@ Test the production build, not only the dev server. Let a robot press random key
 
 ## Hand over for the headset
 
-Write the report: how to open it, a ten-minute headset test, what works, what was cut, what was decided and what is parked. The test site already has the last passed stage. The user plays it and chooses to go on, change one thing or drop it.
+Write the report: how to open it, a ten-minute headset test, what works, what was cut, what was decided and what is parked. The test site already has the last passed stage. The user plays it, ideally after someone who has never seen it, and compares it with the goals in the brief. Then they choose to go on, change one thing or drop it.
 
 **Check** — The user can open the game and has the test in hand. Comfort, reach and frame rate on the device are marked untested.
 
@@ -83,6 +83,7 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 | One agent, not the agent kit's Conductor | The Conductor schedules a feature batch that already exists, and its evidence needs a person to sign it off. It fits once the MVP exists and has independent features. |
 | The brief can't change quietly | An agent working alone could otherwise reach the finish by lowering the bar. |
 | Test builds on Vercel, kept games on AWS | A test site needs no bucket, certificate or DNS record, so a new idea costs you no setup. |
+| The reason to stop is agreed in advance | After the work is done, almost any result looks worth one more week. |
 | Cuts agreed in advance | Something playable at the end is worth more than a missing feature that was never questioned. |
 
 ## After the headset test

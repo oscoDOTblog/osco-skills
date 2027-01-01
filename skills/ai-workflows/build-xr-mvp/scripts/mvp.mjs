@@ -35,6 +35,7 @@ function problems(brief) {
   for (const m of brief.must ?? []) if (!m.do?.trim() || !m.see?.trim()) found.push(`"${m.id}" needs "do" (the player's action) and "see" (what the game then shows)`);
   if ((brief.cuts ?? []).some(id => !ids.includes(id))) found.push('"cuts" may only list ids from "must"');
   if (ids.length > 1 && !brief.cuts?.length) found.push('"cuts" needs the ids to drop first when time runs out');
+  if (!(brief.test?.firstActionSeconds > 0 && brief.test.whyVr?.trim() && brief.test.stop?.trim())) found.push('"test" needs firstActionSeconds, "whyVr" (what a flat screen would lose) and "stop" (the headset result that ends the idea)');
   if (!(brief.limits?.attempts > 0 && brief.limits?.hours > 0)) found.push('"limits" needs attempts and hours');
   if (brief.allow?.testSite && !SITE.test(brief.allow.testSite)) found.push('"testSite" is a new Vercel project name, such as my-game or my-team/my-game, in lowercase');
   if (!brief.stages?.length || !brief.smoke) found.push('keep "stages" and "smoke" from the template');
@@ -246,20 +247,21 @@ const commands = {
     stop(0, `"${pushed.stage}" is online at ${url}`);
   },
   report() {
-    const { brief, log, must, stage } = load();
+    const { brief, log, must, stage } = load(), goals = brief.test; // Briefs approved before these goals existed have none.
     const read = path => existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
     const notes = read(NOTES).replace(/^# .*\n+/, '').replace(/^## /gm, '### ');
     const lines = [`# ${brief.title}`, '', brief.pitch, '',
       stage ? `**Not finished.** It stopped at "${stage.id}".` : '**Every stage passed in the emulator.** Nobody has played it on a headset yet.', '',
       '## Play it', '', log.site?.url ? `Open ${log.site.url} in the headset's browser and enter XR. It has the version that passed "${log.site.stage}" (${log.site.commit}). Anyone with the address can open it.` : '<!-- Commands to open it on the headset -->', '',
-      '## Headset test, about 10 minutes', '', `Play twice without help, ${brief.player.posture}, with ${brief.player.input.join(' and ')}. Say what you expect before each action.`, '',
+      '## Headset test, about 10 minutes', '', `Play twice without help, ${brief.player.posture}, with ${brief.player.input.join(' and ')}. Say what you expect before each action. If you can, let someone who has never seen the game go first: you already know what to do. One or two people can show problems, not whether others will like or buy it.`, '',
       '| Question | Answer |', '| --- | --- |',
-      '| What did you try first, and was it the right thing? | |',
+      goals ? `| What did you try first? Was it the right thing, within ${goals.firstActionSeconds} seconds and without help? | |` : '| What did you try first, and was it the right thing? | |',
       '| Could you reach and read everything without leaning? | |',
       '| Did anything float, clip, or sit at the wrong height? | |',
       '| Did each hand grab, use and let go every time, also after a menu? | |',
       '| Did it stay smooth and comfortable? | |',
       `| Was this true: "${brief.fun}" | |`,
+      ...(goals ? ['| Did you start another round before anyone asked you to? | |', `| Is it better in VR than on a flat screen? The brief says: "${goals.whyVr}" | |`, `| Did this happen: "${goals.stop}"? The brief says to stop if it did | |`] : []),
       '| Play again, change one thing, or drop the idea? | |', '',
       '## What works', '', '| Must-have | Player does | Player sees | Smoke |', '| --- | --- | --- | --- |',
       ...must.map(m => `| ${m.id} | ${m.do} | ${m.see} | ${log.passed.game ? 'passed' : 'not proven'} |`),
