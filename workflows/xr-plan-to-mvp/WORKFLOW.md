@@ -1,36 +1,18 @@
-# Market to XR MVP
+# XR plan to MVP
 
-Find out what is worth building, approve a plan, and only then have it built. One agent researches and plans. After your yes, a second agent builds an IWSDK game you can play on a headset.
+Turn an approved plan into an IWSDK game you can play on a headset. The agent works alone, and you judge the result. No approved plan yet? [Market to XR plan](../market-to-xr-plan/WORKFLOW.md) comes first, also for your own ideas.
 
-The build half has made one small trial game. The market scan and the handover haven't been used for a real game yet.
+It has made one small trial game, from a brief written in the same session.
 
-## Find gaps and demand
+## Open the approved plan
 
-Search Quest first for physical activities that nobody offers well. Then check whether Roblox players show lasting demand for the same kind of play. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
+Clone the game's repository in a new session and read the plan and the brief. Without an approval, or if the plan changed after it, build nothing. If something is missing to build from these two files, ask now, in one message. An answer that changes the plan needs a new yes.
 
-**Check** — Each hypothesis has dated Quest searches, its competitors and a reason it needs physical interaction. Each Roblox candidate has a source, its history and what is missing.
-
-## Rank the options
-
-Check rights, scope and direct competitors before scoring. Then rank what is left. A close competitor keeps a concept on hold until there is a real difference, whatever its score.
-
-**Check** — Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional.
-
-## Write the plan
-
-Turn the leading candidate into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, and what the build agent may do alone. Challenge the plan here, while changing it is free.
-
-**Check** — Someone who reads only the plan and the brief could build the game, and no game code exists yet.
-
-## Approve, then create the repository
-
-The user reads the finished plan and answers: build it, change something, try another candidate, or stop. Only after a yes does the agent ask for an empty GitHub repository. It pushes the approved plan there, leaves the market research out, gives the user one line for the build agent, and stops.
-
-**Check** — The user said a clear yes, the plan and brief are frozen, and they are in a repository the user created for this game.
+**Check** — The runner shows the first stage, which it only does for a plan that is approved and unchanged.
 
 ## Start from something that runs
 
-**This starts a new agent session.** It opens the repository and checks that the plan is approved and unchanged. Without that it builds nothing. Then it scaffolds with IWSDK's planner and blocks, commits the untouched starter, and adds iwsdk-agent-kit for its runtime guard. It records anything that already fails, so it isn't blamed on new code later. If the brief has a test site, it is created now, while the user is there.
+Scaffold around the plan with IWSDK's planner and blocks, commit the untouched starter, and add iwsdk-agent-kit for its runtime guard. Stay with one agent. Record anything that already fails, so it isn't blamed on new code later. If the brief has a test site, create it now, while the user is there.
 
 **Check** — The untouched starter builds, enters XR in the emulator and logs no errors.
 
@@ -67,21 +49,12 @@ Write the report: how to open it, a ten-minute headset test, what works, what wa
 ## Install the skills used across these steps
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill scout-game-trends evaluate-xr-opportunities plan-xr-mvp stress-test-ai-work build-xr-mvp direct-xr-art build-xr-assets audit-xr-glb playtest-web-game web-3d-perf-budget
+npx skills add oscoDOTblog/osco-skills --skill build-xr-mvp direct-xr-art build-xr-assets audit-xr-glb playtest-web-game web-3d-perf-budget stress-test-ai-work
 ```
 
 ## Start it
 
-**First session, research and plan:**
-
-```text
-Follow the Market to XR MVP workflow up to the approval. Research first, then show
-me one finished plan. Build nothing. After my yes, ask me for a repository.
-```
-
-With your own idea, use this instead: `Use plan-xr-mvp to plan this game: <your idea>. Build nothing.`
-
-**Second session, build.** The first agent gives you this line with the address filled in:
+Market to XR plan ends with this line, with the address filled in:
 
 ```text
 Use build-xr-mvp to build the approved plan in <repository>. Work alone until
@@ -98,28 +71,25 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 - **In Codex or without the connector,** run `npx vercel@69 login` once per computer.
 - **Anyone with the address can open it.** The site holds only the built game, not your source.
 - **AWS comes later.** When you decide to keep a game, give it its own address with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
-- **Check your plan.** Vercel's [free plan](https://vercel.com/docs/limits/fair-use-guidelines) is for non-commercial personal use.
+- **Check your Vercel account.** The [free plan](https://vercel.com/docs/limits/fair-use-guidelines) is for non-commercial personal use.
 
 ## Why it works this way
 
 | Choice | Reason |
 | --- | --- |
-| Two moments for the user | What to build and whether it feels right are the user's to judge. The rest can be checked by a script. |
-| No game code before the yes | A demo of an unapproved concept costs hours and makes it harder to say no. |
-| The repository comes after the yes | Rejected concepts leave no empty projects behind, and the research stays out of a public one. |
-| A second agent builds | If it can't work from the plan alone, the plan wasn't finished. |
+| Only an approved plan gets built | What to build is the user's call. The agent can't start on a concept nobody said yes to. |
+| One moment for the user at the end | Whether it feels right is the user's to judge. The rest can be checked by a script. |
 | One interaction before anything else | The costly problems tend to appear once the main action already works: after a menu, a reset or a change of hands. |
 | Smokes from the first stage, and red first | Tests written at the end describe the game as it was. A test that never failed may be checking nothing. |
 | Looks after rules | Art gets replaced. The smokes show that the game still works underneath. |
 | One agent, not the agent kit's Conductor | The Conductor schedules a feature batch that already exists, and its evidence needs a person to sign it off. It fits once the MVP exists and has independent features. |
 | The plan can't change quietly | An agent working alone could otherwise reach the finish by lowering the bar. |
 | Test builds on Vercel, kept games on AWS | A test site needs no bucket, certificate or DNS record, so a new idea costs you no setup. |
-| The reason to stop is agreed in advance | After the work is done, almost any result looks worth one more week. |
 | Cuts agreed in advance | Something playable at the end is worth more than a missing feature that was never questioned. |
 
 ## After the headset test
 
-- **Play again:** put at most five notes into a new brief in the same repository, approve it, and repeat from "Make it a game".
+- **Play again:** put at most five notes into a new brief in the same repository, give it a new yes, and repeat from "Make it a game".
 - **It has independent features to add:** use the feature batches in [iwsdk-agent-kit](https://github.com/oscoDOTblog/iwsdk-agent-kit).
 - **Drop it:** add the reason to `decisions.md` for the next scan.
 - **You want to keep it:** set up its own site with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
