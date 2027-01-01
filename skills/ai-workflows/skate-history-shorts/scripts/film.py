@@ -2,14 +2,13 @@
 """Voice, pictures and sound for an episode. Run from the series folder.
 
   voice EP [--recordings DIR]    make or import the narration and measure its timing
-  frames EP [--style S] [--at SECONDS ...]
-                                 contact sheet; by default one frame from each shot
-  styles EP [--only S ...] [--shots N ...]
-                                 the same frames in every style, side by side
-  sheet [--style S]              reference sheets of the cast, for approving the look
-  render EP [--style S] [--shots N ...] [--scale .5] [--clean]
-                                 the finished film. --shots redraws only those and reuses the rest
+  frames EP [--at SECONDS ...]   contact sheet; by default one frame from each shot
+  sheet                          reference sheets of the cast, for approving the look
+  render EP [--shots N ...] [--scale .5] [--clean]
+                                 the film. --shots redraws only those and reuses the rest.
+                                 --scale .5 is a draft; full size needs the approvals that skate.py ready checks
 
+The style is set once, when the series or episode is started. Each shot comes from its approved take, else scenes.js, else its template, else a card with its brief.
 Needs ffmpeg, a Chrome or Chromium that Playwright can start, and: pip install playwright numpy pillow
 The built-in narrator also needs kokoro-onnx. See references/animation-guide.md.
 """
@@ -94,7 +93,9 @@ def kokoro(ser):
 def cmd_voice(a):
     np, sound = need("numpy", "numpy"), __import__("sound")
     ser, ep, d = episode(a.ep)
-    sr = sound.SR
+    sr, pick, began = sound.SR, skate.profile()["roles"]["narration"], time.time()
+    if not a.recordings and (pick["mode"] == "manual" or pick["provider"] and "kokoro" not in pick["provider"].lower()):
+        skate.die(f"providers.json gives narration to {pick['provider'] or 'a person'}. Pass that audio with --recordings, or change the choice there")
     say = None if a.recordings else kokoro(ser)
     out, t, shots = [np.zeros(int(.12 * sr))], .12, []
 
@@ -139,6 +140,10 @@ def cmd_voice(a):
     timing = {**skate.make_timing(ser, ep, shots), "measured": True}
     skate.save(d / "timing.json", timing)
     skate.build(ser, ep, d)
+    skate.log_usage(ep["id"], "narration", (pick["provider"] or "recording") if a.recordings else "Kokoro, on this computer",
+                    model=pick["model"] or "" if a.recordings else ser.get("voice_model", {}).get("name", "am_michael"),
+                    source=a.recordings or "narration.txt", output=f"{d}/audio/voice.wav", seconds=round(time.time() - began, 1),
+                    amount=round(t, 1), unit="seconds of audio")
     print(f"wrote {d}/audio/voice.wav, {t:.1f}s. Listen to it before going on")
 
 
@@ -149,20 +154,44 @@ def scripts():
     own = {p.name: p for p in (KIT / "styles").glob("*.js")}
     own.update({p.name: p for p in Path("styles").glob("*.js")})
     cast = Path("cast.js") if Path("cast.js").exists() else skate.SKILL / "assets/cast.js"
-    return [KIT / "engine.js", *(own[k] for k in sorted(own)), KIT / "bowl.js", cast]
+    return [KIT / "engine.js", *(own[k] for k in sorted(own)), KIT / "bowl.js", KIT / "templates.js", cast]
+
+
+def take_frames(path, seconds, into):
+    """An approved clip as 30 pictures a second, filling the frame. Its own sound is left out."""
+    into.mkdir()
+    ffmpeg("-i", path, "-t", f"{seconds:.3f}", "-vf", f"fps={FPS},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+           "-q:v", 2, into / "%05d.jpg")
+    out = sorted(into.glob("*.jpg"))
+    if not out:
+        skate.die(f"{path} has no pictures")
+    if len(out) < seconds * FPS - 2:
+        print(f"  warning  {path.name} is {len(out) / FPS:.1f}s but its shot runs {seconds:.1f}s. The last picture is held")
+    return out
 
 
 class Stage:
     """A browser page with the episode loaded. Files are handed to it directly; nothing touches the network."""
 
-    def __init__(self, ser, ep=None, folder=None, style=None):
-        self.style = style or skate.style_of(ser, ep or {})
+    def __init__(self, ser, ep=None, folder=None):
+        self.style = skate.style_of(ser, ep or {})
         if self.style not in skate.styles():
             skate.die(f"no style '{self.style}'. Choose from: {', '.join(skate.styles())}")
         files = {f"/js/{i:02}-{p.name}": p for i, p in enumerate(scripts())}
         self.timing = skate.load_timing(ser, ep, folder) if ep else None
-        data = ""
-        media = sorted(p for p in (folder / "media").glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")) \
+        data, takes = "", {}
+        self.tmp, self.clips = tempfile.TemporaryDirectory(), set()
+        for s, m in zip(ep["shots"], self.timing["shots"]) if ep else []:
+            take = skate.approved_take(folder, s)
+            if not take:
+                continue
+            still = take.suffix.lower() in skate.IMAGES
+            pics = [take] if still else take_frames(take, m["end"] - m["start"], Path(self.tmp.name) / str(s["n"]))
+            files.update({f"/take/{s['n']}/{i}": p for i, p in enumerate(pics)})
+            takes[s["n"]] = {"count": len(pics), "still": still}
+            if not still:
+                self.clips.add(s["n"])
+        media = sorted(p for p in (folder / "media").glob("*") if p.suffix.lower() in skate.IMAGES) \
             if folder and (folder / "media").is_dir() else []
         files.update({f"/media/{p.name}": p for p in media})
         if ep:
@@ -177,7 +206,8 @@ class Stage:
 const pic=u=>new Promise((y,n)=>{{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=u}});
 window.ready=(async()=>{{await document.fonts.load('40px Shrikhand');await document.fonts.load('40px "Archivo Black"');{load}}})();
 const shot=(q,k)=>{{if(k===1)return cv.toDataURL('image/jpeg',q).slice(23);const o=new OffscreenCanvas(W*k,H*k),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,W*k,H*k);return o.convertToBlob({{type:'image/jpeg',quality:q}}).then(b=>new Promise(r=>{{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)}}))}};
-window.frame=async(T,k,both)=>{{ctx=cv.getContext('2d');draw(T,!both);const a=await shot(.94,k);if(!both)return[a];caption(T);return[await shot(.94,k),a]}};
+const TAKES={json.dumps(takes)};
+window.frame=async(T,k,both)=>{{ctx=cv.getContext('2d');const g=shotAt(T),c=TAKES[g.n];TAKE=c?{{still:c.still,img:await pic(`/take/${{g.n}}/${{cl(Math.floor((T-g.start)*{FPS}),0,c.count-1)}}`)}}:null;draw(T,!both);const a=await shot(.94,k);if(!both)return[a];caption(T);return[await shot(.94,k),a]}};
 window.sheet=(name,style)=>{{useStyle(style);const o=new OffscreenCanvas(1536,1536);ctx=o.getContext('2d');BOIL=1;ctx.save();ctx.scale(1.43,1.43);sky('#F6ECD6');ctx.restore();SHEETS[name]();return o.convertToBlob({{type:'image/png'}}).then(b=>new Promise(r=>{{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)}}))}}</script>"""
         fonts = {f"/fonts/{p.name}": p for p in (KIT / "fonts").glob("*.woff2")}
         files.update(fonts)
@@ -206,7 +236,7 @@ window.sheet=(name,style)=>{{useStyle(style);const o=new OffscreenCanvas(1536,15
             if path == "/":
                 r.fulfill(body=page, content_type="text/html")
             elif path in files and files[path].is_file():
-                r.fulfill(body=files[path].read_bytes(), content_type=mimetypes.guess_type(path)[0] or "font/woff2")
+                r.fulfill(body=files[path].read_bytes(), content_type=mimetypes.guess_type(files[path].name)[0] or "font/woff2")
             else:
                 r.fulfill(status=404, body="")
         self.page.route("**/*", serve)
@@ -230,6 +260,7 @@ window.sheet=(name,style)=>{{useStyle(style);const o=new OffscreenCanvas(1536,15
     def close(self):
         self.browser.close()
         self.pw.stop()
+        self.tmp.cleanup()
 
 
 def middles(timing, only=None):
@@ -240,7 +271,7 @@ def middles(timing, only=None):
 def cmd_frames(a):
     Image = need("PIL.Image", "pillow").Image
     ser, ep, d = episode(a.ep)
-    st = Stage(ser, ep, d, a.style)
+    st = Stage(ser, ep, d)
     ims = [Image.open(io.BytesIO(st.frame(t)[0])) for t in (a.at or middles(st.timing))]
     st.close()
     cols, w = min(4, len(ims)), 400 if len(ims) > 2 else 720
@@ -249,36 +280,18 @@ def cmd_frames(a):
     for i, m in enumerate(ims):
         out.paste(m.convert("RGB").resize((w, h)), (i % cols * w, i // cols * h))
     (d / "renders").mkdir(exist_ok=True)
-    path = d / f"renders/frames-{st.style}.jpg"
+    path = d / "renders/frames.jpg"
     out.save(path, quality=88)
     print(f"wrote {path}")
 
 
-def cmd_styles(a):
-    Image = need("PIL.Image", "pillow").Image
-    ser, ep, d = episode(a.ep)
-    names, rows = a.only or skate.styles(), []
-    for name in names:
-        st = Stage(ser, ep, d, name)
-        rows.append([Image.open(io.BytesIO(st.frame(t, .25)[0])) for t in middles(st.timing, a.shots)])
-        st.close()
-    w, h = rows[0][0].size
-    out = Image.new("RGB", (w * len(rows[0]), (h + 8) * len(rows) - 8), "white")
-    for j, r in enumerate(rows):
-        for i, m in enumerate(r):
-            out.paste(m, (i * w, j * (h + 8)))
-    (d / "renders").mkdir(exist_ok=True)
-    out.save(d / "renders/styles.jpg", quality=88)
-    print(f"wrote {d}/renders/styles.jpg. Rows, top to bottom: {', '.join(names)}")
-
-
 def cmd_sheet(a):
-    st = Stage(skate.series(), style=a.style)
+    st = Stage(skate.series())
     Path("reference").mkdir(exist_ok=True)
     for name in st.page.evaluate("Object.keys(SHEETS)"):
-        Path(f"reference/{name}-{st.style}.png").write_bytes(base64.b64decode(
+        Path(f"reference/{name}.png").write_bytes(base64.b64decode(
             st.page.evaluate("([n,s])=>sheet(n,s)", [name, st.style])))
-        print(f"wrote reference/{name}-{st.style}.png")
+        print(f"wrote reference/{name}.png")
     st.close()
 
 
@@ -306,30 +319,35 @@ def cmd_render(a):
     ser, ep, d = episode(a.ep)
     if not shutil.which("ffmpeg"):
         skate.die("ffmpeg is not installed")
-    st = Stage(ser, ep, d, a.style)
-    tm, out = st.timing, d / "renders" / (st.style + ("" if a.scale == 1 else "-draft"))
+    todo = skate.blockers(ser, ep, d)
+    if todo and a.scale == 1:
+        skate.die("not approved yet: " + "; ".join(todo) + ". Use --scale .5 for a draft")
+    st = Stage(ser, ep, d)
+    tm, out = st.timing, d / "renders" / ("" if a.scale == 1 else "draft")
     (out / "shots").mkdir(parents=True, exist_ok=True)
     poses = st.page.evaluate("STYLE.poses||15")
     if FPS % poses:
         st.close()
         skate.die(f"style {st.style}: poses is {poses}, which does not divide {FPS}. The cuts would drift from the sound")
     cuts = [round(s["start"] * poses) for s in tm["shots"]] + [round(tm["total"] * poses)]
-    # Anything that moves the cuts makes the old shots unusable.
-    key = {"cuts": cuts, "poses": poses, "scale": a.scale}
+    # A new style, or anything that moves the cuts, makes the old shots unusable.
+    key = {"style": st.style, "cuts": cuts, "poses": poses, "scale": a.scale}
     stamp = out / "cuts.json"
     if a.shots and not (stamp.exists() and skate.load(stamp) == key):
-        print("  the timing changed, so every shot is redrawn")
+        print("  the timing or style changed, so every shot is redrawn")
         a.shots = None
-    began = time.time()
+    began, done = time.time(), []
     for i, s in enumerate(tm["shots"]):
         path, clean = out / f"shots/captioned{s['n']:02}.mp4", out / f"shots/shot{s['n']:02}.mp4"
         if a.shots and s["n"] not in a.shots and path.exists():
             continue
         paths = [path] + ([clean] if a.clean else [])
         tmp = [p.with_suffix(".tmp.mp4") for p in paths]
-        enc = [encoder(p, poses, a.scale) for p in tmp]
-        for n in range(cuts[i], cuts[i + 1]):
-            t = min(max((n + .5) / poses, s["start"] + .001), s["end"] - .001)
+        # Clips keep their full frame rate. Drawn shots change as often as the style wants.
+        rate = FPS if s["n"] in st.clips else poses
+        enc = [encoder(p, rate, a.scale) for p in tmp]
+        for n in range(cuts[i] * rate // poses, cuts[i + 1] * rate // poses):
+            t = min(max((n + .5) / rate, s["start"] + .001), s["end"] - .001)
             for e, jpg in zip(enc, st.frame(t, a.scale, a.clean)):
                 e.stdin.write(jpg)
         for e, p, q in zip(enc, tmp, paths):
@@ -337,6 +355,7 @@ def cmd_render(a):
             if e.wait():
                 skate.die(f"ffmpeg could not write {q}")
             p.replace(q)
+        done.append(s["n"])
         print(f"  shot {s['n']} of {len(tm['shots'])}, {time.time() - began:.0f}s", flush=True)
     skate.save(stamp, key)
     cues, bed = st.page.evaluate("[CUES,MUSIC]")
@@ -359,10 +378,11 @@ def cmd_render(a):
                "-c:v", "copy", "-af", loudness(f"{w}/mix.wav"), "-c:a", "aac", "-b:a", "192k", "-shortest",
                "-movflags", "+faststart", final)
         final.replace(out / "final.mp4")
+    skate.log_render(d, "film", st.style, done, a.scale, time.time() - began)
     skate.build(ser, ep, d)
     print(f"wrote {out}/final.mp4, {length:.1f}s")
-    if not ep.get("script_approved"):
-        print("  the script is not marked as approved, so treat this as a draft")
+    if todo:
+        print("  draft only. Not approved yet: " + "; ".join(todo))
 
 
 def main():
@@ -375,13 +395,12 @@ def main():
             q.add_argument(*flags, **kw)
         q.set_defaults(fn=fn)
 
-    ep, style = (["ep"], {}), (["--style"], {})
+    ep = (["ep"], {})
     shots = (["--shots"], {"type": int, "nargs": "+"})
     add("voice", cmd_voice, ep, (["--recordings"], {}))
-    add("frames", cmd_frames, ep, style, (["--at"], {"type": float, "nargs": "+"}))
-    add("styles", cmd_styles, ep, (["--only"], {"nargs": "+"}), shots)
-    add("sheet", cmd_sheet, style)
-    add("render", cmd_render, ep, style, shots, (["--scale"], {"type": float, "default": 1, "choices": [1, .5]}),
+    add("frames", cmd_frames, ep, (["--at"], {"type": float, "nargs": "+"}))
+    add("sheet", cmd_sheet)
+    add("render", cmd_render, ep, shots, (["--scale"], {"type": float, "default": 1, "choices": [1, .5]}),
         (["--clean"], {"action": "store_true"}))
     a = p.parse_args()
     a.fn(a)

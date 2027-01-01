@@ -6,6 +6,7 @@
   "status": "scripted",
   "script_approved": false,
   "style": null,
+  "batch_id": "pilot-01",
   "real_people": [
     "Tony Alva"
   ],
@@ -118,16 +119,22 @@
       ]
     }
   ],
+  "ingredients": [],
   "shots": [
     {
       "n": 1,
-      "route": "animation",
+      "route": "motion-2d",
       "narration": "Did a drought invent pool skating? Drain the water and find out.",
       "claims": [],
       "camera": "Low wide shot from the bottom of the deep end, slow push in",
       "action": "the host pulls a giant bath plug on a chain and the last water spirals away around his feet",
       "setting": "backyard pool, hard noon sun",
-      "sound": "gurgling drain"
+      "sound": "gurgling drain",
+      "scene": {
+        "template": "title",
+        "title": "Did a drought invent pool skating?",
+        "subtitle": "A skate history question"
+      }
     },
     {
       "n": 2,
@@ -139,7 +146,21 @@
       "camera": "High aerial view, steady pull back",
       "action": "blue paper pools pop up one after another behind rows of small houses until they fill the frame",
       "setting": "paper-cutout Southern California suburb, bright morning",
-      "sound": "quick paper pops"
+      "sound": "quick paper pops",
+      "scene": {
+        "template": "timeline",
+        "title": "California's backyard pools",
+        "items": [
+          {
+            "label": "1960s",
+            "detail": "Pool construction expands"
+          },
+          {
+            "label": "Later",
+            "detail": "Curved concrete becomes a riding surface"
+          }
+        ]
+      }
     },
     {
       "n": 3,
@@ -151,7 +172,12 @@
       "camera": "Close tracking shot along the curve of the wall",
       "action": "the pool wall ripples and becomes a rolling paper ocean wave, then settles back into concrete",
       "setting": "inside the empty pool, warm side light",
-      "sound": "surf fading to silence"
+      "sound": "surf fading to silence",
+      "scene": {
+        "template": "pool-profile",
+        "title": "A wave that never breaks",
+        "subtitle": "Schematic pool cross-section"
+      }
     },
     {
       "n": 4,
@@ -163,11 +189,25 @@
       "camera": "Static wide shot",
       "action": "paper clouds are peeled off the sky one by one while the lawn below curls and turns brown",
       "setting": "suburban street, light shifting from blue to burnt orange",
-      "sound": "dry wind, paper tearing"
+      "sound": "dry wind, paper tearing",
+      "scene": {
+        "template": "timeline",
+        "title": "Two dry years",
+        "items": [
+          {
+            "label": "1976",
+            "detail": "Drought"
+          },
+          {
+            "label": "1977",
+            "detail": "Drought continues"
+          }
+        ]
+      }
     },
     {
       "n": 5,
-      "route": "animation",
+      "route": "motion-2d",
       "narration": "Water got cut back. All over Southern California, pools sat bone dry.",
       "claims": [
         "c4"
@@ -175,7 +215,12 @@
       "camera": "Slow crane up over a fence to reveal yard after yard",
       "action": "a garden hose drips its last drop beside an empty pool while leaves skitter across the bottom",
       "setting": "row of backyards, late afternoon",
-      "sound": "single drip, dry leaves"
+      "sound": "single drip, dry leaves",
+      "scene": {
+        "template": "pool-profile",
+        "title": "Pools sat empty",
+        "subtitle": "Illustrative reconstruction"
+      }
     },
     {
       "n": 6,
@@ -199,11 +244,25 @@
       "camera": "Flat front view, slow push from the first card to the second",
       "action": "two cards are pinned along a string timeline, first a blank magazine cover with a board flying over a pool rim, then a water notice, while the host leans in with a magnifying glass",
       "setting": "cluttered garage workbench, one desk lamp",
-      "sound": "pin pushing into cork"
+      "sound": "pin pushing into cork",
+      "scene": {
+        "template": "timeline",
+        "title": "Check the dates",
+        "items": [
+          {
+            "label": "October 1976",
+            "detail": "Magazine cover shows pool skating"
+          },
+          {
+            "label": "1977",
+            "detail": "State water order"
+          }
+        ]
+      }
     },
     {
       "n": 8,
-      "route": "animation",
+      "route": "motion-2d",
       "narration": "So no, not on its own. Surfers had the style. Pools had the curve. The drought just opened the gate.",
       "claims": [
         "c4",
@@ -214,7 +273,12 @@
       "action": "the host nudges a backyard gate open with one foot, looks at the empty pool, and drops his board",
       "setting": "backyard at dusk, pool lit from the last sun",
       "sound": "gate creak, one board clack",
-      "vignette": 0.4
+      "vignette": 0.4,
+      "scene": {
+        "template": "title",
+        "title": "The drought opened the gate",
+        "subtitle": "A combination of place and style"
+      }
     }
   ]
 }

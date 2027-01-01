@@ -1,31 +1,51 @@
 ---
 name: skate-history-shorts
-description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Use whenever the user wants a skate history short, episode, script or shot list, wants to try another animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
+description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
 ---
 
 # Skate history shorts
 
-Turns one topic into a finished short. Everything on screen is drawn in code, so there are no video
-credits, the host always looks the same, and one episode can be rendered in any style.
+Turns one topic into a finished short. The included animation is drawn in code on the user's computer, so there are no
+video credits and the host always looks the same. The animation style is chosen once, at the start. No step depends on a
+particular AI provider.
 
-`episode.json` holds the facts, script and shots. `scenes.js` draws them. Everything else is generated,
-so fix mistakes in those two files and rebuild.
+| File | Holds |
+|---|---|
+| `episode.json` | The facts, script and shots |
+| `scenes.js` | The drawing for each shot |
+| `providers.json` | Who does the research, writing, voice, art and review. It never changes the picture and never holds a key |
+
+Everything else is generated, so fix mistakes in those files and rebuild.
 
 ## Setup (once per series)
 
 `SKILL` means this skill's folder. Run commands from the user's series folder.
 
+Ask the user which style they want before anything else, and show them `assets/styles.jpg`: `paper-cutout` (the default), `clay`,
+`chalkboard` or `zine`. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
+
 ```bash
-python3 SKILL/scripts/skate.py init my-series && cd my-series
+python3 SKILL/scripts/skate.py init my-series --style paper-cutout && cd my-series
 python3 SKILL/scripts/skate.py example          # a finished episode to look at
 python3 SKILL/scripts/film.py sheet             # the cast, as reference sheets
-python3 SKILL/scripts/film.py styles 001        # the example in every style
+python3 SKILL/scripts/film.py frames 001        # one frame from each shot of the example
 ```
 
 `skate.py` needs only Python 3.9+. `film.py` also needs ffmpeg, Chrome, and
 `pip install playwright numpy pillow`. For the narrator, see `references/animation-guide.md`.
 
-Settle the host and default style with the user before the first real episode. Dewey the pelican in `cast.js` is an
+`providers.json` starts neutral: use the tools you have, and the user for the final review. If the user wants a certain
+assistant, person or tool for a role, set it there and keep to it. When a named choice is not available, say so and
+ask before using another. Never switch providers to get around a refusal. Details are in `references/provider-routing.md`.
+
+Settle the narrator once too. `voice_model` in `series.json` holds the built-in voice and its speed, and every episode in the series uses
+it. Leave it alone between episodes. For another series, copy the same two values across. If the user narrates, have them record every episode.
+
+```json
+"voice_model": {"name": "am_michael", "speed": 0.98}
+```
+
+Settle the host with the user before the first real episode. Dewey the pelican in `cast.js` is an
 example: change him, or replace him with their own character. Set `approved: true` in `series.json` only
 once they agree. `skate.py bible` writes the result to `bible.md`.
 
@@ -43,6 +63,9 @@ style. YouTube judges repetition by story.
 ```bash
 python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "He landed it after the clock ran out"
 ```
+
+The episode uses the series style. If the user wants this one to look different, add `--style clay` to that command now. To make a
+style of their own, read `references/styles.md` first.
 
 ### 2. Research
 Search the web. Fill `claims` in the episode file with only what the script will say. The facts in
@@ -67,11 +90,15 @@ seconds. Pick a `route` for each:
 
 | Route | Use for |
 |---|---|
-| `animation` | The host, or a moment with movement |
+| `motion-2d` | The host, or a moment with movement |
 | `still` | A mood or an object that slowly changes |
 | `diagram` | Numbers, dates, maps and comparisons |
 | `controlled-3d` | Board movement that has to look right; see `film/bowl.js` |
 | `archive` | A photo the user has the right to use. Put it in `media/` and fill in `media_credit` |
+
+For a plain title, comparison, timeline, board or pool diagram, add a `scene` template instead of drawing it by hand. The
+fields are in `references/native-production.md`. If a shot needs original art made elsewhere, describe it under
+`ingredients`, and `build` puts it in `asset-briefs.md`.
 
 Use contractions and short sentences. Each episode needs one thing viewers will not get from the top
 search result. `show_as` swaps spoken numbers for digits in captions, such as "seventy-six" for "’76".
@@ -92,45 +119,51 @@ python3 SKILL/scripts/film.py voice 002 --recordings ~/my-takes  # the user's ow
 ```
 
 This measures when each line is spoken, and pictures, captions and sound all follow it. The user's own voice makes
-the video more clearly theirs. Say that you cannot hear the result, and ask them to listen.
+the video more clearly theirs. If `providers.json` gives narration to a person or another tool, only `--recordings` works.
+Use a voice only with its owner's permission. Say that you cannot hear the result, and ask them to listen.
 
 ### 5. Draw the scenes
 Read `references/animation-guide.md`, then write `scenes.js`. `assets/example/scenes.js` is a complete episode.
-A shot without a scene shows its brief on a card, so there is something to watch from the start.
+Each shot comes from the first of these that exists: its approved take, its scene, its template, or a card with its brief.
+So there is something to watch from the start.
 
 ```bash
 python3 SKILL/scripts/film.py frames 002               # one frame from each shot
 python3 SKILL/scripts/film.py frames 002 --at 3.2 4.1  # chosen moments, in seconds
-python3 SKILL/scripts/film.py styles 002 --shots 1 4   # those shots in every style
 ```
 
 Look at the sheets and fix what you see: covered faces, text past its card, anything important under the captions
 (centre 1452) or below 1540, where YouTube puts its buttons. Check the busiest moment of each shot, not only the
 default frame.
 
-**Stop here:** show the user the frames and let them choose the style.
+To use a Blender render, clip or illustration for a shot, file it, look at it with the user, then approve the take they choose.
+Filing never selects a take by itself.
+
+```bash
+python3 SKILL/scripts/skate.py file 002 3 ~/ollie.mp4   # becomes take 1 of shot 3
+python3 SKILL/scripts/skate.py approve 002 3 1          # 0 goes back to the drawn version
+```
+
+**Stop here:** show the user the frames. Once they have approved the look and the script,
+`skate.py ready 002` confirms that nothing is missing.
 
 ### 6. Render
 ```bash
-python3 SKILL/scripts/film.py render 002 --scale .5        # quick draft
-python3 SKILL/scripts/film.py render 002 --clean           # full size, plus each shot without captions
+python3 SKILL/scripts/film.py render 002 --scale .5        # quick draft, no approvals needed
+python3 SKILL/scripts/film.py render 002 --clean           # full size once approved, plus each shot without captions
 python3 SKILL/scripts/film.py render 002 --shots 3 6       # redraw only what changed
 ```
 
-The film goes to `renders/<style>/final.mp4`. For editing elsewhere, `--clean` adds separate shots, and `audio/` has the
+The film goes to `renders/final.mp4`, and drafts to `renders/draft/`. For editing elsewhere, `--clean` adds separate shots, and `audio/` has the
 voice, effects and music as separate files. Look at frames from the finished film before you call it done.
+`render-log.csv` records how long each render took. Keep `provider-usage.csv` up to date with who or what made each asset and
+its rights. Count tokens, credits, render time and the user's own minutes separately.
 
 ### 7. Package
 Offer 10 titles and opening lines that differ in angle, not just in wording. Do not promise anything
 the claims do not support. Read `references/youtube-rules.md` before the first upload and whenever
 the user asks about monetization or AI labels. Paste `sources.md` into the description. Set `status` to `published`
 only after the user has published it.
-
-## Trying other styles
-
-Set `style` in `series.json` for the series, in `episode.json` for one episode, or pass `--style` to try one without
-changing anything. Four are included: `paper-cutout`, `clay`, `chalkboard` and `zine`. `assets/styles.jpg` shows them.
-To make another, read `references/styles.md` and add a file to the series folder's `styles/`. Scenes need no changes.
 
 ## Rules that protect the channel
 
@@ -142,6 +175,7 @@ To make another, read `references/styles.md` and add a file to the series folder
 - **Be careful with living people's worst moments.** Addiction, crime and family trouble get views, but
   a cartoon of them in 50 seconds is unfair and risky. Prefer stories about attempts, inventions,
   places and businesses.
+- **Get the skating right.** Check the era, the board and the motion. A labeled diagram is better than a trick that moves wrongly.
 - **No how-to for dangerous stunts.** Injuries can be reported without being shown.
 - **Only media the user has rights to.** The included sounds and music are computed from scratch. Do not imitate a real
   person's voice or a known song.
@@ -149,4 +183,4 @@ To make another, read `references/styles.md` and add a file to the series folder
 ## Batching
 
 Finish one complete episode before scaling. For five, do research and script approval for all first, then voices,
-then scenes, then renders. `skate.py status` lists every episode and writes `episodes.csv`.
+then scenes, then renders. Give them the same `batch_id`. `skate.py status` lists every episode and writes `episodes.csv`.

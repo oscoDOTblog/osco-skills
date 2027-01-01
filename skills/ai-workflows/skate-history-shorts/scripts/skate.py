@@ -1,40 +1,57 @@
 #!/usr/bin/env python3
-"""Paperwork for skate history shorts. Standard library only.
+"""Paperwork for skate history shorts. Standard library only; never calls an AI provider.
 
-  init DIR                      start a series folder
+  init DIR [--style S]          start a series folder and set its animation style
   bible                         write bible.md from series.json
-  new SLUG --format F --title T start an episode
+  providers                     show who does what, from providers.json
+  new SLUG --format F --title T [--style S]
+                                start an episode, in the series style unless you name another
   example                       add the finished pool-skating episode to look at
   check EP                      validate script, claims, visuals and pacing
-  build EP [--seconds N]        write storyboard, narration, captions, edit sheet, sources
+  build EP [--audio F | --seconds N]
+                                write the visual and render plans, narration, captions, handoffs, edit sheet, sources
+  prompt EP N                   print the visual brief for one shot
+  sketch EP N [--video]         draw a shot's template as a plain SVG, or a silent clip; needs no browser
+  ready EP [N]                  check approvals before production work
+  file EP N CLIP                add media made elsewhere as the next take of a shot
+  approve EP N TAKE             choose the take that goes into the film
   status                        list episodes and write episodes.csv
 
 Run from the series folder. EP is an episode number (001) or folder name.
-film.py records the voice and draws the film.
+film.py records the voice and makes the film.
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
 import shutil
+import subprocess
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_scene  # noqa: E402
+import provider_profile  # noqa: E402
 
 SKILL = Path(__file__).resolve().parent.parent
 FORMATS = ["impossible-attempt", "origin-story", "myth-check",
            "business-twist", "spot-biography", "then-vs-now"]
 CLAIM_STATUS = ["verified", "attributed", "disputed", "cut"]
-ROUTES = ("animation", "still", "diagram", "controlled-3d", "archive")
+ROUTES = ("motion-2d", "still", "diagram", "controlled-3d", "archive")
 HOOK_SECONDS = 3.0
 MAX_SHOT_SECONDS = 10.0
+DEFAULT_STYLE = "paper-cutout"
+IMAGES, VIDEOS = (".png", ".jpg", ".jpeg", ".webp"), (".mp4", ".mov", ".webm")
 
 
 def route(shot):
-    # "video" meant a clip from a video generator. Those shots are animated here now.
-    r = shot.get("route", "animation")
-    return "animation" if r == "video" else r
+    r = shot.get("route", "motion-2d")
+    return "motion-2d" if r == "animation" else r
 
 
 def styles():
@@ -43,7 +60,38 @@ def styles():
 
 
 def style_of(ser, ep):
-    return ep.get("style") or ser.get("style")
+    """The film style. Older series kept a description here, which is the look, not a style name."""
+    s = ep.get("style") or ser.get("style") or DEFAULT_STYLE
+    return DEFAULT_STYLE if " " in str(s) else s
+
+
+def look_of(ser):
+    s = str(ser.get("style") or "")
+    return ser.get("look") or (s if " " in s else "")
+
+
+def inside(root, name):
+    """A path that must stay in its folder."""
+    path = Path(str(name or ""))
+    if not name or path.is_absolute() or ".." in path.parts or not (root / path).resolve().is_relative_to(root.resolve()):
+        raise ValueError(f"unsafe path: {name}")
+    return root / path
+
+
+def ingredient_path(folder, ing):
+    # shared_file is relative to the series, file to the episode.
+    return inside(Path.cwd(), ing["shared_file"]) if ing.get("shared_file") else inside(folder, ing.get("file"))
+
+
+def ingredient_map(ep):
+    return {i.get("id"): i for i in ep.get("ingredients", [])}
+
+
+def approved_take(folder, shot):
+    """Media made elsewhere that the user chose for this shot, if any."""
+    if shot.get("status") == "done" and shot.get("approved_take"):
+        return inside(folder, shot["approved_take"])
+    return None
 
 
 def die(msg):
@@ -87,6 +135,25 @@ def words(text):
 
 def first_sentence(text):
     return re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
+
+
+def sentence(text):
+    text = text.strip()
+    return "" if not text else text[0].upper() + text[1:] + ("" if text[-1] in ".!?" else ".")
+
+
+def brief(ser, *parts):
+    """A visual brief for whoever or whatever makes the media."""
+    parts = [look_of(ser), f"Palette: {ser['palette']}" if ser.get("palette") else "", *parts]
+    return " ".join(sentence(p) for p in parts if p and p.strip())
+
+
+def shot_prompt(ser, shot):
+    return brief(ser, shot.get("camera", ""), shot.get("action", ""), f"Setting: {shot['setting']}" if shot.get("setting") else "")
+
+
+def image_prompt(ser, ing):
+    return brief(ser, ing.get("image_prompt", "").replace("{host}", ser.get("host", {}).get("description", "")), "No text, no logos")
 
 
 def shot_estimates(ser, ep, total=None):
@@ -235,6 +302,19 @@ def check(ser, ep, folder):
 
     if style_of(ser, ep) not in styles():
         E(f"style '{str(style_of(ser, ep))[:40]}' is not one of: {', '.join(styles())}")
+    if " " in str(ser.get("style") or ""):
+        W(f"series.json style is a description, so the film uses {DEFAULT_STYLE}. Move the text to 'look' and set a style name")
+    ings = ingredient_map(ep)
+    if len(ings) != len(ep.get("ingredients", [])):
+        E("ingredient ids must be unique")
+    for i in ep.get("ingredients", []):
+        if not i.get("image_prompt"):
+            E(f"ingredient '{i.get('id')}' needs an image_prompt")
+        try:
+            ingredient_path(folder, i)
+        except ValueError as exc:
+            E(f"ingredient '{i.get('id')}': {exc}")
+
     shots = ep.get("shots", [])
     if not shots:
         E("no shots yet")
@@ -249,9 +329,26 @@ def check(ser, ep, folder):
     for s, (a, b) in zip(shots, shot_estimates(ser, ep)):
         tag = f"shot {s.get('n')}"
         if route(s) not in ROUTES:
-            E(f"{tag}: invalid route '{route(s)}'; choose {', '.join(ROUTES)}")
-        if s.get("route") == "video":
-            W(f"{tag}: route 'video' is no longer used. It is treated as 'animation'")
+            E(f"{tag}: invalid route '{route(s)}'. Plan it again as one of: {', '.join(ROUTES)}")
+        if s.get("scene") is not None:
+            try:
+                native_scene.validate_scene(s["scene"])
+            except ValueError as exc:
+                E(f"{tag}: {exc}")
+        for i in s.get("ingredients", []):
+            if i not in ings:
+                E(f"{tag}: ingredient '{i}' is not defined")
+        if s.get("status") == "done":
+            try:
+                take = approved_take(folder, s)
+                if not take:
+                    W(f"{tag}: marked done without an approved take")
+                elif s["approved_take"] not in s.get("takes", []) or not take.is_file():
+                    E(f"{tag}: approved take is missing")
+                elif take.with_suffix(".json").exists() and load(take.with_suffix(".json")).get("route") != route(s):
+                    E(f"{tag}: approved take belongs to a different route. Clear it and review the replacement")
+            except ValueError as exc:
+                E(f"{tag}: {exc}")
         if route(s) == "archive" and not s.get("media_credit"):
             E(f"{tag}: archive needs media_credit: who owns it and the permission or license")
         for field in ("narration", "camera", "action", "setting"):
@@ -279,6 +376,7 @@ def check(ser, ep, folder):
 
     # Real people can be named in the narration, but are never drawn.
     visuals = [(f"shot {s.get('n')}", " ".join(str(s.get(k, "")) for k in ("camera", "action", "setting"))) for s in shots]
+    visuals += [(f"ingredient '{i.get('id')}'", str(i.get("image_prompt", ""))) for i in ep.get("ingredients", [])]
     for person in ep.get("real_people", []):
         surname = person.split()[-1] if person.split() else ""
         for where, text in visuals:
@@ -324,27 +422,71 @@ def report(ser, ep, folder):
 
 # ---------------------------------------------------------------- build
 
+def plan_signature(ser, ep):
+    """Changes when the plan does. Providers are left out on purpose: they never affect the picture."""
+    keep = {"look": look_of(ser), "palette": ser.get("palette"), "native_palette": ser.get("native_palette"),
+            "shots": [{k: s.get(k) for k in ("n", "narration", "scene", "ingredients")} | {"route": route(s)} for s in ep["shots"]]}
+    return hashlib.sha256(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def renderer(folder, shot):
+    """What draws this shot, in the order film.py chooses."""
+    if approved_take(folder, shot):
+        return "approved take"
+    code = folder / "scenes.js"
+    drawn = re.sub(r"^\s*//.*$", "", code.read_text(encoding="utf-8"), flags=re.M) if code.exists() else ""
+    if re.search(rf"\bscene\(\s*{shot['n']}\s*,", drawn):
+        return "scenes.js"
+    return "template" if shot.get("scene") else "not drawn yet"
+
+
+def profile():
+    try:
+        return provider_profile.read_profile(Path.cwd(), SKILL / "assets/providers.template.json")
+    except ValueError as exc:
+        die(str(exc))
+
+
 def build(ser, ep, folder, total=None):
+    selected = profile()
     timing = make_timing(ser, ep, total=total) if total else load_timing(ser, ep, folder)
     save(folder / "timing.json", timing)
     (folder / "captions.srt").write_text(srt(timing), encoding="utf-8")
     (folder / "narration.txt").write_text("\n\n".join(s["narration"] for s in ep["shots"]) + "\n", encoding="utf-8")
-    look = style_of(ser, ep)
+    look, ings = style_of(ser, ep), ingredient_map(ep)
+    where = lambda i: str(ingredient_path(folder, ings[i]).resolve().relative_to(Path.cwd().resolve()))
 
-    md = [f"# {ep['title']}: storyboard", "", f"Style: {look}. {'Timed to the voice.' if timing.get('measured') else 'Estimated timing.'}", ""]
-    with open(folder / "edit-sheet.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["shot", "start_s", "length_s", "clip", "route", "narration", "camera", "action"])
+    if ings:
+        md = [f"# {ep['title']}: original art to make", "", "Paths are relative to the series folder. Reuse approved files and make only what is missing.", ""]
+        for i in ings.values():
+            md += [f"### {i['id']} ({i.get('kind', 'reference')})", f"Save as `{where(i['id'])}`. {'Approved.' if i.get('approved') else 'Not approved yet.'}",
+                   "", image_prompt(ser, i), ""]
+        (folder / "asset-briefs.md").write_text("\n".join(md), encoding="utf-8")
+
+    md = [f"# {ep['title']}: visual plan", "", f"Style: {look}. {'Timed to the voice.' if timing.get('measured') else 'Estimated timing.'}", ""]
+    plan = []
+    with open(folder / "edit-sheet.csv", "w", newline="", encoding="utf-8") as f, \
+            open(folder / "render-queue.csv", "w", newline="", encoding="utf-8") as g:
+        edit, queue = csv.writer(f), csv.writer(g)
+        edit.writerow(["shot", "start_s", "length_s", "clip", "status", "route", "narration", "camera", "action"])
+        queue.writerow(["shot", "route", "made_by", "status", "references", "length_s", "visual_brief"])
         for s, m in zip(ep["shots"], timing["shots"]):
-            a, b = m["start"], m["end"]
-            clip = f"renders/{look}/shots/shot{s['n']:02}.mp4"
-            w.writerow([s["n"], f"{a:.2f}", f"{b - a:.2f}", clip if (folder / clip).exists() else "", route(s),
-                        s["narration"], s["camera"], s["action"]])
-            md += [f"### Shot {s['n']:02}: {route(s)}, {b - a:.1f}s", f"> {s['narration']}", "", f"- Camera: {s['camera']}",
+            a, b, by = m["start"], m["end"], renderer(folder, s)
+            refs = [where(i) for i in s.get("ingredients", [])]
+            drawn = f"renders/shots/shot{s['n']:02}.mp4"
+            clip = s["approved_take"] if by == "approved take" else drawn if (folder / drawn).exists() else ""
+            edit.writerow([s["n"], f"{a:.2f}", f"{b - a:.2f}", clip, s.get("status", "todo"), route(s),
+                           s["narration"], s["camera"], s["action"]])
+            queue.writerow([s["n"], route(s), by, s.get("status", "todo"), "; ".join(refs), f"{b - a:.3f}", shot_prompt(ser, s)])
+            plan.append({"shot": s["n"], "route": route(s), "start": a, "end": b, "made_by": by, "scene": s.get("scene"), "references": refs})
+            md += [f"### Shot {s['n']:02}: {route(s)}, {b - a:.1f}s", f"> {s['narration']}", "", f"- Made by: {by}", f"- Camera: {s['camera']}",
                    f"- Action: {s['action']}", f"- Setting: {s['setting']}", f"- Sound: {s.get('sound') or 'none'}"]
+            md += [f"- References: {', '.join(refs)}"] if refs else []
             md += [f"- Media credit: {s['media_credit']}"] if s.get("media_credit") else []
             md += [""]
-    (folder / "storyboard.md").write_text("\n".join(md), encoding="utf-8")
+    (folder / "visual-plan.md").write_text("\n".join(md), encoding="utf-8")
+    save(folder / "render-plan.json", {"episode": ep["id"], "signature": plan_signature(ser, ep), "duration": timing["total"], "shots": plan})
+    save(folder / "provider-handoffs.json", provider_profile.handoff_plan(selected, ep["id"]))
 
     seen, src = set(), [f"Sources for \"{ep['title']}\"", ""]
     for c in ep["claims"]:
@@ -358,15 +500,26 @@ def build(ser, ep, folder, total=None):
 
 # ---------------------------------------------------------------- commands
 
+def known_style(name):
+    if name and name not in styles():
+        die(f"no style '{name}'. Choose from: {', '.join(styles())}")
+
+
 def cmd_init(a):
     root = Path(a.dir)
+    known_style(a.style)
     if (root / "series.json").exists():
         die(f"{root}/series.json already exists")
     for d in ("episodes", "styles"):
         (root / d).mkdir(parents=True, exist_ok=True)
-    shutil.copy(SKILL / "assets/series.template.json", root / "series.json")
+    save(root / "series.json", {**load(SKILL / "assets/series.template.json"), "style": a.style or DEFAULT_STYLE})
     shutil.copy(SKILL / "assets/cast.js", root / "cast.js")
-    print(f"created {root}/series.json and {root}/cast.js. Settle the host, style and voice before the first episode")
+    (root / "shared-ingredients").mkdir(exist_ok=True)
+    if not (root / "providers.json").exists():
+        shutil.copy(SKILL / "assets/providers.template.json", root / "providers.json")
+    if not (root / "provider-usage.csv").exists():
+        (root / "provider-usage.csv").write_text(",".join(USAGE) + "\n", encoding="utf-8")
+    print(f"created {root}/series.json and {root}/cast.js. The style is {a.style or DEFAULT_STYLE}. Settle the host and voice before the first episode")
 
 
 def cmd_bible(a):
@@ -374,13 +527,16 @@ def cmd_bible(a):
     h = s["host"]
     Path("bible.md").write_text(f"""# {s['name']}: series bible
 
-**Style:** {s['style']} (others: {', '.join(x for x in styles() if x != s['style'])})
+**Style:** {style_of(s, {})}
+**Look:** {look_of(s)}
+**Palette:** {s.get('palette', '')}
 **Host:** {h['name']}, {h['description']}
 **Narrator:** {s['voice']}
 **Length:** {s['runtime_seconds'][0]}-{s['runtime_seconds'][1]} seconds, {s['shots_per_episode'][0]}-{s['shots_per_episode'][1]} shots, 9:16
 
 ## Rules
 - The host is always drawn by the same code in cast.js, whatever the style.
+- Reuse approved, numbered references. Save a changed one under a new number and approve it again.
 - Real people can be named, but are never drawn. No logos or borrowed characters.
 - Every fact in the narration has a source. When sources conflict, say so or word around it.
 - Do not use the same story structure twice in a row.
@@ -399,7 +555,7 @@ def next_folder(slug):
 
 
 SCENES = """// One scene per shot. See references/animation-guide.md in the skill, and its assets/example/scenes.js.
-// A shot without a scene shows its brief on a card, so the film can be watched from the start.
+// A shot without a scene here uses its template from episode.json, or shows its brief on a card.
 // scene(1,(t,g)=>{sky(C.lorange,C.cream);at(540,1300,0,1,()=>dewey({arm:.4}))})
 // cue(SH[0].start+.1,'paper',{gain:.4})
 """
@@ -407,13 +563,15 @@ SCENES = """// One scene per shot. See references/animation-guide.md in the skil
 
 def cmd_new(a):
     series()
+    known_style(a.style)
     folder = next_folder(a.slug)
     save(folder / "episode.json", {
         "id": folder.name, "title": a.title, "format": a.format, "hook_pattern": "", "status": "research",
-        "script_approved": False, "style": None, "real_people": [], "show_as": {},
+        "script_approved": False, "style": a.style, "batch_id": "", "real_people": [], "show_as": {},
         "claims": [{"id": "c1", "text": "", "status": "", "note": "", "sources": [{"title": "", "url": ""}]}],
-        "shots": [{"n": 1, "route": "animation", "narration": "", "claims": [], "camera": "", "action": "",
-                   "setting": "", "sound": ""}]})
+        "ingredients": [],
+        "shots": [{"n": 1, "route": "motion-2d", "narration": "", "claims": [], "camera": "", "action": "",
+                   "setting": "", "sound": "", "scene": {"template": "title", "title": a.title[:72]}}]})
     (folder / "scenes.js").write_text(SCENES, encoding="utf-8")
     print(f"created {folder}/episode.json and scenes.js")
 
@@ -425,7 +583,7 @@ def cmd_example(a):
         shutil.copy(SKILL / "assets/example" / name, folder / name)
     ep = load(folder / "episode.json")
     save(folder / "episode.json", {**ep, "id": folder.name})
-    print(f"created {folder}. Try: film.py styles {folder.name[:3]}")
+    print(f"created {folder}. Try: film.py frames {folder.name[:3]}")
 
 
 def cmd_check(a):
@@ -433,25 +591,175 @@ def cmd_check(a):
     sys.exit(1 if report(series(), load(d / "episode.json"), d) else 0)
 
 
+def audio_seconds(path):
+    if not Path(path).is_file():
+        die(f"{path} not found")
+    if not shutil.which("ffprobe"):
+        die("ffprobe is not installed. Pass the length instead: --seconds 51.2")
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        die(f"could not read the length of {path}")
+
+
 def cmd_build(a):
     d, ser = find_episode(a.ep), series()
     ep = load(d / "episode.json")
     if report(ser, ep, d):
         sys.exit("nothing built. Fix the errors first")
-    if a.seconds is not None and not (math.isfinite(a.seconds) and a.seconds > 0):
+    total = audio_seconds(a.audio) if a.audio else a.seconds
+    if total is not None and not (math.isfinite(total) and total > 0):
         die("length must be more than zero")
-    t = build(ser, ep, d, a.seconds)
+    t = build(ser, ep, d, total)
     print(f"built files in {d} ({t['total']:.1f}s, {'timed to the voice' if t.get('measured') else 'estimated timing'})")
+
+
+def cmd_providers(a):
+    print(json.dumps(provider_profile.handoff_plan(profile(), None), indent=2))
+
+
+def get_shot(ep, n):
+    for s in ep["shots"]:
+        if s["n"] == n:
+            return s
+    die(f"no shot {n}")
+
+
+def cmd_prompt(a):
+    print(shot_prompt(series(), get_shot(load(find_episode(a.ep) / "episode.json"), a.n)))
+
+
+def blockers(ser, ep, folder, only=None):
+    """What still needs the user's approval before production work."""
+    out = [] if ser.get("approved") else ["the series look (approved in series.json)"]
+    out += [] if ep.get("script_approved") else ["the script (script_approved in episode.json)"]
+    ings = ingredient_map(ep)
+    for i in dict.fromkeys(i for s in ep["shots"] if only in (None, s["n"]) for i in s.get("ingredients", [])):
+        if not ings[i].get("approved") or not ingredient_path(folder, ings[i]).is_file():
+            out.append(f"reference '{i}' (the file must exist and be marked approved)")
+    return out
+
+
+def cmd_ready(a):
+    d, ser = find_episode(a.ep), series()
+    ep = load(d / "episode.json")
+    if report(ser, ep, d):
+        die("fix the errors first")
+    if a.n is not None:
+        get_shot(ep, a.n)
+    todo = blockers(ser, ep, d, a.n)
+    if todo:
+        die("not approved yet: " + "; ".join(todo))
+    print("ready for production")
+
+
+USAGE = ("episode", "role", "provider", "model", "asset_or_claim", "input_reference", "output_file", "rights_or_provenance",
+         "review_status", "elapsed_seconds", "usage_amount", "usage_unit", "notes")
+
+
+def log_row(path, row):
+    """Append to a CSV, with a header the first time."""
+    new = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, row.keys())
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def log_render(folder, renderer, style, shots, scale, seconds):
+    log_row(folder / "render-log.csv", {"when": datetime.now().isoformat(timespec="seconds"), "renderer": renderer, "style": style,
+                                        "shots": " ".join(map(str, shots)), "scale": scale, "render_seconds": round(seconds, 1)})
+
+
+def log_usage(episode, role, provider, model="", asset="", source="", output="", rights="", review="needs review", seconds="", amount="", unit="", notes=""):
+    """provider-usage.csv: who or what made each asset, and what it used."""
+    log_row(Path("provider-usage.csv"), dict(zip(USAGE, (
+        episode, role, provider, model, asset, source, output, rights, review, seconds, amount, unit, notes))))
+
+
+def cmd_sketch(a):
+    d, ser = find_episode(a.ep), series()
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    if not shot.get("scene"):
+        die("this shot has no scene template. See references/animation-guide.md")
+    try:
+        native_scene.validate_scene(shot["scene"])
+        if not a.video:
+            path = d / f"shot{a.n:02}-sketch.svg"
+            path.write_text(native_scene.frame_svg(shot["scene"], ser, .65, a.width), encoding="utf-8")
+            print(f"wrote {path}")
+            return
+        m, path, began = load_timing(ser, ep, d)["shots"][a.n - 1], d / f"shot{a.n:02}-sketch.mp4", time.monotonic()
+        native_scene.render_video(shot["scene"], ser, m["end"] - m["start"], a.fps, a.width, path)
+        log_render(d, "svg sketch", "", [a.n], a.width / 1080, time.monotonic() - began)
+        print(f"wrote {path}, silent. To use it in the film, file and approve it")
+    except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
+        die(str(e))
+
+
+def cmd_file(a):
+    d, src = find_episode(a.ep), Path(a.clip).expanduser()
+    if not src.is_file():
+        die(f"{src} not found")
+    if src.suffix.lower() not in IMAGES + VIDEOS:
+        die("use an image or video file")
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    (d / "clips").mkdir(exist_ok=True)
+    take = 1 + max((int(m[1]) for p in (d / "clips").iterdir() if (m := re.match(rf"shot{a.n:02}_take(\d+)\.", p.name))), default=0)
+    name = f"shot{a.n:02}_take{take}"
+    target = f"clips/{name}{src.suffix.lower()}"
+    text = Path(a.prompt_file).read_text(encoding="utf-8") if a.prompt_file else shot_prompt(series(), shot)
+    shutil.copy2(src, d / target)
+    (d / f"clips/{name}.txt").write_text(text + "\n", encoding="utf-8")
+    save(d / f"clips/{name}.json", {"route": route(shot), "file": target})
+    shot.setdefault("takes", []).append(target)
+    if shot.get("status") != "done":
+        shot["status"] = "review"
+    save(d / "episode.json", ep)
+    print(f"filed {target}. Look at it, then run approve {a.ep} {a.n} {len(shot['takes'])}")
+
+
+def cmd_approve(a):
+    d = find_episode(a.ep)
+    ep = load(d / "episode.json")
+    shot = get_shot(ep, a.n)
+    if a.take == 0:
+        shot.pop("approved_take", None)
+        shot["status"] = "todo"
+        save(d / "episode.json", ep)
+        print(f"shot {a.n} goes back to being drawn")
+        return
+    takes = shot.get("takes", [])
+    if not 1 <= a.take <= len(takes):
+        die(f"shot {a.n} has {len(takes)} take(s). Count from 1, or use 0 to go back to drawing it")
+    try:
+        path = inside(d, takes[a.take - 1])
+    except ValueError as e:
+        die(str(e))
+    if not path.is_file():
+        die(f"{path} is missing")
+    if path.with_suffix(".json").exists() and load(path.with_suffix(".json")).get("route") != route(shot):
+        die("that take was made for a different route")
+    shot["approved_take"], shot["status"] = takes[a.take - 1], "done"
+    save(d / "episode.json", ep)
+    print(f"approved {takes[a.take - 1]}. It replaces the drawn shot in the film")
 
 
 def cmd_status(a):
     ser, rows = series(), []
     for d in episode_dirs():
         e = load(d / "episode.json")
-        done = sorted(p.parent.name for p in d.glob("renders/*/final.mp4"))
+        done = [name for name, p in (("full", "renders/final.mp4"), ("draft", "renders/draft/final.mp4")) if (d / p).exists()]
         rows.append({"episode": e["id"], "title": e["title"], "format": e["format"], "status": e["status"],
                      "script_approved": "yes" if e.get("script_approved") else "no", "style": style_of(ser, e),
-                     "rendered": " ".join(done), "seconds": round(shot_estimates(ser, e)[-1][1]) if e.get("shots") else 0,
+                     "rendered": " ".join(done), "approved_takes": sum(bool(approved_take(d, s)) for s in e.get("shots", [])),
+                     "render_seconds": round(sum(float(x["render_seconds"]) for x in csv.DictReader(open(d / "render-log.csv", encoding="utf-8")))) if (d / "render-log.csv").exists() else 0,
+                     "batch_id": e.get("batch_id", ""), "seconds": round(shot_estimates(ser, e)[-1][1]) if e.get("shots") else 0,
                      "sources": len({x["url"] for c in e["claims"] for x in c.get("sources", []) if x.get("url")})})
     if not rows:
         print("no episodes yet")
@@ -475,15 +783,26 @@ def main():
         for flags, kw in args:
             q.add_argument(*flags, **kw)
         q.set_defaults(fn=fn)
+        return q
 
-    ep = (["ep"], {})
-    add("init", cmd_init, (["dir"], {}))
+    ep, n = (["ep"], {}), (["n"], {"type": int})
+    style = (["--style"], {"help": "one of: " + ", ".join(styles())})
+    add("init", cmd_init, (["dir"], {}), style)
     add("bible", cmd_bible)
     add("new", cmd_new, (["slug"], {}), (["--format"], {"required": True, "choices": FORMATS}),
-        (["--title"], {"required": True}))
+        (["--title"], {"required": True}), style)
     add("example", cmd_example)
     add("check", cmd_check, ep)
-    add("build", cmd_build, ep, (["--seconds"], {"type": float}))
+    q = add("build", cmd_build, ep).add_mutually_exclusive_group()
+    q.add_argument("--audio")
+    q.add_argument("--seconds", type=float)
+    add("providers", cmd_providers)
+    add("prompt", cmd_prompt, ep, n)
+    add("sketch", cmd_sketch, ep, n, (["--video"], {"action": "store_true"}), (["--fps"], {"type": int, "default": 30}),
+        (["--width"], {"type": int, "default": 1080}))
+    add("ready", cmd_ready, ep, (["n"], {"type": int, "nargs": "?"}))
+    add("file", cmd_file, ep, n, (["clip"], {}), (["--prompt-file"], {}))
+    add("approve", cmd_approve, ep, n, (["take"], {"type": int}))
     add("status", cmd_status)
     a = p.parse_args()
     a.fn(a)

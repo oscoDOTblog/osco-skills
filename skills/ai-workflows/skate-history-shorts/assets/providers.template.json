@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "roles": {
+    "research": {"mode": "host", "provider": null, "model": null},
+    "fact_check": {"mode": "host", "provider": null, "model": null},
+    "scripting": {"mode": "host", "provider": null, "model": null},
+    "illustration": {"mode": "host", "provider": null, "model": null},
+    "narration": {"mode": "host", "provider": null, "model": null},
+    "sound": {"mode": "host", "provider": null, "model": null},
+    "animation_authoring": {"mode": "host", "provider": null, "model": null},
+    "quality_review": {"mode": "manual", "provider": null, "model": null}
+  }
+}

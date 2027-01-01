@@ -8,7 +8,7 @@ The canvas is 1080 x 1920. Pictures change 10 to 15 times a second, which gives 
 | `episodes/NNN/scenes.js` | This episode's scenes, sound cues and music |
 | `cast.js` (series folder) | Host, supporting cast and shared sets, reused by every episode |
 | `styles/` (series folder) | Your own styles |
-| Skill's `film/engine.js`, `film/bowl.js` | Drawing functions and the 3D pool. Read these before inventing helpers |
+| Skill's `film/engine.js`, `film/bowl.js`, `film/templates.js` | Drawing functions, the 3D pool, and ready-made shots with parts to reuse: `sideBoard`, `note`, `wrap`. Read these before inventing helpers |
 
 ## A scene
 ```js
