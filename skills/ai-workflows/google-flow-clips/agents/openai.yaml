@@ -1,0 +1,6 @@
+interface:
+  display_name: "Google Flow Clips"
+  short_description: "Make shots in Google Flow or by API, within a limit"
+  default_prompt: "Use $google-flow-clips to plan and price the generated shots for this episode."
+policy:
+  allow_implicit_invocation: true
