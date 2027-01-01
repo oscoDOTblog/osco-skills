@@ -1,14 +1,36 @@
 {
-  "id": "idea-to-xr-mvp",
-  "title": "Idea to XR MVP",
+  "id": "market-to-xr-mvp",
+  "title": "Market to XR MVP",
   "steps": [
     {
-      "title": "Agree on the brief",
+      "title": "Find gaps and demand",
       "skills": [
-        "build-xr-mvp",
+        "scout-game-trends"
+      ],
+      "acceptance": "Each hypothesis has dated Quest searches, its competitors and a reason it needs physical interaction. Each Roblox candidate has a source, its history and what is missing."
+    },
+    {
+      "title": "Rank the options",
+      "skills": [
+        "evaluate-xr-opportunities"
+      ],
+      "acceptance": "Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional."
+    },
+    {
+      "title": "Write the plan",
+      "skills": [
+        "plan-xr-mvp",
         "stress-test-ai-work"
       ],
-      "acceptance": "The user said yes to the finished brief, and it is frozen."
+      "acceptance": "Someone who reads only the plan and the brief could build the game, and no game code exists yet."
+    },
+    {
+      "title": "Approve, then create the repository",
+      "skills": [
+        "plan-xr-mvp",
+        "build-xr-mvp"
+      ],
+      "acceptance": "The user said a clear yes, the plan and brief are frozen, and they are in a repository the user created for this game."
     },
     {
       "title": "Start from something that runs",

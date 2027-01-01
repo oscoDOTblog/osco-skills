@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -59,6 +59,35 @@ test('The brief needs playtest goals, and the report asks about each one', (t) =
   assert.equal(p.mvp('report').code, 0)
   const report = readFileSync(join(p.cwd, 'mvp/REPORT.md'), 'utf8')
   for (const goal of [/within 20 seconds/, /another round/, /you reach for it/, /nobody plays twice/]) assert.match(report, goal)
+})
+test('An approved plan goes to an empty repository, and the build clock waits for it', (t) => {
+  const p = project(t), repo = join(p.cwd, 'repo.git'), built = join(p.cwd, 'built')
+  Object.assign(p.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' })
+  p.run('git', 'init', '-q', '--bare', '--initial-branch=main', '--object-format=sha256', repo)
+  p.edit(fill)
+  mkdirSync(join(p.cwd, 'mvp/research'))
+  p.write('mvp/research/scan.md', 'private')
+  assert.match(p.mvp('handover', repo).out, /not approved/)
+  p.mvp('approve', 'Sam')
+  assert.match(p.mvp('handover', repo).out, /plan\.md was not there/)
+  p.write('mvp/plan.md', 'one')
+  assert.match(p.mvp('approve', 'Sam').out, /ask the user for an empty repository/)
+  p.write('mvp/plan.md', 'two')
+  assert.match(p.mvp('handover', repo).out, /plan\.md changed after Sam approved it/)
+  p.write('mvp/plan.md', 'one')
+  const done = p.mvp('handover', repo)
+  assert.equal(done.code, 0, done.out)
+  assert.match(done.out, /without the research/)
+  assert.match(p.mvp('handover', repo).out, /not empty/)
+
+  p.run('git', 'clone', '-q', repo, built)
+  assert.ok(!existsSync(join(built, 'mvp/research')), 'the research stays private')
+  assert.match(readFileSync(join(built, 'README.md'), 'utf8'), /Sam approved/)
+  const log = JSON.parse(readFileSync(join(built, 'mvp/log.json'), 'utf8'))
+  log.approvedAt = '2020-01-01T00:00:00.000Z'
+  writeFileSync(join(built, 'mvp/log.json'), JSON.stringify(log))
+  const next = p.run(process.execPath, '-e', `process.chdir('built');process.argv=['','','next'];import('${new URL('../../skills/ai-workflows/build-xr-mvp/scripts/mvp.mjs', import.meta.url)}')`)
+  assert.match(next.out, /6\.0 h left/)
 })
 test('A must-have passes only after its smoke was seen failing', (t) => {
   const p = project(t)

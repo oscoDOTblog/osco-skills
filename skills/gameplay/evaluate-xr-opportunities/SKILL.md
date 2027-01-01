@@ -45,4 +45,4 @@ Rank qualified candidates by score; separate provisional candidates and rank res
 
 ## Output
 
-Copy [the report template](assets/template.md) into the project's private research folder, fill it with evidence and explicitly mark unknowns. Do not publish project-specific research, credentials, or unpublished business plans without authorization.
+Copy [the report template](assets/template.md) into the planning folder's `mvp/research/` (plan-xr-mvp keeps it out of the game's repository), fill it with evidence and explicitly mark unknowns. Do not publish project-specific research, credentials, or unpublished business plans without authorization.

@@ -9,6 +9,7 @@ Draft v0.3 manual template. Default to Quest-first reverse discovery; use Roblox
 
 ## 1. Map XR opportunities before looking for demand
 
+- Read `decisions.md` from earlier rounds if the user has one. Don't suggest a rejected concept again unless the reason no longer holds.
 - Start from the user-approved audience, target platform, region, date, search window and production constraints. Defaults: Quest WebXR PWA, 13+, solo-first, small physical play area, 7/30/90-day and year-spanning demand evidence.
 - Start with a job, task or interaction cluster that could be intrinsically satisfying in XR (e.g. manipulate, inspect, compare, assemble, sort, test). Write the player role, physical action, feedback/consequence, variation, comfort mode and one candidate DLC extension. Search both the role/theme and the actual verbs/tools, including synonyms and substitute loops; a new setting alone is not differentiation.
 - Search the Quest/Horizon Store first, then relevant upcoming games, developer sites/devlogs, SideQuest and SteamVR. Record search terms, region, time, sources and coverage restrictions. For each relevant listing record actual URL, listed status, platform, role and loop overlap, known strengths/limitations and expansion overlap; distinguish directly competing loops from adjacent substitutes. Use public listings, not inferred sales, and label inaccessible/secondary-only evidence.
@@ -32,4 +33,4 @@ Each hypothesis has logged Quest-first queries, competitor evidence and a falsif
 
 ## Output
 
-Copy [the report template](assets/template.md) into the project's private research folder, fill it with evidence and explicitly mark unknowns. Do not publish project-specific research, credentials, or unpublished business plans without authorization.
+Copy [the report template](assets/template.md) into the planning folder's `mvp/research/` (plan-xr-mvp keeps it out of the game's repository), fill it with evidence and explicitly mark unknowns. Do not publish project-specific research, credentials, or unpublished business plans without authorization.
