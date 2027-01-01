@@ -27,6 +27,8 @@
 
 - **Hands, reach and comfort:** [posture, either hand, movement]
 - **When the player makes a mistake:** [ ]
+- **Organic content hypothesis:** [ordinary actions that could produce distinct, clear 10–30-second moments; trigger/action/payoff; evidence vs assumption]
+- **Manual clip test:** [10 minutes normal play, at least 3 distinct compelling moments, note timestamps and vertical-crop readability; no staging, capture feature or publishing; separate from the headset stop criterion]
 
 ## What it needs
 

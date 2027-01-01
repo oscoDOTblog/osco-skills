@@ -31,6 +31,7 @@ Separate released/early access from announced/prototype/canceled/unknown; log in
 - Dynamic interaction feasibility: [timing/tolerance / tracking, latency and occlusion / physical reach and comfort / smallest reusable primitive / unverified risks]
 - Direct peer titles per hypothesis (target ≥2 independent when available; explain shortfall), adjacent/faded controls and counterevidence: [ ]
 - Candidate gap hypothesis + demand fit + strongest counterargument + cheapest falsifier: [ ]
+- Organic content hypothesis / evidence: [natural mechanic → action → payoff; source URL/time or timestamp, ordinary-play recurrence vs curated example, short-form legibility, observed vs hypothesized; unknown if unsupported]
 - In-band / watch (above/below-band, cooling, emerging) / unverified / exclude (reason): [ ]
 - Holds (direct overlap without demonstrated distinction or unresolved evidence): [ ]
 - Carry forward previous candidates with descriptions and original dated metrics; do not silently overwrite observations: [ ]

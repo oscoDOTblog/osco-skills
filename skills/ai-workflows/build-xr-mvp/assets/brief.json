@@ -10,7 +10,10 @@
   "cuts": [],
   "later": [],
   "look": "",
-  "test": { "firstActionSeconds": 30, "whyVr": "", "stop": "" },
+  "test": {
+    "firstActionSeconds": 30, "whyVr": "", "stop": "",
+    "organicContent": { "minutes": 10, "targetDistinctClips": 3, "minClipSeconds": 10, "maxClipSeconds": 30, "hypotheses": [] }
+  },
   "limits": { "attempts": 3, "hours": 6 },
   "allow": { "push": false, "testSite": "", "paidAssets": "none", "extraAgents": false },
   "smoke": "npm run runtime -- smoke node",

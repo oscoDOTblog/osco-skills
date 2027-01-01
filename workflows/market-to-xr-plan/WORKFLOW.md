@@ -14,11 +14,13 @@ Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, insp
 
 Check rights, scope and direct competitors before scoring, including an independent upcoming-title recheck. Then rank what is left. Separate same-day discovery from later confirmation, and do not promote event spikes. If no candidate qualifies, record the decision and stop or propose a reversible 72-hour experiment on paper; do not force a prototype. For a dynamic core, explicitly record tracking/timing/recovery, comfort and performance risks and the smallest system that could be reused. A close competitor keeps a concept on hold until there is a real difference, whatever its score.
 
+Score organic content potential at 15/100 in rubric v0.3: can ordinary gameplay generate distinct, understandable 10–30-second moments from its mechanics? Log evidence or design hypotheses, not inferred virality. Evergreen demand remains 25 and XR interaction 20. Do not compare v0.2 and v0.3 totals directly.
+
 **Check** — Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional.
 
 ## Write the plan
 
-If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, and what the build agent may do alone. Challenge the plan here, while changing it is free.
+If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, organic content hypotheses and a manual 10-minute / 3-distinct-clip target, and what the build agent may do alone. Challenge the plan here, while changing it is free.
 
 **Check** — Someone who reads only the plan and the brief could build the game, and no game code exists yet.
 

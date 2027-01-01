@@ -26,18 +26,20 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 | --- | ---: | --- | ---: | --- |
 | Evergreen demand | 25 | unknown | — | [history, non-event coverage, direct vs adjacent] |
 | XR interaction | 20 | unknown | — | [ ] |
-| Add-ons | 15 | unknown | — | [ ] |
-| Simplicity | 15 | unknown | — | [ ] |
+| Organic content potential | 15 | unknown | — | [moment-producing mechanics, frequency, source, evidence vs hypothesis] |
+| Add-ons | 10 | unknown | — | [ ] |
+| Simplicity | 10 | unknown | — | [ ] |
 | Replayability | 10 | unknown | — | [ ] |
-| Recent momentum | 5 | unknown | — | [comparable periods] |
 | Quest opportunity | 5 | unknown | — | [ ] |
-| Solo viability and asset reuse | 5 | unknown | — | [ ] |
+| Recent momentum | 3 | unknown | — | [comparable periods] |
+| Solo viability and asset reuse | 2 | unknown | — | [ ] |
 
-- Rubric version: evergreen-first v0.2 (do not directly compare old totals).
+- Rubric version: evergreen-first v0.3 (do not overwrite or directly compare v0.2 totals).
 - Total / interval / coverage: [ ]
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
-- Shareable moment (tiebreaker): [ ]
+- Organic content: [mechanics → moment → payoff; distinct types, natural frequency, first-person/vertical legibility; source and evidence vs hypothesis]
+- Manual clip test proposal: [10 minutes of normal play; ≥3 distinct compelling 10–30-second moments; timestamp/trigger/payoff/readability log; do not stage or publish; untested until human play]
 - Strongest counterargument / cheapest reversible test (72-hour proposal only, no build): [ ]
 - One core loop without idle/upgrade/matchmaking dependencies / matched flat comparator / time-boxed milestones: [ ]
 - Dynamic test measures if applicable (successful input / unintentional failures / recovery time / comfort / voluntary replay / target-device frame stability): [ ]

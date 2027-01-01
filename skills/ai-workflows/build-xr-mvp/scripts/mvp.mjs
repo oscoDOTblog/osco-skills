@@ -42,6 +42,14 @@ function problems(brief) {
   if ((brief.cuts ?? []).some(id => !ids.includes(id))) found.push('"cuts" may only list ids from "must"');
   if (ids.length > 1 && !brief.cuts?.length) found.push('"cuts" needs the ids to drop first when time runs out');
   if (!(brief.test?.firstActionSeconds > 0 && brief.test.whyVr?.trim() && brief.test.stop?.trim())) found.push('"test" needs firstActionSeconds, "whyVr" (what a flat screen would lose) and "stop" (the headset result that ends the idea)');
+  const organic = brief.test?.organicContent;
+  // Optional for older briefs; a new plan records an observation target, not a build-stage gate.
+  if (organic !== undefined &&
+      (!organic || ![organic.minutes, organic.targetDistinctClips, organic.minClipSeconds, organic.maxClipSeconds].every(n => Number.isInteger(n) && n > 0) ||
+       organic.minClipSeconds > organic.maxClipSeconds ||
+       !Array.isArray(organic.hypotheses) || !organic.hypotheses.length || organic.hypotheses.some(h => typeof h !== 'string' || !h.trim()))) {
+    found.push('"test.organicContent" needs positive integer minutes, targetDistinctClips, minClipSeconds <= maxClipSeconds and at least one nonempty moment hypothesis');
+  }
   if (!(brief.limits?.attempts > 0 && brief.limits?.hours > 0)) found.push('"limits" needs attempts and hours');
   if (brief.allow?.testSite && !SITE.test(brief.allow.testSite)) found.push('"testSite" is a new Vercel project name, such as my-game or my-team/my-game, in lowercase');
   if (!brief.stages?.length || !brief.smoke) found.push('keep "stages" and "smoke" from the template');
@@ -282,6 +290,7 @@ const commands = {
   report() {
     const { brief, log, must, stage } = load(), goals = brief.test; // Briefs approved before these goals existed have none.
     const read = path => existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
+    const organic = goals?.organicContent;
     const notes = read(NOTES).replace(/^# .*\n+/, '').replace(/^## /gm, '### ');
     const lines = [`# ${brief.title}`, '', brief.pitch, '',
       stage ? `**Not finished.** It stopped at "${stage.id}".` : '**Every stage passed in the emulator.** Nobody has played it on a headset yet.', '',
@@ -296,6 +305,16 @@ const commands = {
       `| Was this true: "${brief.fun}" | |`,
       ...(goals ? ['| Did you start another round before anyone asked you to? | |', `| Is it better in VR than on a flat screen? The brief says: "${goals.whyVr}" | |`, `| Did this happen: "${goals.stop}"? The brief says to stop if it did | |`] : []),
       '| Play again, change one thing, or drop the idea? | |', '',
+      '## Organic content test', '',
+      ...(organic ? [
+        '**Pending human play.** Not an emulator check or a prediction of views.',
+        `Observe ${organic.minutes} minutes of ordinary play; target at least ${organic.targetDistinctClips} distinct compelling ${organic.minClipSeconds}–${organic.maxClipSeconds}-second moments. No staged outcomes or extra capture features. Notes suffice; capture only with authorization, and do not publish as part of this test.`,
+        '', 'Moment hypotheses:', ...organic.hypotheses.map(h => '- ' + h), '',
+        'Log each candidate: timestamp, moment type, trigger/action/payoff, whether a newcomer could understand it without lengthy narration, and first-person/vertical-crop readability. Count distinct qualifying moments only.',
+        '', '| Timestamp | Moment type | Trigger/action/payoff | Readability / viewer appeal | Qualifies? |', '| --- | --- | --- | --- | --- |', '| | | | | |',
+        '', '- Distinct qualifying moments: pending', '- Target: pending (met / unmet after human play)', '- Limitations / next decision: pending', '',
+        'Review the clip target separately from the approved stop criterion. An unmet target is not an automatic rejection.'
+      ] : ['Not planned in this approved brief. Do not change the frozen brief without a new approval.']), '',
       '## What works', '', '| Must-have | Player does | Player sees | Smoke |', '| --- | --- | --- | --- |',
       ...must.map(m => `| ${m.id} | ${m.do} | ${m.see} | ${log.passed.game ? 'passed' : 'not proven'} |`),
       ...log.cut.map(c => `| ${c.id} | | Cut: ${c.why} | |`), '',

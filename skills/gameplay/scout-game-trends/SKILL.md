@@ -5,7 +5,7 @@ description: "Discover under-served physical gameplay hypotheses on Quest first,
 
 # Scout Game Trends
 
-Draft v0.6 manual template. Default to Quest-first reverse discovery; use Roblox-first only for an explicitly requested trend follow-up or recorded exception. Neither route proves demand transfer, market whitespace or authorization to port a game.
+Draft v0.7 manual template. Default to Quest-first reverse discovery; use Roblox-first only for an explicitly requested trend follow-up or recorded exception. Neither route proves demand transfer, market whitespace or authorization to port a game.
 
 ## 1. Map XR opportunities before looking for demand
 
@@ -30,9 +30,13 @@ Draft v0.6 manual template. Default to Quest-first reverse discovery; use Roblox
 - Log same-day discovery separately from 7- and 14-day confirmation observations; schedule or undertake future scans only when requested. Compare like-for-like normal periods and do not promote a holiday, launch, or update spike until a normal-period follow-up is available. Preserve stale and incomplete records as such. Record whether a trend is emerging, steady, declining or unknown independently of its durability class.
 - Recheck the same sources and UTC windows weekly when requested. Keep dated observations; report duplicates, access limitations, selection bias and negative results. Count reviewed exact identities, carry-forwards, and newly located identities against available prior catalogs separately; label description-only candidates, numeric coverage and complete-window screen passes. Do not silently treat a failed tracker lookup as zero players or count repeated search hits, item pages, or sub-places as independent games. Never infer private retention or monetization metrics.
 
+## Organic content evidence
+
+For each promising hypothesis, identify what normal player actions could generate surprising, satisfying, funny, skillful or dramatic moments with a readable setup and payoff in 10–30 seconds. If public ordinary-play footage or first-hand observations are available, log the source, timestamp, actual mechanic and recurrence; curated highlights can establish examples but not frequency. Separate observed examples in comparable games from hypotheses for the original XR loop and mark missing evidence unknown. Do not equate popularity, clip views, edits or creator reach with organic moment generation. Hand this evidence to evaluate-xr-opportunities; do not create or publish clips in the scan.
+
 ## Check
 
-Each hypothesis has logged physical verb clusters, Quest-first queries, released and in-development competitor evidence (or explicit coverage gaps) and a falsifiable XR-native distinction; each Roblox candidate has a sourced description, dates, identity, direct/adjacent relationship, history and confidence. Separate snapshot, typical demand, momentum and screen result. For Roblox-first exceptions complete the same competitor check before ideation. Unresolved coverage or direct overlap must remain visible in the handoff to evaluate-xr-opportunities.
+Each hypothesis has logged physical verb clusters, Quest-first queries, released and in-development competitor evidence (or explicit coverage gaps) and a falsifiable XR-native distinction; each Roblox candidate has a sourced description, dates, identity, direct/adjacent relationship, history and confidence. Separate snapshot, typical demand, momentum and screen result. For Roblox-first exceptions complete the same competitor check before ideation. Unresolved coverage or direct overlap must remain visible in the handoff to evaluate-xr-opportunities, along with organic-content evidence or explicit unknowns.
 
 ## Output
 

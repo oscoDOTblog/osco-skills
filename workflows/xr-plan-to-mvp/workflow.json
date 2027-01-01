@@ -53,7 +53,7 @@
       "skills": [
         "build-xr-mvp"
       ],
-      "acceptance": "The user can open the game and has the test in hand. Comfort, reach and frame rate on the device are marked untested."
+      "acceptance": "The user can open the game and has the test in hand. Comfort, reach and frame rate on the device are marked untested; approved organic content test is included and pending human play, or not planned for older briefs."
     }
   ]
 }
