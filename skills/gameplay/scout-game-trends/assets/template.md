@@ -8,9 +8,9 @@
 
 ## 1. XR opportunity hypotheses (before Roblox back-map)
 
-Record each physical verb cluster before selecting roles. Include shared interaction primitives, immediate feedback, variation, constraints and candidate reusable assets; identify held ideas checked against earlier decisions.
+Record each physical verb cluster before selecting roles. Rotate through static and dynamic families (balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve) as useful. Include shared interaction primitives, immediate feedback, variation, constraints and candidate reusable assets; identify held ideas checked against earlier decisions.
 
-| Hypothesis ID / role | Physical verbs / feedback / variation / comfort | Why XR over flat / DLC expansion | Query log (role, verbs, synonyms; platform, region, date) | Coverage / unmet need hypothesis | Decision / falsifier |
+| Hypothesis ID / role | Physical verbs / input → changing state → consequence → recovery / motor vs decision / feedback & comfort | Why XR over flat / DLC expansion | Query log (role, verbs, synonyms; platform, region, date) | Coverage / unmet need hypothesis | Decision / falsifier |
 | --- | --- | --- | --- | --- | --- |
 | [ ] | [ ] | [ ] | [ ] | unknown | [research / hold / unknown; reason] |
 
@@ -22,11 +22,13 @@ Separate released/early access from announced/prototype/canceled/unknown; log in
 
 ## 2. Roblox demand back-map
 
-| Hypothesis ID / candidate / creator / exact URL / place or universe ID | Short sourced description / generic verbs / direct or adjacent fit and rationale | CCU and time / rating and votes | Created / updated | 7 / 30 / 90-day means or separately labeled medians / windows & coverage / freshness | Earlier non-overlapping observations / event context / peaks separately | Durability class / confidence | Comparable momentum / source | Niche screen / exception | Rights flags |
+| Hypothesis ID / candidate / creator / exact URL / place or universe ID | Short sourced description / actual input, objective and agency (unknown if undocumented) / core vs optional / active vs passive / solo vs social / direct or adjacent fit and rationale | CCU and time / rating and votes | Created / updated | 7 / 30 / 90-day means or separately labeled medians / windows & coverage / freshness | Earlier non-overlapping observations / event context / peaks separately | Durability class / confidence | Comparable momentum / source | Niche screen / exception | Rights flags |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [ ] | [ ] | unknown | unknown | unknown | unknown | unknown | unknown | unknown | [ ] |
 
 ## 3. Handoff and watchlist
+- Coverage and dedupe: [reviewed exact IDs / carry-forwards / new against available catalogs / description-only / numeric & full-window coverage / counts of screen passes; missing ≠ zero]
+- Dynamic interaction feasibility: [timing/tolerance / tracking, latency and occlusion / physical reach and comfort / smallest reusable primitive / unverified risks]
 - Direct peer titles per hypothesis (target ≥2 independent when available; explain shortfall), adjacent/faded controls and counterevidence: [ ]
 - Candidate gap hypothesis + demand fit + strongest counterargument + cheapest falsifier: [ ]
 - In-band / watch (above/below-band, cooling, emerging) / unverified / exclude (reason): [ ]
