@@ -20,6 +20,7 @@ Ask which way the user wants before anything else. One short can mix them.
 
 `SKILL` means this skill's folder, and `SKATE` the `skate-history-shorts` one. Everything needs only Python 3.9+. `DIR` is the folder for one short. With `skate-history-shorts`, run
 commands from the series folder and use the episode's folder, such as `episodes/002-the-900`.
+In a clone of the osco-skills repository, `./shorts SERIES flow plan episodes/002-the-900` is `clips.py plan episodes/002-the-900` in that series.
 
 ## Where this fits in a skate short
 

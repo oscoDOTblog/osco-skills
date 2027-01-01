@@ -159,6 +159,9 @@ Look at the sheets and fix what you see: covered faces, text past its card, anyt
 (centre 1452) or below 1540, where YouTube puts its buttons. Check the busiest moment of each shot, not only the
 default frame.
 
+**Google Flow is optional.** Draw every shot unless the user asks for generated footage. If they do, load the `google-flow-clips` skill for the shots they
+choose. It stays inside this step, has its own price and approval stops, and hands its clips back here as takes.
+
 To use a Blender render, clip or illustration for a shot, file it, look at it with the user, then approve the take they choose.
 Filing never selects a take by itself.
 

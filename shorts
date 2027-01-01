@@ -4,6 +4,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")" && pwd)
 skill="$root/skills/ai-workflows/skate-history-shorts"
+flow="$root/skills/ai-workflows/google-flow-clips"
 stories=${SHORTS_DIR:-$root/stories}
 venv="$root/.venv"
 
@@ -16,8 +17,10 @@ usage() {
 
   plan     new, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
   produce  voice, frames, sheet, render
+  flow     optional Google Flow shots: flow start, plan, prompts, add, miss, make, fetch, approve
 
 For example: ./shorts my-series render 001 --scale .5
+             ./shorts my-series flow plan episodes/001-my-story
 File paths are relative to stories/SERIES. Set SHORTS_DIR to keep stories somewhere else.
 HELP
 }
@@ -102,6 +105,7 @@ case ${1:-help} in
         [ -x "$venv/bin/python" ] || die "run ./shorts setup first"
         exec "$python" "$skill/scripts/film.py" "$command" "$@"
         ;;
+      flow) exec "$python" "$flow/scripts/clips.py" "$@" ;;
       init) die "use ./shorts init SERIES" ;;
       *) exec "$python" "$skill/scripts/skate.py" "$command" "$@" ;;
     esac

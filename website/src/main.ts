@@ -29,6 +29,8 @@ const moved: RouteRecordRaw[] = [
     redirect: ({ params }) => evo + 'compare/heron-' + params.a + '/heron-' + params.b,
   },
   { path: heron + '/:a?', redirect: ({ params }) => evo + 'heron-' + (params.a || 'v2') },
+  // Google Flow is now an option inside the one skate short workflow.
+  { path: '/workflows/google-flow-short-production', redirect: '/workflows/skate-short-production' },
 ]
 const router = createRouter({
   history: location.protocol === 'file:' ? createWebHashHistory() : createWebHistory(),
