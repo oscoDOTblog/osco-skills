@@ -1,6 +1,6 @@
 ---
 name: skate-history-shorts
-description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
+description: Takes a skateboarding history topic to a finished 40-60 second vertical short, or a short series of them, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, a zine or skate magazine look, or a new one), wants their own character as host, re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", "make it a three-part series", or the same pipeline for surf, snowboard, BMX or arcade history.
 ---
 
 # Skate history shorts
@@ -17,12 +17,31 @@ particular AI provider.
 
 Everything else is generated, so fix mistakes in those files and rebuild.
 
-## Setup (once per series)
+## Tell the user where they are
+
+There are eight steps. Start every update with the one you are on, such as "Step 3 of 7: Script", and end with what comes next and
+what you need from them.
+
+| Step | Who |
+|---|---|
+| 0. Setup: style, narrator, host | They choose |
+| 1. Topic and format | They choose |
+| 2. Research | You |
+| 3. Script and shot list | You, then **they approve** |
+| 4. Voice | You, then they listen |
+| 5. Scenes | You, then **they approve** |
+| 6. Render | You |
+| 7. Package | You, then they publish |
+
+If they change something from an earlier step, say which step you are going back to, and redo only what depends on it. A changed script is no
+longer approved: set `script_approved` back to `false` and ask again.
+
+## Step 0: Setup (once per series)
 
 `SKILL` means this skill's folder. Run commands from the user's series folder.
 
 Ask the user which style they want before anything else, and show them `assets/styles.jpg`: `paper-cutout` (the default), `clay`,
-`chalkboard` or `zine`. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
+`chalkboard`, `zine`, `zine-ditto`, `zine-newsprint`, `zine-cutpaste` or `zine-riso`. `references/styles.md` says what each one suits. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
 
 ```bash
 python3 SKILL/scripts/skate.py init my-series --style paper-cutout && cd my-series
@@ -38,20 +57,21 @@ python3 SKILL/scripts/film.py frames 001        # one frame from each shot of th
 assistant, person or tool for a role, set it there and keep to it. When a named choice is not available, say so and
 ask before using another. Never switch providers to get around a refusal. Details are in `references/provider-routing.md`.
 
-Settle the narrator once too. `voice_model` in `series.json` holds the built-in voice and its speed, and every episode in the series uses
-it. Leave it alone between episodes. For another series, copy the same two values across. If the user narrates, have them record every episode.
+Settle the narrator once too. `voice_model` in `series.json` holds the built-in voice, its speed and its pauses in seconds, and every episode in the series uses
+it. Leave it alone between episodes. For another series, copy the same values across. If the user narrates, have them record every episode.
 
 ```json
-"voice_model": {"name": "am_michael", "speed": 0.98}
+"voice_model": {"name": "am_michael", "speed": 0.97, "pause": 0.4, "shot_pause": 0.8}
 ```
 
 Settle the host with the user before the first real episode. Dewey the pelican in `cast.js` is an
-example: change him, or replace him with their own character. Set `approved: true` in `series.json` only
+example: change him, or replace him with their own character. `references/host-guide.md` covers drawing a person who can be posed, and what
+to ask when they send a picture. Show them the `film.py sheet` result. Set `approved: true` in `series.json` only
 once they agree. `skate.py bible` writes the result to `bible.md`.
 
-## Make an episode
+## Steps 1 to 7: Make an episode
 
-Work through the stages in order. Stop for the user at the two marked points: a wrong fact or a weak
+Work through the steps in order. Stop for the user at the two marked points: a wrong fact or a weak
 script is cheap to fix before the scenes are drawn, and slow after.
 
 ### 1. Pick the topic and format
@@ -66,6 +86,8 @@ python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "
 
 The episode uses the series style. If the user wants this one to look different, add `--style clay` to that command now. To make a
 style of their own, read `references/styles.md` first.
+
+If the story holds more than about five facts, offer a series of parts instead of a crowded short. `references/story-formats.md` says how to split one.
 
 ### 2. Research
 Search the web. Fill `claims` in the episode file with only what the script will say. The facts in
@@ -129,7 +151,7 @@ So there is something to watch from the start.
 
 ```bash
 python3 SKILL/scripts/film.py frames 002               # one frame from each shot
-python3 SKILL/scripts/film.py frames 002 --at 3.2 4.1  # chosen moments, in seconds
+python3 SKILL/scripts/film.py frames 002 --at 5:crash 6:off+.3 41.5  # a word in a shot, just after one, or seconds
 ```
 
 Look at the sheets and fix what you see: covered faces, text past its card, anything important under the captions
@@ -144,7 +166,7 @@ python3 SKILL/scripts/skate.py file 002 3 ~/ollie.mp4   # becomes take 1 of shot
 python3 SKILL/scripts/skate.py approve 002 3 1          # 0 goes back to the drawn version
 ```
 
-**Stop here:** show the user the frames. Once they have approved the look and the script,
+**Stop here:** show the user the frames and a `--scale .5` draft, because timing and jokes cannot be judged from stills. Once they have approved the look and the script,
 `skate.py ready 002` confirms that nothing is missing.
 
 ### 6. Render
