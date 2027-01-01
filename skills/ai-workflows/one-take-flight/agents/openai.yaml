@@ -1,0 +1,6 @@
+interface:
+  display_name: "One-Take Flight"
+  short_description: "Plan and check a journey film without a cut"
+  default_prompt: "Use $one-take-flight to storyboard a 60-second journey from a harbour to the mountains."
+policy:
+  allow_implicit_invocation: true

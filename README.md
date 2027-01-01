@@ -50,6 +50,7 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | Turn a picture or idea into an object | model-from-concept-art |
 | Make a simple prop without a picture to match | build-xr-assets |
 | Set the look of a game, or check that new models fit it | direct-xr-art |
+| Make a fast, playful flight film or web page over clouds, sea and fields | sky-flight-look |
 | Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
 | Put artwork, numbers or team colors on a car | wrap-xr-liveries |
 | Calibrate left and right panel images on a Blender master | design-xr-liveries |
@@ -68,6 +69,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | --- | --- |
 | [direct-xr-art](skills/xr-art/direct-xr-art/SKILL.md) | Decide how a set of 3D assets should look, and check new ones match |
 | [anime-dusk-xr](skills/xr-art/anime-dusk-xr/SKILL.md) | Give a scene a cel-shaded violet twilight without real-time lights |
+| [sky-flight-look](skills/xr-art/sky-flight-look/SKILL.md) | Make whimsical flights with sculpted clouds and rush blur, on a web page, as a film or as image prompts (not headset-ready) |
 | [bake-xr-lighting](skills/xr-art/bake-xr-lighting/SKILL.md) | Bake soft shadows and bounced light, also for things that move |
 | [model-from-concept-art](skills/xr-art/model-from-concept-art/SKILL.md) | Turn concept art into a 3D model, refined in rounds until it matches |
 | [build-xr-vehicles](skills/xr-art/build-xr-vehicles/SKILL.md) | Build a measured sport sedan with steering pivots and check the exported wheels |
@@ -131,6 +133,7 @@ Controls, tracks, and what players do.
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
 | [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced, narrated short, animated in code in the style you pick, with any AI assistant or none |
 | [google-flow-clips](skills/ai-workflows/google-flow-clips/SKILL.md) | Make a short's images and clips in Google Flow or through the Gemini API, with prices, limits and a spending log |
+| [one-take-flight](skills/ai-workflows/one-take-flight/SKILL.md) | Plan a journey through many places without a cut, and check the film for seams |
 
 ## Adding or moving a skill
 

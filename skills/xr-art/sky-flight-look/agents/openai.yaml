@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sky Flight Look"
+  short_description: "Painterly fast flights over sky, sea and meadows"
+  default_prompt: "Use $sky-flight-look to build a playful flight over a snowy town at dusk."
+policy:
+  allow_implicit_invocation: true
