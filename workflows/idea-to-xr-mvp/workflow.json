@@ -1,0 +1,60 @@
+{
+  "id": "idea-to-xr-mvp",
+  "title": "Idea to XR MVP",
+  "steps": [
+    {
+      "title": "Agree on the brief",
+      "skills": [
+        "build-xr-mvp",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "The user said yes to the finished brief, and it is frozen."
+    },
+    {
+      "title": "Start from something that runs",
+      "skills": [
+        "build-xr-mvp"
+      ],
+      "acceptance": "The untouched starter builds, enters XR in the emulator and logs no errors."
+    },
+    {
+      "title": "Prove the core loop",
+      "skills": [
+        "build-xr-mvp"
+      ],
+      "acceptance": "Real controller input completes the loop twice without reloading, once with each hand."
+    },
+    {
+      "title": "Make it a game",
+      "skills": [
+        "build-xr-mvp"
+      ],
+      "acceptance": "Every must-have passes its own smoke or is listed as cut, and a round starts, ends and restarts."
+    },
+    {
+      "title": "Give it one look",
+      "skills": [
+        "direct-xr-art",
+        "build-xr-assets",
+        "audit-xr-glb"
+      ],
+      "acceptance": "The pictures match the brief, the first thing to use is visible and in reach, and all smokes still pass."
+    },
+    {
+      "title": "Try to break it",
+      "skills": [
+        "playtest-web-game",
+        "web-3d-perf-budget",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "The production build survives the robot, the download is within its limit and no finding that blocks a playtest is open."
+    },
+    {
+      "title": "Hand over for the headset",
+      "skills": [
+        "build-xr-mvp"
+      ],
+      "acceptance": "The user can open the game and has the test in hand. Comfort, reach and frame rate on the device are marked untested."
+    }
+  ]
+}

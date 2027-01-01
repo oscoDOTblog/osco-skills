@@ -1,0 +1,23 @@
+{
+  "title": "",
+  "pitch": "",
+  "fun": "",
+  "player": { "mode": "vr", "posture": "seated", "input": ["controllers"], "device": "Quest 3", "minutes": 3 },
+  "loop": ["", "", ""],
+  "must": [
+    { "id": "", "do": "", "see": "" }
+  ],
+  "cuts": [],
+  "later": [],
+  "look": "",
+  "limits": { "attempts": 3, "hours": 6 },
+  "allow": { "push": false, "testSite": "", "paidAssets": "none", "extraAgents": false },
+  "smoke": "npm run runtime -- smoke node",
+  "stages": [
+    { "id": "base", "goal": "The untouched starter runs, builds and enters XR.", "checks": ["npm run typecheck", "npm run build", "smoke:boot"] },
+    { "id": "loop", "goal": "The core loop works twice in a row with plain shapes, with either hand.", "checks": ["npm run typecheck", "smoke:loop"] },
+    { "id": "game", "goal": "Every must-have works, and a round starts, ends and restarts.", "checks": ["npm run typecheck", "smoke:loop", "smoke:*"] },
+    { "id": "look", "goal": "One consistent look with sound, and a first-time player can see what to do.", "checks": ["npm run typecheck", "smoke:loop", "smoke:*", "file:mvp/look.md"] },
+    { "id": "ship", "goal": "The production build holds up and a fresh reviewer found nothing that blocks a playtest.", "checks": ["npm run typecheck", "npm run build", "size:dist<20", "smoke:boot", "smoke:loop", "smoke:*", "file:mvp/review.md"] }
+  ]
+}

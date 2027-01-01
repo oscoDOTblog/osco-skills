@@ -1,0 +1,42 @@
+{
+  "id": "skate-short-production",
+  "title": "Provider-agnostic skate short production",
+  "steps": [
+    {
+      "title": "Set the look",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "The style and host are approved, each role has someone or something assigned, and nothing shows a real person, logo or borrowed character."
+    },
+    {
+      "title": "Pick a story and check the facts",
+      "skills": [
+        "skate-history-shorts",
+        "stress-test-ai-work"
+      ],
+      "acceptance": "Each claim is marked verified, attributed or disputed, and its source was opened and supports it."
+    },
+    {
+      "title": "Write the script and shot list",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "`skate.py check` reports no errors and the user has approved the narration and shot list."
+    },
+    {
+      "title": "Record the voice and draw the scenes",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has approved them."
+    },
+    {
+      "title": "Render and publish",
+      "skills": [
+        "skate-history-shorts"
+      ],
+      "acceptance": "The user has watched the finished film, captions match the voice, media rights are recorded and the AI disclosure question is answered for this video."
+    }
+  ]
+}
