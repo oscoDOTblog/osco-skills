@@ -33,5 +33,5 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
 - Shareable moment (tiebreaker): [ ]
-- Strongest counterargument / cheapest 72-hour reversible test / stop criterion: [ ]
+- Strongest counterargument / cheapest reversible test / stop criterion: [ ]
 - Decision: [shortlist / research priority / watchlist / hold / reject]; gate or overlap blocker: [ ]

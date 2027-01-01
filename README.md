@@ -22,7 +22,7 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 | [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
-| [Market to XR game](workflows/market-to-xr-game/WORKFLOW.md) (draft) | Scout Quest physical-loop gaps first, back-map to evergreen Roblox demand, plan add-ons and deliver an approved prototype on Vercel for review. |
+| [Market to XR game](workflows/market-to-xr-game/WORKFLOW.md) (draft) | Decide what to build: find gaps on Quest, check Roblox demand, rank the options and hand one original concept to Idea to XR MVP. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
 | [Provider-agnostic skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video. |
 
@@ -78,7 +78,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
 | [wrap-xr-liveries](skills/xr-art/wrap-xr-liveries/SKILL.md) | Paint a livery onto a car so it runs across the doors, and swap it in the game |
 | [grow-xr-plants](skills/xr-art/grow-xr-plants/SKILL.md) | Grow trees and grass, and fill a scene with thousands of them |
-| [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene; finish approved playable prototypes with a Vercel review |
+| [build-xr-worlds](skills/xr-art/build-xr-worlds/SKILL.md) | Lay out terrain, plants and props in a scene |
 | [audit-xr-glb](skills/xr-art/audit-xr-glb/SKILL.md) | Check an exported GLB's size, triangles and textures |
 
 ### For one project
@@ -103,7 +103,6 @@ Controls, tracks, and what players do.
 | [scout-game-trends](skills/gameplay/scout-game-trends/SKILL.md) (draft) | Find Quest gap hypotheses and back-map to dated evergreen Roblox and other game demand signals |
 | [evaluate-xr-opportunities](skills/gameplay/evaluate-xr-opportunities/SKILL.md) (draft) | Screen and score XR opportunities with evidence and hard eligibility gates |
 | [design-original-xr-game](skills/gameplay/design-original-xr-game/SKILL.md) (draft) | Create a distinct, physically interactive original XR concept |
-| [scope-xr-prototype](skills/gameplay/scope-xr-prototype/SKILL.md) (draft) | Scope a seven-day prototype and measurable MVP go/no-go checks |
 
 ## Performance and hosting
 
@@ -111,14 +110,13 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [web-3d-perf-budget](skills/performance-hosting/web-3d-perf-budget/SKILL.md) | Set speed and size limits, and fix a slow 3D app |
 | [playtest-web-game](skills/performance-hosting/playtest-web-game/SKILL.md) | Let a robot play a game, photograph every place and flag glitches |
-| [deploy-xr-preview](skills/performance-hosting/deploy-xr-preview/SKILL.md) (draft) | Deploy an approved XR prototype to Vercel for iteration and review before AWS |
-| [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an approved app online with S3, CloudFront, Cloudflare and GitHub Actions; defer new prototype hosting until its Vercel review is approved |
+| [host-xr-app](skills/performance-hosting/host-xr-app/SKILL.md) | Put an app online with S3, CloudFront, Cloudflare and GitHub Actions |
 
 ## Store release
 
 | Skill | Use it to |
 | --- | --- |
-| [plan-xr-addons](skills/store-release/plan-xr-addons/SKILL.md) (draft) | Plan optional add-ons, price hypotheses and entitlement checks |
+| [plan-xr-addons](skills/store-release/plan-xr-addons/SKILL.md) (draft) | Plan optional add-ons, price hypotheses and entitlement checks for a game that passed its headset test |
 | [make-quest-dlc-art](skills/store-release/make-quest-dlc-art/SKILL.md) | Make the logo, icon, covers and hero image for a Meta Quest add-on |
 | [take-quest-screenshots](skills/store-release/take-quest-screenshots/SKILL.md) | Take the five store screenshots for an IWSDK game |
 | [make-quest-trailer](skills/store-release/make-quest-trailer/SKILL.md) | Film, plan and edit a trailer, including your own recordings |

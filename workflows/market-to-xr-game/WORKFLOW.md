@@ -1,6 +1,6 @@
 # Market to XR game
 
-Draft v0.4 manual template for finding durable demand, building an original Quest/WebXR concept and planning optional paid add-ons. Default to **Quest-first reverse discovery: identify an XR-native opportunity, then back-map it to evergreen Roblox demand**. Use Roblox-first only for an explicitly requested trend follow-up or documented exception. Repeat weekly only after evidence collection proves useful; nothing here schedules a scan or authorizes a port, launch, purchase or release.
+Draft v0.5 manual template for deciding what to build: find durable demand and turn it into one original Quest/WebXR concept. It ends with an approved concept, and [Idea to XR MVP](../idea-to-xr-mvp/WORKFLOW.md) builds it. Already have an idea? Start there instead. Default to **Quest-first reverse discovery: identify an XR-native opportunity, then back-map it to evergreen Roblox demand**. Use Roblox-first only for an explicitly requested trend follow-up or documented exception. Repeat weekly only after evidence collection proves useful; nothing here schedules a scan or authorizes a port, launch, purchase or release.
 
 ## Scout Quest gaps and back-map demand
 
@@ -16,34 +16,26 @@ Recheck eligibility and the Quest gap hypothesis against released and in-develop
 
 ## Design an original XR concept
 
-Translate a broad demand hypothesis into original mechanics, assets and setting. Write the experience brief only for the leading candidate or a reversible spike.
+Translate a broad demand hypothesis into original mechanics, assets and setting. Write the concept only for the leading candidate.
 
 **Check** — The concept has a distinct identity, physical verbs, a complete free solo loop and concrete differentiation.
 
-## Plan optional add-ons
+## Approve and hand over
 
-Define add-on value, price hypotheses, fairness and purchase tests. Confirm the Quest distribution model before implementation.
+Review the strongest counterargument before anyone builds. Then show the user the leading concept with its evidence, its unknowns and the cheapest way to prove it wrong, and let them choose: build it, go back to the ranking, or stop. The handover table becomes the draft of the [Idea to XR MVP](../idea-to-xr-mvp/WORKFLOW.md) brief, which the user approves separately before building.
 
-**Check** — At least five coherent optional products preserve the free loop; current platform and entitlement requirements are identified.
-
-## Scope and decide
-
-Prepare an MVP estimate and a test plan. Prioritize a 72-hour reversible interaction spike within the seven-day plan: verify physical fun, replay, distinctness versus flat play, and a modular expansion on the same system. Review the strongest counterargument and hand off for approval; no production launch or purchases are implied.
-
-**Check** — The seven-day experiment includes a 72-hour research spike hypothesis, XR-over-flat and replay checks, modular expansion test, explicit unknowns and a continue, revise or kill decision.
-
-## Build and deploy a Vercel review
-
-After the owner approves the reversible prototype and its preview exposure, implement the scoped slice with the appropriate XR game/world skills. Build and test locally, then deploy a Vercel review build and provide the actual HTTPS URL and commit. Review the core loop and iterate on Vercel; keep all device checks that have not been performed pending. This is a test deployment, not a store launch or production authorization. No approved prototype or no deploy access means the deployment step remains pending.
-
-**Check** — An approved implemented prototype has a verified Vercel review URL tied to its revision, with test results and pending device checks; AWS stays deferred until explicit approval of that preview and authorization to proceed. If implementation or preview access is not approved, record pending and do not deploy.
-
-AWS is not a default step in this workflow. After the owner approves the exact Vercel build and authorizes AWS, hand off separately to host-xr-app. No AWS resources, CI deployment changes or DNS cutover before the gate.
+**Check** — The user said yes to one concept, every row of its handover table is filled in, and rights and eligibility gates are settled or the yes covers a small test build only.
 
 ## Install the skills used across these steps
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill scout-game-trends evaluate-xr-opportunities design-original-xr-game plan-xr-addons scope-xr-prototype stress-test-ai-work deploy-xr-preview
+npx skills add oscoDOTblog/osco-skills --skill scout-game-trends evaluate-xr-opportunities design-original-xr-game stress-test-ai-work
 ```
 
-The five discovery/scoping skills and deploy-xr-preview include an `assets/template.md`. Copy them to the project research folder, retain dated evidence and record the decision. Keep the repo templates generic; store real pilot reports privately by default. For an approved project, use the existing concept-to-XR-asset and Quest store release workflows.
+The first three skills include an `assets/template.md`. Copy them to the project research folder, retain dated evidence and record the decision. Keep the repo templates generic and store real pilot reports privately by default.
+
+## What comes next
+
+1. **Build and test:** [Idea to XR MVP](../idea-to-xr-mvp/WORKFLOW.md) builds the concept, can put test builds on Vercel and ends with a headset test. This workflow has no build or hosting steps of its own.
+2. **Plan add-ons after that test:** if the user keeps the game, use [plan-xr-addons](../../skills/store-release/plan-xr-addons/SKILL.md). The ranking already checks whether add-ons would fit. Products and prices can wait until the free game is fun.
+3. **Release:** use [Quest store release](../quest-store-release/WORKFLOW.md).

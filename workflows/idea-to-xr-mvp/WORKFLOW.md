@@ -1,6 +1,6 @@
 # Idea to XR MVP
 
-Turn a game idea into a playable IWSDK MVP. You approve a one-page brief, the agent works alone, and you play the result on a headset.
+Turn a game idea into a playable IWSDK MVP. You approve a one-page brief, the agent works alone, and you play the result on a headset. No idea yet? [Market to XR game](../market-to-xr-game/WORKFLOW.md) (draft) helps you choose one.
 
 ## Agree on the brief
 
@@ -90,4 +90,5 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 - **Play again:** put at most five notes into a new brief and repeat from "Make it a game".
 - **It has independent features to add:** use the feature batches in [iwsdk-agent-kit](https://github.com/oscoDOTblog/iwsdk-agent-kit).
 - **You want to keep it:** set up its own site with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
+- **You want to sell add-ons:** plan them now with [plan-xr-addons](../../skills/store-release/plan-xr-addons/SKILL.md) (draft), not before the free game is fun.
 - **It is going to the store:** continue with [Quest store release](../quest-store-release/WORKFLOW.md).

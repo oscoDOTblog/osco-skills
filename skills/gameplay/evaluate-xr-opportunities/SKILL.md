@@ -5,15 +5,15 @@ description: "Screen and rank original XR game opportunities from Quest-first ga
 
 # Evaluate XR Opportunities
 
-Draft v0.3 template (rubric v0.2 unchanged). Run manually and revise after a real pilot; do not claim the process is automated or validated.
+Draft v0.4 template (rubric v0.2 unchanged). Run manually and revise after a real pilot; do not claim the process is automated or validated.
 
 ## Separate eligibility from appeal
 
-Start with the scout-game-trends hypothesis ID, query/competitor log, Roblox back-map and niche screen result. A screen result is a research signal, not rights or production eligibility. Apply gates before ranking. Status each pass, fail or unresolved; any fail rejects and any unresolved blocks a production greenlight (a reversible research spike can be proposed).
+Start with the scout-game-trends hypothesis ID, query/competitor log, Roblox back-map and niche screen result. A screen result is a research signal, not rights or production eligibility. Apply gates before ranking. Status each pass, fail or unresolved; any fail rejects and any unresolved blocks a production greenlight (a small test build can be proposed).
 
 - Rights: plan an original identity, assets, levels, audio, UI, and mechanics implementation. Do not recreate a particular game. If an official port is proposed, require documented authorization covering the relevant rights and XR commercialization. Flag franchise/likeness/licensed material and seek appropriate review.
 - Solo launch: fun without matchmaking; no reliance on established player community.
-- Scope: prioritize a 72-hour reversible physical-loop test, playable core within 7 days, store-ready MVP target 4–6 weeks, with named assumptions and asset reuse.
+- Scope: the core loop is one physical interaction that build-xr-mvp can prove with plain shapes, plus at most five must-haves; store-ready target 4–6 weeks, with named assumptions and asset reuse.
 - XR fit: physical verbs, comfortable movement, readable interactions, feasible Quest performance and input.
 - Add-ons: five credible optional products or content expansions with a satisfying free game.
 - Store and audience suitability: confirm current Meta guidance, age suitability, permissions, safety and privacy; no unverified compliance claim.
@@ -39,7 +39,7 @@ Contribution = weight × score / 5. Add known contributions; for unknowns report
 
 Review the Quest-first scan before ideation. Recheck Quest/Horizon Store, relevant VR marketplaces, upcoming titles/devlogs and current web results for competitors and substitutes using role and physical-action terms. Record search date, region, coverage, URLs, overlap, strengths, weaknesses and differentiation. A directly overlapping loop stays HOLD regardless of score until substantive distinction is demonstrated; a new setting or low competitor review count does not clear it. Lack of a result is not proof of an empty market; mark Quest opportunity unknown when coverage is insufficient. Do not score a large adjacent audience as direct demand for an untested role. Record the difference between preferred 30-day CCU/rating band evidence and actual eligibility. For current platform behavior use official Meta documentation.
 
-For a promising but unresolved hypothesis, propose an owner-approved 72-hour reversible research spike testing the physical loop, replay/decision variation and modular expansion value. Compare whether the experience is more enjoyable in XR than on a flat interface; stop if it is not. A complete ≥75-point score without all gates passing is research priority only, not a shortlist or production greenlight.
+For a promising but unresolved hypothesis, propose a small build-xr-mvp build that covers little more than the core loop. It needs the user's approval. Agree first on what the headset test has to show, including why it is better in XR than on a flat screen and which result ends the idea. A complete ≥75-point score without all gates passing is research priority only, not a shortlist or production greenlight.
 
 Rank qualified candidates by score; separate provisional candidates and rank research priorities with uncertainty. Report strongest counterargument and fastest falsification experiment.
 

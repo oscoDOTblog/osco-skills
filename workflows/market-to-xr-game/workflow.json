@@ -24,26 +24,11 @@
       "acceptance": "The concept has a distinct identity, physical verbs, a complete free solo loop and concrete differentiation."
     },
     {
-      "title": "Plan optional add-ons",
+      "title": "Approve and hand over",
       "skills": [
-        "plan-xr-addons"
-      ],
-      "acceptance": "At least five coherent optional products preserve the free loop; current platform and entitlement requirements are identified."
-    },
-    {
-      "title": "Scope and decide",
-      "skills": [
-        "scope-xr-prototype",
         "stress-test-ai-work"
       ],
-      "acceptance": "The seven-day experiment includes a 72-hour research spike hypothesis, XR-over-flat and replay checks, modular expansion test, explicit unknowns and a continue, revise or kill decision."
-    },
-    {
-      "title": "Build and deploy a Vercel review",
-      "skills": [
-        "deploy-xr-preview"
-      ],
-      "acceptance": "An approved implemented prototype has a verified Vercel review URL tied to its revision, with test results and pending device checks; AWS stays deferred until explicit approval of that preview and authorization to proceed. If implementation or preview access is not approved, record pending and do not deploy."
+      "acceptance": "The user said yes to one concept, every row of its handover table is filled in, and rights and eligibility gates are settled or the yes covers a small test build only."
     }
   ]
 }

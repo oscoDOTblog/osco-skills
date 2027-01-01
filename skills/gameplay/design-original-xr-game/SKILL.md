@@ -5,7 +5,7 @@ description: "Translate validated general gameplay demand into an original Quest
 
 # Design Original XR Game
 
-Draft v0.1 template. Run manually and revise after a real pilot; do not claim the process is automated or validated.
+Draft v0.2 template. Run manually and revise after a real pilot; do not claim the process is automated or validated.
 
 ## Design from the underlying need
 
@@ -16,6 +16,10 @@ Draft v0.1 template. Run manually and revise after a real pilot; do not claim th
 - Produce an asset and system inventory by reusable / new / uncertain. Verify permission before reusing any licensed or third-party assets. Use direct-xr-art, build-xr-assets, build-xr-worlds and audit-xr-glb where appropriate after concept approval.
 - Describe three naturally occurring short clip moments, not fabricated gameplay.
 - Document one alternative concept and why the selected approach better tests demand. If major evidence is missing, mark the brief provisional.
+
+## Hand over to the build
+
+Fill in the handover table in the template. Its rows are the keys of the build-xr-mvp brief, so the concept becomes a draft of it. Keep it small: one interaction for the loop and at most five must-haves. Everything else from the concept, including progression and the longer session, goes under `later`. The user approves the finished brief separately.
 
 ## Output
 
