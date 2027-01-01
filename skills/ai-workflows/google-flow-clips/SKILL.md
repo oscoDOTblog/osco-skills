@@ -18,8 +18,23 @@ signed-in Flow account may break Google's terms and put the account at risk, so 
 
 Ask which way the user wants before anything else. One short can mix them.
 
-`SKILL` means this skill's folder. Everything needs only Python 3.9+. `DIR` is the folder for one short. With `skate-history-shorts`, run
+`SKILL` means this skill's folder, and `SKATE` the `skate-history-shorts` one. Everything needs only Python 3.9+. `DIR` is the folder for one short. With `skate-history-shorts`, run
 commands from the series folder and use the episode's folder, such as `episodes/002-the-900`.
+
+## Where this fits in a skate short
+
+These shots are part of **Step 5: Scenes** in `skate-history-shorts`. Keep using its step numbers, start every update with the one you are on, and end
+with what you need from the user.
+
+| Say | Who |
+|---|---|
+| Step 5 of 7: Scenes, planning the generated shots | They choose how, and agree to the limits |
+| Step 5 of 7: Scenes, reference images | **They approve** |
+| Step 5 of 7: Scenes, making the shots | They do in Flow, you do by API |
+| Step 5 of 7: Scenes, choosing takes | **They approve** |
+
+Start once the script is approved and the voice is recorded, because the voice sets each clip's length. If the script changes later, run `plan`
+again and check that each kept clip is still long enough and still fits its line.
 
 ## 1. Plan
 
@@ -32,21 +47,32 @@ Edit `flow.json` with the user:
 - **`limits`**: `credits` and `usd` for this short, and `attempts` for each item. They start empty, and the API cannot spend until `usd` is set.
 - **`make`** for each shot: `video`, `image` or `skip`. Leave numbers, maps, diagrams and exact board tricks on `skip`, because
   generated ones come out wrong. Three or four generated shots are usually enough.
-- **`prompt`**: one clear action, a camera and a place. `look` is added to every prompt, so style words go there once.
+- **`prompt`**: one clear action, a camera and a place.
+- **`look`** is added to every prompt. It starts as a description of the series style, such as 1970s newsprint. Read it, and fix it there once.
 - **`seconds`**: leave it `null` to follow the recorded voice.
 
 Read `references/prompting.md` before writing prompts. Prices change: when `plan` says they are old, check the two pages linked there.
+
+**For a story in parts**, finish the references in part 1, then start the others from it. They get the same look, settings and approved pictures, and
+each part has its own limits:
+
+```bash
+python3 SKILL/scripts/clips.py start episodes/003-part-two --like episodes/002-part-one
+python3 SKILL/scripts/clips.py plan episodes/002-part-one episodes/003-part-two    # one total for the set
+```
 
 ## 2. Reference images first
 
 Each entry in `references` is a picture that keeps something the same between shots: the host, a place, a prop. List its id in a shot's
 `references`, or as `first_frame` to start the clip from that exact picture.
 
-Use original art only. Never upload a photo of a real person, a logo or someone else's character.
+Use original art only. Before sending a picture the user supplied to Google, ask whether the character is theirs or they have the right to use it. Never
+upload a photo of a real person, a logo or someone else's character.
 
-Art that the user already has costs nothing. File it with `--credits 0`:
+**Use the host they already approved**, so that generated and drawn shots show the same one. `film.py sheet` draws it, and filing it costs nothing:
 
 ```bash
+python3 SKATE/scripts/film.py sheet                   # writes reference/host.png
 python3 SKILL/scripts/clips.py add DIR host reference/host.png --credits 0
 python3 SKILL/scripts/clips.py approve DIR host 1     # once the user agrees
 ```
@@ -90,7 +116,8 @@ python3 SKATE/scripts/skate.py file 002 3 DIR/flow/shot03_v1.mp4 --prompt-file D
 python3 SKATE/scripts/skate.py approve 002 3 1
 ```
 
-The clip's own sound is left out there, and captions, voice and effects are added as usual. Add a row to `provider-usage.csv` for each clip you use.
+Then go back to its Step 5 stop: show the frames and a `--scale .5` draft, and wait for their approval. The clip's own sound is left out, and captions,
+voice and effects are added as usual. Add a row to `provider-usage.csv` for each clip you use.
 Anywhere else, give the files to the editor.
 
 Every picture and clip from these models carries Google's invisible SynthID mark. If a shot could pass for real footage, the user has to disclose

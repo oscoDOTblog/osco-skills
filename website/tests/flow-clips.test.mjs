@@ -98,6 +98,46 @@ test('Flow clips start from a skate episode, follow its timing and hand a clip b
   assert.equal(f.py(script, 'start', dir).status, 1)
 })
 
+test('Flow clips describe the series style, and later parts reuse the approved pictures', (t) => {
+  const f = folder(t)
+  f.py(skate, 'init', '.', '--style', 'zine-newsprint')
+  for (const slug of ['one', 'two', 'three', 'four']) assert.equal(f.py(skate, 'new', slug, '--format', 'origin-story', '--title', slug).status, 0)
+  const look = (n) => json(join(f.cwd, 'episodes', n, 'flow.json')).look
+  const episode = (n, change) => {
+    const path = join(f.cwd, 'episodes', n, 'episode.json')
+    writeFileSync(path, JSON.stringify({ ...json(path), ...change }))
+  }
+  assert.equal(f.py(script, 'start', 'episodes/001-one').status, 0)
+  assert.match(look('001-one'), /^1970s colour newsprint.+Palette: sun-faded orange/)
+  assert.doesNotMatch(look('001-one'), /cutout/)
+  episode('002-two', { style: 'zine-ditto' })
+  f.py(script, 'start', 'episodes/002-two')
+  assert.match(look('002-two'), /one purple ink/)
+  assert.doesNotMatch(look('002-two'), /Palette/)
+  episode('003-three', { style: 'paper-cutout' })
+  f.py(script, 'start', 'episodes/003-three')
+  assert.match(look('003-three'), /cutout/)
+
+  writeFileSync(join(f.cwd, 'host.png'), 'picture')
+  f.py(script, 'add', 'episodes/001-one', 'host', 'host.png', '--credits', '0')
+  f.py(script, 'approve', 'episodes/001-one', 'host', '1')
+  const like = f.py(script, 'start', 'episodes/004-four', '--like', 'episodes/001-one')
+  assert.equal(like.status, 0, like.stderr)
+  const part = json(join(f.cwd, 'episodes/004-four/flow.json'))
+  assert.equal(part.references[0].approved, 'flow/host_v1.png')
+  assert.equal(readFileSync(join(f.cwd, 'episodes/004-four/flow/host_v1.png'), 'utf8'), 'picture')
+  assert.deepEqual([part.title, part.look], ['four', look('001-one')])
+  assert.ok(!existsSync(join(f.cwd, 'episodes/004-four/flow-spend.json')))
+  for (const n of ['001-one', '004-four']) {
+    const path = join(f.cwd, 'episodes', n, 'flow.json')
+    const plan = json(path)
+    plan.shots[0].seconds = 5
+    writeFileSync(path, JSON.stringify(plan))
+  }
+  const both = f.py(script, 'plan', 'episodes/001-one', 'episodes/004-four')
+  assert.match(both.stdout, /all 2: 30 credits by hand, or \$0\.70 by API/, both.stderr)
+})
+
 test('Flow clips by hand: prompts name the files, versions are kept and every credit is counted', (t) => {
   const f = ready(t)
   f.edit((p) => (p.limits.credits = 30))

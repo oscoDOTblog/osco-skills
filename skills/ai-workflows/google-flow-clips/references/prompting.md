@@ -20,7 +20,8 @@ music. Do not repeat those.
 
 To make an opening picture, add a reference such as `{"id": "pool-open", "name": "The pool", "aspect_ratio": "9:16", "prompt": "...", "approved": null}`.
 
-A generated clip does not pick up a style drawn in code. Starting from an approved picture keeps it closest.
+`look` describes the style in words, which gets close but not exact. To get closest, start from the film's own drawing: render the shot with
+`film.py render 002 --scale .5 --clean`, save a picture from `renders/draft/shots/shot03.mp4`, which has no captions, and use it as `first_frame`.
 
 ## When it goes wrong
 | Problem | Try |

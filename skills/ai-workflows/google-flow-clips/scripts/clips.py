@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Plan, make and log Google images and clips for a vertical short. Python 3.9+, nothing to install.
 
-  start DIR                      write DIR/flow.json, from its episode.json if there is one
-  plan DIR                       what each item costs in Flow and by API, and what is left of the limits
+  start DIR [--like OTHER]       write DIR/flow.json, from its episode.json if there is one. --like takes the look,
+                                 settings and approved references from another short, such as part 1
+  plan DIR [DIR ...]             what each item costs in Flow and by API, and what is left of the limits
   prompts DIR                    write DIR/flow-prompts.md, to paste into Flow by hand
   add DIR ITEM FILE --credits N  save something downloaded from Flow and log its credits
   miss DIR ITEM --credits N      log a Flow attempt that was not worth saving
@@ -33,6 +34,8 @@ API = "https://generativelanguage.googleapis.com/v1beta"
 IMAGES, VIDEOS = (".png", ".jpg", ".jpeg", ".webp"), (".mp4", ".mov", ".webm")
 MAKE = ("video", "image", "skip")
 ROUTE_MAKES = {"motion-2d": "video", "animation": "video", "still": "image"}  # every other route stays as it is
+ONE_INK = ("zine", "zine-ditto", "zine-cutpaste", "zine-riso")  # these styles print in their own inks, not the series palette
+SKATE = Path(__file__).resolve().parents[2] / "skate-history-shorts"  # installed next to this skill, if at all
 KEEP_OUT = "No text, captions, logos or watermarks. No speech and no music."
 OLD_PRICES = 30  # days
 
@@ -308,6 +311,41 @@ def download(uri, wait=600):
 
 # ---------------------------------------------------------------- commands
 
+def style_look(root, ser, ep):
+    """The film's style in words, so that generated shots resemble the drawn ones."""
+    look, palette = ser.get("look"), f"Palette: {ser['palette']}" if ser.get("palette") else ""
+    style = ep.get("style") or ser.get("style") or "paper-cutout"
+    if style != "paper-cutout" and " " not in style:
+        first = next((f.read_text(encoding="utf-8").splitlines()[0] for f in (root / f"styles/{style}.js", SKATE / f"film/styles/{style}.js")
+                      if f.is_file()), "")
+        template = SKATE / "assets/series.template.json"
+        # A new series starts with a look that describes paper cutout, whatever its style.
+        if template.is_file() and look == load(template)["look"]:
+            look = ""
+        if first.startswith("//"):
+            look = " ".join(sentence(x) for x in (first.lstrip("/ "), look) if x)
+        else:
+            print(f"  warning  no description of the style '{style}' was found. Write it in look in flow.json")
+        if style in ONE_INK:
+            palette = ""
+    return " ".join(sentence(x) for x in (look, palette) if x)
+
+
+def borrow(d, p, other):
+    """Use another short's look, settings and approved references, so that parts match and art is paid for once."""
+    q = read(other)
+    for k in ("look", "limits", "video", "image", "prices_checked", "flow_credits", "usd"):
+        p[k] = q[k]
+    p["references"] = q["references"]
+    for r in p["references"]:
+        if r.get("approved"):
+            src = inside(other, r["approved"])
+            if not src.is_file():
+                die(f"{src} is missing")
+            text = src.with_suffix(".txt")
+            r["approved"] = str(keep(d, r["id"], src.suffix, text.read_text(encoding="utf-8").strip() if text.is_file() else "", src).relative_to(d))
+
+
 def cmd_start(a):
     d = a.dir
     if (d / "flow.json").exists():
@@ -315,10 +353,12 @@ def cmd_start(a):
     p = load(Path(__file__).resolve().parents[1] / "assets/flow.template.json")
     if (d / "episode.json").exists():
         ep, ser = load(d / "episode.json"), load(d.resolve().parents[1] / "series.json")
+        root = d.resolve().parents[1]
         host = ser.get("host", {})
         who = re.compile("|".join([r"\bhost\b", *([rf"\b{re.escape(host['name'])}\b"] if host.get("name") else [])]), re.I)
         p["title"] = ep["title"]
-        p["look"] = " ".join(sentence(x) for x in (ser.get("look"), f"Palette: {ser['palette']}" if ser.get("palette") else "") if x)
+        if not a.like:
+            p["look"] = style_look(root, ser, ep)
         p["references"][0].update(name=f"The host ({host['name']})" if host.get("name") else "The host", prompt="Character sheet of one figure, front, side and back, full body, "
                                   f"plain background, even light: {host.get('description', '')}")
         p["shots"] = [{"n": s["n"], "make": ROUTE_MAKES.get(s.get("route", "motion-2d"), "skip"), "seconds": None,
@@ -327,12 +367,30 @@ def cmd_start(a):
                        "references": ["host"] if who.search(f"{s.get('camera')} {s.get('action')}") else [],
                        "first_frame": None} for s in ep["shots"]]
     d.mkdir(parents=True, exist_ok=True)
+    if a.like:
+        borrow(d, p, a.like)
+        ids = {r["id"] for r in p["references"]}
+        for s in p["shots"]:
+            s["references"] = [r for r in s["references"] if r in ids]
     save(d / "flow.json", p)
+    print(f"look: {p['look'] or 'empty. Describe it in flow.json'}")
     print(f"wrote {d}/flow.json. Set the limits, and set make to skip for every shot that should be drawn instead")
 
 
 def cmd_plan(a):
-    d, p = a.dir, read(a.dir)
+    total = {"credits": 0, "usd": 0}
+    for d in a.dirs:
+        if len(a.dirs) > 1:
+            print(f"== {d}")
+        for unit, n in plan(d).items():
+            total[unit] += n
+        print()
+    if len(a.dirs) > 1:
+        print(f"all {len(a.dirs)}: {total['credits']:g} credits by hand, or ${total['usd']:.2f} by API")
+
+
+def plan(d):
+    p = read(d)
     rows, totals = ledger(d), {"credits": 0, "usd": 0}
     print(f"{'item':<12}{'makes':<8}{'length':<8}{'Flow credits':<14}{'API price':<11}{'attempts'}")
     for it in [*p["references"], *(s for s in p["shots"] if s["make"] != "skip")]:
@@ -349,6 +407,7 @@ def cmd_plan(a):
         print(f"{unit}: {spent(rows, unit):g} spent of {'no limit set' if cap is None else f'{cap:g}'}")
     if old_prices(p):
         print(old_prices(p))
+    return totals
 
 
 def old_prices(p):
@@ -522,12 +581,13 @@ def main():
                      ("make", cmd_make), ("fetch", cmd_fetch), ("approve", cmd_approve)):
         cmds[name] = c = sub.add_parser(name)
         c.set_defaults(fn=fn)
-        c.add_argument("dir", type=Path)
+        c.add_argument(*(["dirs"] if name == "plan" else ["dir"]), type=Path, **({"nargs": "+", "metavar": "DIR"} if name == "plan" else {}))
         if name in ("add", "miss", "make", "approve"):
             c.add_argument("item")
         if name in ("add", "miss"):
             c.add_argument("--credits", type=amount, required=True, help="what Flow charged, 0 if nothing")
             c.add_argument("--model", default="Google Flow")
+    cmds["start"].add_argument("--like", type=Path, metavar="OTHER")
     cmds["add"].add_argument("file")
     cmds["miss"].add_argument("--note")
     cmds["make"].add_argument("--spend", action="store_true", help="send it and pay for it")

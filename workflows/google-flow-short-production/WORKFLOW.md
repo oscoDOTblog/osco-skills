@@ -1,12 +1,12 @@
 # Skate short with Google Flow
 
-Make the same sourced 45 to 55 second skate short, but with Google's image and video models for the shots that need them. You can work by hand in Flow on your subscription credits, or let the Gemini API make the shots for money. The two are billed separately. To spend nothing, use the "Provider-agnostic skate short production" workflow, which draws everything in code.
+Make the same sourced 40 to 60 second skate short, or a few linked parts, but with Google's image and video models for the shots that need them. You can work by hand in Flow on your subscription credits, or let the Gemini API make the shots for money. The two are billed separately. To spend nothing, use the "Provider-agnostic skate short production" workflow, which draws everything in code.
 
 ## Settle the story and voice
 
-Choose the host and look, then research one story, write six to eight shots and record the narration. This is the same as the code-drawn workflow, so an episode that is already that far can start at the next step.
+Choose the style, narrator and host, then research one story, write six to eight shots and record the narration. Split a crowded story into parts that each work alone. This is the same as steps 0 to 4 of the code-drawn workflow, so an episode that is already that far can start here at the next step.
 
-**Check** — The user has approved the script, every claim has an opened source, and the voice is recorded so each shot has a real length.
+**Check** — The user has approved the host and script, every claim has an opened source, and the voice is recorded so each shot has a real length.
 
 ## Choose the shots and set a limit
 
@@ -16,9 +16,9 @@ Pick who makes the shots: the user in Flow on subscription credits, the Gemini A
 
 ## Make the reference images
 
-Make or file one picture of the host, and one for each place or prop that appears twice. Use original art, never a photo of a real person. Approve each one before any video, because every clip copies its mistakes.
+File the sheet of the host you already approved, and make one picture for each place or prop that appears twice. Use art the user has the rights to, never a photo of a real person. Approve each one before any video, because every clip copies its mistakes. Later parts reuse the same pictures.
 
-**Check** — Every reference that a shot uses is approved, original and in the chosen look.
+**Check** — Every reference that a shot uses is approved and in the chosen style, and the user has the rights to it.
 
 ## Generate the shots
 
@@ -28,9 +28,9 @@ Make one shot first and look at it together. Then do the rest, one action per cl
 
 ## Assemble and publish
 
-File and approve the chosen clips, draw the remaining shots, and render with captions, voice and sound. Watch the whole film once. Add the sources to the description.
+File and approve the chosen clips and draw the remaining shots. Approve the frames and a half-size draft, then render the full film with captions, voice and sound. Watch it once from start to finish. Add the sources to the description.
 
-**Check** — The user has watched the finished film, media rights are recorded, and any shot that could pass for real footage is disclosed.
+**Check** — The user has approved the draft and watched the finished film, media rights are recorded, and any shot that could pass for real footage is disclosed.
 
 ## Install the skills used across these steps
 
