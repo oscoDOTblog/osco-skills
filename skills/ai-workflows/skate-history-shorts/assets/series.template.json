@@ -11,12 +11,14 @@
   "voice": "Dry, warm, a bit skeptical. An old local who was there and checks his facts anyway.",
   "voice_model": {
     "name": "am_michael",
-    "speed": 0.98
+    "speed": 0.97,
+    "pause": 0.4,
+    "shot_pause": 0.8
   },
-  "words_per_second": 2.6,
+  "words_per_second": 2.3,
   "runtime_seconds": [
-    45,
-    55
+    40,
+    60
   ],
   "shots_per_episode": [
     6,

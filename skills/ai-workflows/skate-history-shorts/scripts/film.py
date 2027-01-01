@@ -2,7 +2,8 @@
 """Voice, pictures and sound for an episode. Run from the series folder.
 
   voice EP [--recordings DIR]    make or import the narration and measure its timing
-  frames EP [--at SECONDS ...]   contact sheet; by default one frame from each shot
+  frames EP [--at MOMENT ...]    contact sheet; by default one frame from each shot. A moment is a time in seconds,
+                                 or a shot and a word it says: 5:treacherous, 6:off+.3, 6:off-.1
   sheet                          reference sheets of the cast, for approving the look
   render EP [--shots N ...] [--scale .5] [--clean]
                                  the film. --shots redraws only those and reuses the rest.
@@ -97,6 +98,7 @@ def cmd_voice(a):
     if not a.recordings and (pick["mode"] == "manual" or pick["provider"] and "kokoro" not in pick["provider"].lower()):
         skate.die(f"providers.json gives narration to {pick['provider'] or 'a person'}. Pass that audio with --recordings, or change the choice there")
     say = None if a.recordings else kokoro(ser)
+    gap, breath = (ser.get("voice_model", {}).get(k, d_) for k, d_ in (("pause", .16), ("shot_pause", .30)))
     out, t, shots = [np.zeros(int(.12 * sr))], .12, []
 
     def add(x):
@@ -126,8 +128,8 @@ def cmd_voice(a):
                 sents.append((p, t, t + len(x) / sr))
                 add(x)
                 if i < len(parts) - 1:
-                    add(np.zeros(int((.32 if p.endswith("?") else .16) * sr)))
-        add(np.zeros(int(.30 * sr)))
+                    add(np.zeros(int(gap * (2 if p.endswith("?") else 1) * sr)))
+        add(np.zeros(int(breath * sr)))
         shots.append({"start": start, "end": t, "sents": sents})
     add(np.zeros(int(1.1 * sr)))
     # Cut just before the next line starts.
@@ -268,11 +270,28 @@ def middles(timing, only=None):
     return [s["start"] + (s["end"] - s["start"]) * .72 for s in timing["shots"] if not only or s["n"] in only]
 
 
+def moment(timing, key):
+    """Seconds into the film, from "12.5", "5:word", "5:word+.3" or "5:word-.1"."""
+    m = re.fullmatch(r"(\d+):([^+]+?)([+-]\d*\.?\d+)?", key)
+    if not m:
+        try:
+            return float(key)
+        except ValueError:
+            skate.die(f"--at {key}: use seconds, or a shot and a word, such as 5:off+.3")
+    plain = lambda s: re.sub(r"[\W_]", "", s.lower())
+    for s in timing["shots"]:
+        if s["n"] == int(m[1]):
+            for w in s["words"]:
+                if plain(w["s"]).startswith(plain(m[2])):
+                    return min(max(w["t0"] + float(m[3] or 0), 0), timing["total"] - .01)
+    skate.die(f"--at {key}: shot {m[1]} does not say '{m[2]}'")
+
+
 def cmd_frames(a):
     Image = need("PIL.Image", "pillow").Image
     ser, ep, d = episode(a.ep)
     st = Stage(ser, ep, d)
-    ims = [Image.open(io.BytesIO(st.frame(t)[0])) for t in (a.at or middles(st.timing))]
+    ims = [Image.open(io.BytesIO(st.frame(t)[0])) for t in ([moment(st.timing, k) for k in a.at] if a.at else middles(st.timing))]
     st.close()
     cols, w = min(4, len(ims)), 400 if len(ims) > 2 else 720
     h = w * 16 // 9
@@ -398,7 +417,7 @@ def main():
     ep = (["ep"], {})
     shots = (["--shots"], {"type": int, "nargs": "+"})
     add("voice", cmd_voice, ep, (["--recordings"], {}))
-    add("frames", cmd_frames, ep, (["--at"], {"type": float, "nargs": "+"}))
+    add("frames", cmd_frames, ep, (["--at"], {"nargs": "+"}))
     add("sheet", cmd_sheet)
     add("render", cmd_render, ep, shots, (["--scale"], {"type": float, "default": 1, "choices": [1, .5]}),
         (["--clean"], {"action": "store_true"}))
