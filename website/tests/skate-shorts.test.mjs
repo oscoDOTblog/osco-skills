@@ -53,7 +53,7 @@ test('Skate check stops thin sourcing, drawn real people, uncredited photos and 
     [(e) => (e.shots[0].scene.template = 'nonsense'), /scene.template must be one of/],
     [(e) => (e.shots[0].ingredients = ['van']), /ingredient 'van' is not defined/],
     [(e) => (e.ingredients = [{ id: 'van', file: '../../van.png', image_prompt: 'A van' }]), /unsafe path/],
-    [(e) => (e.style = 'oil-paint'), /is not one of: chalkboard, clay, paper-cutout, zine/],
+    [(e) => (e.style = 'oil-paint'), /is not one of: chalkboard, clay, paper-cutout, zine, zine-cutpaste, zine-ditto, zine-newsprint, zine-riso/],
   ]
   for (const [damage, message] of cases) {
     const e = structuredClone(original)
@@ -266,4 +266,18 @@ test('Changing providers changes the handoffs, not the render plan', (t) => {
   assert.notEqual(run('build', '1').status, 0)
   rmSync(path) // a series without the file uses the neutral defaults
   assert.equal(run('build', '1').status, 0)
+})
+
+test('A frame can be asked for by shot and word', (t) => {
+  const { run, folder } = series(t)
+  assert.equal(run('build', '1').status, 0)
+  const timing = json(join(folder, 'timing.json'))
+  const code = "import sys,json;sys.path.insert(0,sys.argv[1]);import film;print(film.moment(json.load(open(sys.argv[2])),sys.argv[3]))"
+  const at = (key) => spawnSync('python3', ['-c', code, join(skill, 'scripts'), join(folder, 'timing.json'), key], { encoding: 'utf8' })
+  const word = timing.shots[3].words.find((w) => /^driest/.test(w.s))
+  assert.ok(Math.abs(Number(at('4:driest').stdout) - word.t0) < 1e-6)
+  assert.ok(Math.abs(Number(at('4:driest+.3').stdout) - word.t0 - 0.3) < 1e-6)
+  assert.equal(Number(at('12.5').stdout), 12.5)
+  assert.match(at('4:banana').stderr, /shot 4 does not say 'banana'/)
+  assert.match(at('soon').stderr, /use seconds, or a shot and a word/)
 })

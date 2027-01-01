@@ -44,7 +44,7 @@ FORMATS = ["impossible-attempt", "origin-story", "myth-check",
 CLAIM_STATUS = ["verified", "attributed", "disputed", "cut"]
 ROUTES = ("motion-2d", "still", "diagram", "controlled-3d", "archive")
 HOOK_SECONDS = 3.0
-MAX_SHOT_SECONDS = 10.0
+MAX_SHOT_SECONDS = 12.0
 DEFAULT_STYLE = "paper-cutout"
 IMAGES, VIDEOS = (".png", ".jpg", ".jpeg", ".webp"), (".mp4", ".mov", ".webm")
 

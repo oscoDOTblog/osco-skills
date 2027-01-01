@@ -6,7 +6,7 @@ The canvas is 1080 x 1920. Pictures change 10 to 15 times a second, which gives 
 | File | Holds |
 |---|---|
 | `episodes/NNN/scenes.js` | This episode's scenes, sound cues and music |
-| `cast.js` (series folder) | Host, supporting cast and shared sets, reused by every episode |
+| `cast.js` (series folder) | Host, supporting cast and shared sets, reused by every episode. See `host-guide.md` |
 | `styles/` (series folder) | Your own styles |
 | Skill's `film/engine.js`, `film/bowl.js`, `film/templates.js` | Drawing functions, the 3D pool, and ready-made shots with parts to reuse: `sideBoard`, `note`, `wrap`. Read these before inventing helpers |
 
@@ -39,7 +39,8 @@ caption text, so write `/’76/` if `show_as` turns the number into digits.
 - **Always go through these functions** rather than setting `ctx.fillStyle`. That is what lets one scene work in every style.
 - **Give each piece its own `seed`** and keep it constant, or its edge flickers. For water or foam, add `BOIL` to the seed so it shimmers.
 - **Draw back to front.** Large shapes cost the most time, so hide what is off screen.
-- Keep one idea per shot, with a change every one to two seconds.
+- Keep one idea per shot, with a change every one to two seconds. Freezing everything on the punchline is a change too.
+- Put sets and props that return in `cast.js`, not in `scenes.js`, so the next part can use them.
 - Keep text clear of the captions, centred at y=1452, and of everything below 1540.
 
 ## Board movement
@@ -65,5 +66,8 @@ The built-in voice is Kokoro, which runs on the user's computer. Set it up once:
 2. Put `kokoro-v1.0.onnx` and `voices-v1.0.bin` in `~/.cache/kokoro`, or in a folder named by `KOKORO_DIR`. Both are linked from the
    [kokoro-onnx README](https://github.com/thewh1teagle/kokoro-onnx#readme).
 3. Choose a voice and speed under `voice_model` in `series.json`. `am_michael`, `bm_george` and `af_heart` are good starting points.
+   `pause` is the gap between sentences and `shot_pause` the gap between shots, in seconds. Raise them if the film feels rushed.
+
+Kokoro's voices are synthetic, and its model is under the Apache 2.0 license.
 
 With `--recordings`, each file is trimmed and leveled. Sentence times inside a shot are estimated from their length, so check the captions.
