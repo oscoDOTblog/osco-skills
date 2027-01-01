@@ -32,6 +32,7 @@ function project(t) {
 }
 const fill = (brief) => Object.assign(brief, {
   title: 'T', pitch: 'p', fun: 'f', look: 'l', loop: ['a', 'b', 'c'], smoke: 'node', cuts: ['extra'],
+  test: { firstActionSeconds: 20, whyVr: 'you reach for it', stop: 'nobody plays twice' },
   must: [{ id: 'main', do: 'd', see: 's' }, { id: 'extra', do: 'd', see: 's' }],
   stages: [{ id: 'loop', goal: 'g', checks: ['smoke:loop'] }, { id: 'game', goal: 'g', checks: ['smoke:*'] }],
 })
@@ -46,6 +47,18 @@ test('An unfinished brief is refused, and an approved one is frozen', (t) => {
   const changed = p.mvp('check')
   assert.equal(changed.code, 2)
   assert.match(changed.out, /changed after Sam approved it: stages/)
+})
+test('The brief needs playtest goals, and the report asks about each one', (t) => {
+  const p = project(t)
+  p.edit((b) => { fill(b); b.test.stop = '' })
+  const refused = p.mvp('approve', 'Sam')
+  assert.equal(refused.code, 2)
+  assert.match(refused.out, /"test" needs/)
+  p.edit(fill)
+  assert.equal(p.mvp('approve', 'Sam').code, 0)
+  assert.equal(p.mvp('report').code, 0)
+  const report = readFileSync(join(p.cwd, 'mvp/REPORT.md'), 'utf8')
+  for (const goal of [/within 20 seconds/, /another round/, /you reach for it/, /nobody plays twice/]) assert.match(report, goal)
 })
 test('A must-have passes only after its smoke was seen failing', (t) => {
   const p = project(t)

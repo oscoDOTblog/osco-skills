@@ -10,6 +10,7 @@
   "cuts": [],
   "later": [],
   "look": "",
+  "test": { "firstActionSeconds": 30, "whyVr": "", "stop": "" },
   "limits": { "attempts": 3, "hours": 6 },
   "allow": { "push": false, "testSite": "", "paidAssets": "none", "extraAgents": false },
   "smoke": "npm run runtime -- smoke node",

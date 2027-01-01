@@ -25,6 +25,7 @@ Scaffold (step 2), run `node "$SKILL/scripts/mvp.mjs" init` and fill in `mvp/bri
 | --- | --- |
 | `pitch`, `fun` | One sentence each: what the player does, and what should be true if it's fun. The headset test asks about `fun` |
 | `loop` | The one interaction, from start to start again |
+| `test` | What the headset test has to show, agreed before anyone is attached to the result. `firstActionSeconds`: how soon a new player does the right first thing. `whyVr`: what a flat screen would lose. `stop`: the result that ends the idea, such as "nobody wants a second round" |
 | `must` | 1 to 5 things on top of the loop. `do` is the player's action, `see` is what the game shows. Leave out anything the loop already covers |
 | `cuts` | Ids from `must` to give up, least important first |
 | `later` | Good ideas that aren't in this version |
@@ -135,7 +136,7 @@ Only read `__mvp`. A smoke that sets the score proves nothing.
 
 Tell the user in a few lines: how to play, what was cut, what is parked, and that comfort, reach and real frame rate are untested. The emulator can't show those.
 
-**After the test,** answer the last question first: play again, change one thing, or drop it. If it goes on, turn at most five notes into a new brief and run the loop again. The code is now an existing app, so leave step 2 out. The test site stays.
+**After the test,** start with the last two answers. If the brief's `stop` happened, say so plainly and recommend dropping the idea or changing its core action. Don't offer more features as the fix. The user decides: play again, change one thing, or drop it. If it goes on, turn at most five notes into a new brief and run the loop again. The code is now an existing app, so leave step 2 out. The test site stays.
 
 If the user decides to keep the game, host-xr-app gives it its own address on AWS. Set that up only when they ask. If they drop it, offer to delete the Vercel project, and do it only after a yes.
 
