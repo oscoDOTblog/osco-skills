@@ -10,7 +10,7 @@
   },
   "voice": "Dry, warm, a bit skeptical. An old local who was there and checks his facts anyway.",
   "voice_model": {
-    "name": "am_michael",
+    "name": "af_heart",
     "speed": 0.97,
     "pause": 0.4,
     "shot_pause": 0.8
