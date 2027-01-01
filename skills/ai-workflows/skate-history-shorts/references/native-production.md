@@ -54,7 +54,7 @@ is missing or not approved.
 ## Roadmap
 | Phase | Result | State |
 |---|---|---|
-| 0 | Approved host, palette, voice and default style | Yours to approve |
+| 0 | Approved host, palette, voice and style | Yours to approve |
 | 1 | Templates and a scene library | Done: five templates, four styles, the host, a 3D pool |
 | 2 | One complete pilot, sourced, voiced and approved | The example is a full draft to judge by |
 | 3 | More reusable parts: props, places, poses, camera moves | Grows with each episode |

@@ -2,16 +2,13 @@
 """Voice, pictures and sound for an episode. Run from the series folder.
 
   voice EP [--recordings DIR]    make or import the narration and measure its timing
-  frames EP [--style S] [--at SECONDS ...]
-                                 contact sheet; by default one frame from each shot
-  styles EP [--only S ...] [--shots N ...]
-                                 the same frames in every style, side by side
-  sheet [--style S]              reference sheets of the cast, for approving the look
-  render EP [--style S] [--shots N ...] [--scale .5] [--clean]
+  frames EP [--at SECONDS ...]   contact sheet; by default one frame from each shot
+  sheet                          reference sheets of the cast, for approving the look
+  render EP [--shots N ...] [--scale .5] [--clean]
                                  the film. --shots redraws only those and reuses the rest.
                                  --scale .5 is a draft; full size needs the approvals that skate.py ready checks
 
-Each shot comes from its approved take, else scenes.js, else its template, else a card with its brief.
+The style is set once, when the series or episode is started. Each shot comes from its approved take, else scenes.js, else its template, else a card with its brief.
 Needs ffmpeg, a Chrome or Chromium that Playwright can start, and: pip install playwright numpy pillow
 The built-in narrator also needs kokoro-onnx. See references/animation-guide.md.
 """
@@ -176,8 +173,8 @@ def take_frames(path, seconds, into):
 class Stage:
     """A browser page with the episode loaded. Files are handed to it directly; nothing touches the network."""
 
-    def __init__(self, ser, ep=None, folder=None, style=None):
-        self.style = style or skate.style_of(ser, ep or {})
+    def __init__(self, ser, ep=None, folder=None):
+        self.style = skate.style_of(ser, ep or {})
         if self.style not in skate.styles():
             skate.die(f"no style '{self.style}'. Choose from: {', '.join(skate.styles())}")
         files = {f"/js/{i:02}-{p.name}": p for i, p in enumerate(scripts())}
@@ -274,7 +271,7 @@ def middles(timing, only=None):
 def cmd_frames(a):
     Image = need("PIL.Image", "pillow").Image
     ser, ep, d = episode(a.ep)
-    st = Stage(ser, ep, d, a.style)
+    st = Stage(ser, ep, d)
     ims = [Image.open(io.BytesIO(st.frame(t)[0])) for t in (a.at or middles(st.timing))]
     st.close()
     cols, w = min(4, len(ims)), 400 if len(ims) > 2 else 720
@@ -283,36 +280,18 @@ def cmd_frames(a):
     for i, m in enumerate(ims):
         out.paste(m.convert("RGB").resize((w, h)), (i % cols * w, i // cols * h))
     (d / "renders").mkdir(exist_ok=True)
-    path = d / f"renders/frames-{st.style}.jpg"
+    path = d / "renders/frames.jpg"
     out.save(path, quality=88)
     print(f"wrote {path}")
 
 
-def cmd_styles(a):
-    Image = need("PIL.Image", "pillow").Image
-    ser, ep, d = episode(a.ep)
-    names, rows = a.only or skate.styles(), []
-    for name in names:
-        st = Stage(ser, ep, d, name)
-        rows.append([Image.open(io.BytesIO(st.frame(t, .25)[0])) for t in middles(st.timing, a.shots)])
-        st.close()
-    w, h = rows[0][0].size
-    out = Image.new("RGB", (w * len(rows[0]), (h + 8) * len(rows) - 8), "white")
-    for j, r in enumerate(rows):
-        for i, m in enumerate(r):
-            out.paste(m, (i * w, j * (h + 8)))
-    (d / "renders").mkdir(exist_ok=True)
-    out.save(d / "renders/styles.jpg", quality=88)
-    print(f"wrote {d}/renders/styles.jpg. Rows, top to bottom: {', '.join(names)}")
-
-
 def cmd_sheet(a):
-    st = Stage(skate.series(), style=a.style)
+    st = Stage(skate.series())
     Path("reference").mkdir(exist_ok=True)
     for name in st.page.evaluate("Object.keys(SHEETS)"):
-        Path(f"reference/{name}-{st.style}.png").write_bytes(base64.b64decode(
+        Path(f"reference/{name}.png").write_bytes(base64.b64decode(
             st.page.evaluate("([n,s])=>sheet(n,s)", [name, st.style])))
-        print(f"wrote reference/{name}-{st.style}.png")
+        print(f"wrote reference/{name}.png")
     st.close()
 
 
@@ -343,19 +322,19 @@ def cmd_render(a):
     todo = skate.blockers(ser, ep, d)
     if todo and a.scale == 1:
         skate.die("not approved yet: " + "; ".join(todo) + ". Use --scale .5 for a draft")
-    st = Stage(ser, ep, d, a.style)
-    tm, out = st.timing, d / "renders" / (st.style + ("" if a.scale == 1 else "-draft"))
+    st = Stage(ser, ep, d)
+    tm, out = st.timing, d / "renders" / ("" if a.scale == 1 else "draft")
     (out / "shots").mkdir(parents=True, exist_ok=True)
     poses = st.page.evaluate("STYLE.poses||15")
     if FPS % poses:
         st.close()
         skate.die(f"style {st.style}: poses is {poses}, which does not divide {FPS}. The cuts would drift from the sound")
     cuts = [round(s["start"] * poses) for s in tm["shots"]] + [round(tm["total"] * poses)]
-    # Anything that moves the cuts makes the old shots unusable.
-    key = {"cuts": cuts, "poses": poses, "scale": a.scale}
+    # A new style, or anything that moves the cuts, makes the old shots unusable.
+    key = {"style": st.style, "cuts": cuts, "poses": poses, "scale": a.scale}
     stamp = out / "cuts.json"
     if a.shots and not (stamp.exists() and skate.load(stamp) == key):
-        print("  the timing changed, so every shot is redrawn")
+        print("  the timing or style changed, so every shot is redrawn")
         a.shots = None
     began, done = time.time(), []
     for i, s in enumerate(tm["shots"]):
@@ -416,13 +395,12 @@ def main():
             q.add_argument(*flags, **kw)
         q.set_defaults(fn=fn)
 
-    ep, style = (["ep"], {}), (["--style"], {})
+    ep = (["ep"], {})
     shots = (["--shots"], {"type": int, "nargs": "+"})
     add("voice", cmd_voice, ep, (["--recordings"], {}))
-    add("frames", cmd_frames, ep, style, (["--at"], {"type": float, "nargs": "+"}))
-    add("styles", cmd_styles, ep, (["--only"], {"nargs": "+"}), shots)
-    add("sheet", cmd_sheet, style)
-    add("render", cmd_render, ep, style, shots, (["--scale"], {"type": float, "default": 1, "choices": [1, .5]}),
+    add("frames", cmd_frames, ep, (["--at"], {"type": float, "nargs": "+"}))
+    add("sheet", cmd_sheet)
+    add("render", cmd_render, ep, shots, (["--scale"], {"type": float, "default": 1, "choices": [1, .5]}),
         (["--clean"], {"action": "store_true"}))
     a = p.parse_args()
     a.fn(a)

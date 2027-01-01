@@ -1,12 +1,12 @@
 # Provider-agnostic skate short production
 
-Take one skateboarding story from research to a finished 45 to 55 second vertical video. The animation is drawn in code on your own computer, so one episode can be rendered in any style with no video service. Any assistant, person or local tool can take each role.
+Take one skateboarding story from research to a finished 45 to 55 second vertical video. The animation is drawn in code on your own computer, in the style you choose at the start, with no video service. Any assistant, person or local tool can take each role.
 
 ## Set the look
 
-Settle the narrator, one original recurring host and a default animation style. Compare the included styles on the example episode. Choose who handles research, writing, voice, art and review in `providers.json`, or keep the neutral defaults. Save the result as the series bible.
+Pick one animation style first, because everything after follows it. Then settle the narrator and one original recurring host. Choose who handles research, writing, voice, art and review in `providers.json`, or keep the neutral defaults. Save the result as the series bible.
 
-**Check** — The host and default style are approved, each role has someone or something assigned, and nothing shows a real person, logo or borrowed character.
+**Check** — The style and host are approved, each role has someone or something assigned, and nothing shows a real person, logo or borrowed character.
 
 ## Pick a story and check the facts
 
@@ -22,9 +22,9 @@ Write six to eight shots in a different story format from the last episode. Choo
 
 ## Record the voice and draw the scenes
 
-Record the narration first, because every picture is timed to it. Draw the scenes in code or use a template, compare styles on real frames and fix what looks wrong. File any clip or art made elsewhere, and approve the take to use.
+Record the narration first, because every picture is timed to it. Draw the scenes in code or use a template, look at real frames and fix what looks wrong. File any clip or art made elsewhere, and approve the take to use.
 
-**Check** — Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has chosen the style.
+**Check** — Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has approved them.
 
 ## Render and publish
 

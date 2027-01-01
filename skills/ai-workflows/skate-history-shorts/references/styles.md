@@ -1,6 +1,7 @@
 # Styles
 
-A style decides how every shape, line and word is drawn. Scenes never mention it, so any episode can be rendered in any style.
+A style decides how every shape, line and word is drawn. It is set once, at the start: `skate.py init my-series --style clay` for the
+series, or `skate.py new ... --style clay` for one episode. Scenes never mention it, so they do not need changing.
 
 | Style | Look | Suits |
 |---|---|---|
@@ -9,11 +10,12 @@ A style decides how every shape, line and word is drawn. Scenes never mention it
 | `chalkboard` | Loose colored chalk on a school board | Explaining, dates, myth-checks |
 | `zine` | Photocopied black marker, dot screens, one spot color | 1980s and 90s street stories, attitude |
 
-`film.py styles 001` draws one frame from each shot in every style. A style that works on one shot can fail on another, so compare them all.
+`assets/styles.jpg` shows all four. To change an episode later, edit `style` in its `episode.json`. The next render redraws every shot.
 
 ## Make a new one
 Copy the closest file from the skill's `film/styles/` into the series folder's `styles/`, rename it, and change the name in `addStyle`. A file there with
-the same name as an included style replaces it. Only `shape` is required:
+the same name as an included style replaces it. Set it as the `style`, then run `film.py frames` and look at every shot, because a style that works on
+one can fail on another. Only `shape` is required:
 
 ```js
 addStyle('blueprint',{

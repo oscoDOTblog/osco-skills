@@ -1,12 +1,12 @@
 ---
 name: skate-history-shorts
-description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants to try another animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
+description: Takes a skateboarding history topic to a finished 45-55 second vertical short, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, zine or a new one), re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", or the same pipeline for surf, snowboard, BMX or arcade history.
 ---
 
 # Skate history shorts
 
 Turns one topic into a finished short. The included animation is drawn in code on the user's computer, so there are no
-video credits, the host always looks the same, and one episode can be rendered in any style. No step depends on a
+video credits and the host always looks the same. The animation style is chosen once, at the start. No step depends on a
 particular AI provider.
 
 | File | Holds |
@@ -21,11 +21,14 @@ Everything else is generated, so fix mistakes in those files and rebuild.
 
 `SKILL` means this skill's folder. Run commands from the user's series folder.
 
+Ask the user which style they want before anything else, and show them `assets/styles.jpg`: `paper-cutout` (the default), `clay`,
+`chalkboard` or `zine`. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
+
 ```bash
-python3 SKILL/scripts/skate.py init my-series && cd my-series
+python3 SKILL/scripts/skate.py init my-series --style paper-cutout && cd my-series
 python3 SKILL/scripts/skate.py example          # a finished episode to look at
 python3 SKILL/scripts/film.py sheet             # the cast, as reference sheets
-python3 SKILL/scripts/film.py styles 001        # the example in every style
+python3 SKILL/scripts/film.py frames 001        # one frame from each shot of the example
 ```
 
 `skate.py` needs only Python 3.9+. `film.py` also needs ffmpeg, Chrome, and
@@ -35,7 +38,14 @@ python3 SKILL/scripts/film.py styles 001        # the example in every style
 assistant, person or tool for a role, set it there and keep to it. When a named choice is not available, say so and
 ask before using another. Never switch providers to get around a refusal. Details are in `references/provider-routing.md`.
 
-Settle the host and default style with the user before the first real episode. Dewey the pelican in `cast.js` is an
+Settle the narrator once too. `voice_model` in `series.json` holds the built-in voice and its speed, and every episode in the series uses
+it. Leave it alone between episodes. For another series, copy the same two values across. If the user narrates, have them record every episode.
+
+```json
+"voice_model": {"name": "am_michael", "speed": 0.98}
+```
+
+Settle the host with the user before the first real episode. Dewey the pelican in `cast.js` is an
 example: change him, or replace him with their own character. Set `approved: true` in `series.json` only
 once they agree. `skate.py bible` writes the result to `bible.md`.
 
@@ -53,6 +63,9 @@ style. YouTube judges repetition by story.
 ```bash
 python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "He landed it after the clock ran out"
 ```
+
+The episode uses the series style. If the user wants this one to look different, add `--style clay` to that command now. To make a
+style of their own, read `references/styles.md` first.
 
 ### 2. Research
 Search the web. Fill `claims` in the episode file with only what the script will say. The facts in
@@ -117,7 +130,6 @@ So there is something to watch from the start.
 ```bash
 python3 SKILL/scripts/film.py frames 002               # one frame from each shot
 python3 SKILL/scripts/film.py frames 002 --at 3.2 4.1  # chosen moments, in seconds
-python3 SKILL/scripts/film.py styles 002 --shots 1 4   # those shots in every style
 ```
 
 Look at the sheets and fix what you see: covered faces, text past its card, anything important under the captions
@@ -132,7 +144,7 @@ python3 SKILL/scripts/skate.py file 002 3 ~/ollie.mp4   # becomes take 1 of shot
 python3 SKILL/scripts/skate.py approve 002 3 1          # 0 goes back to the drawn version
 ```
 
-**Stop here:** show the user the frames and let them choose the style. Once they have approved the look and the script,
+**Stop here:** show the user the frames. Once they have approved the look and the script,
 `skate.py ready 002` confirms that nothing is missing.
 
 ### 6. Render
@@ -142,7 +154,7 @@ python3 SKILL/scripts/film.py render 002 --clean           # full size once appr
 python3 SKILL/scripts/film.py render 002 --shots 3 6       # redraw only what changed
 ```
 
-The film goes to `renders/<style>/final.mp4`. For editing elsewhere, `--clean` adds separate shots, and `audio/` has the
+The film goes to `renders/final.mp4`, and drafts to `renders/draft/`. For editing elsewhere, `--clean` adds separate shots, and `audio/` has the
 voice, effects and music as separate files. Look at frames from the finished film before you call it done.
 `render-log.csv` records how long each render took. Keep `provider-usage.csv` up to date with who or what made each asset and
 its rights. Count tokens, credits, render time and the user's own minutes separately.
@@ -152,12 +164,6 @@ Offer 10 titles and opening lines that differ in angle, not just in wording. Do 
 the claims do not support. Read `references/youtube-rules.md` before the first upload and whenever
 the user asks about monetization or AI labels. Paste `sources.md` into the description. Set `status` to `published`
 only after the user has published it.
-
-## Trying other styles
-
-Set `style` in `series.json` for the series, in `episode.json` for one episode, or pass `--style` to try one without
-changing anything. Four are included: `paper-cutout`, `clay`, `chalkboard` and `zine`. `assets/styles.jpg` shows them.
-To make another, read `references/styles.md` and add a file to the series folder's `styles/`. Scenes need no changes.
 
 ## Rules that protect the channel
 

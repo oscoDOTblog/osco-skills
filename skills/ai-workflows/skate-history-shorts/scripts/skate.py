@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Paperwork for skate history shorts. Standard library only; never calls an AI provider.
 
-  init DIR                      start a series folder
+  init DIR [--style S]          start a series folder and set its animation style
   bible                         write bible.md from series.json
   providers                     show who does what, from providers.json
-  new SLUG --format F --title T start an episode
+  new SLUG --format F --title T [--style S]
+                                start an episode, in the series style unless you name another
   example                       add the finished pool-skating episode to look at
   check EP                      validate script, claims, visuals and pacing
   build EP [--audio F | --seconds N]
@@ -472,7 +473,7 @@ def build(ser, ep, folder, total=None):
         for s, m in zip(ep["shots"], timing["shots"]):
             a, b, by = m["start"], m["end"], renderer(folder, s)
             refs = [where(i) for i in s.get("ingredients", [])]
-            drawn = f"renders/{look}/shots/shot{s['n']:02}.mp4"
+            drawn = f"renders/shots/shot{s['n']:02}.mp4"
             clip = s["approved_take"] if by == "approved take" else drawn if (folder / drawn).exists() else ""
             edit.writerow([s["n"], f"{a:.2f}", f"{b - a:.2f}", clip, s.get("status", "todo"), route(s),
                            s["narration"], s["camera"], s["action"]])
@@ -499,20 +500,26 @@ def build(ser, ep, folder, total=None):
 
 # ---------------------------------------------------------------- commands
 
+def known_style(name):
+    if name and name not in styles():
+        die(f"no style '{name}'. Choose from: {', '.join(styles())}")
+
+
 def cmd_init(a):
     root = Path(a.dir)
+    known_style(a.style)
     if (root / "series.json").exists():
         die(f"{root}/series.json already exists")
     for d in ("episodes", "styles"):
         (root / d).mkdir(parents=True, exist_ok=True)
-    shutil.copy(SKILL / "assets/series.template.json", root / "series.json")
+    save(root / "series.json", {**load(SKILL / "assets/series.template.json"), "style": a.style or DEFAULT_STYLE})
     shutil.copy(SKILL / "assets/cast.js", root / "cast.js")
     (root / "shared-ingredients").mkdir(exist_ok=True)
     if not (root / "providers.json").exists():
         shutil.copy(SKILL / "assets/providers.template.json", root / "providers.json")
     if not (root / "provider-usage.csv").exists():
         (root / "provider-usage.csv").write_text(",".join(USAGE) + "\n", encoding="utf-8")
-    print(f"created {root}/series.json and {root}/cast.js. Settle the host, style and voice before the first episode")
+    print(f"created {root}/series.json and {root}/cast.js. The style is {a.style or DEFAULT_STYLE}. Settle the host and voice before the first episode")
 
 
 def cmd_bible(a):
@@ -520,7 +527,7 @@ def cmd_bible(a):
     h = s["host"]
     Path("bible.md").write_text(f"""# {s['name']}: series bible
 
-**Style:** {style_of(s, {})} (others: {', '.join(x for x in styles() if x != style_of(s, {}))})
+**Style:** {style_of(s, {})}
 **Look:** {look_of(s)}
 **Palette:** {s.get('palette', '')}
 **Host:** {h['name']}, {h['description']}
@@ -556,10 +563,11 @@ SCENES = """// One scene per shot. See references/animation-guide.md in the skil
 
 def cmd_new(a):
     series()
+    known_style(a.style)
     folder = next_folder(a.slug)
     save(folder / "episode.json", {
         "id": folder.name, "title": a.title, "format": a.format, "hook_pattern": "", "status": "research",
-        "script_approved": False, "style": None, "batch_id": "", "real_people": [], "show_as": {},
+        "script_approved": False, "style": a.style, "batch_id": "", "real_people": [], "show_as": {},
         "claims": [{"id": "c1", "text": "", "status": "", "note": "", "sources": [{"title": "", "url": ""}]}],
         "ingredients": [],
         "shots": [{"n": 1, "route": "motion-2d", "narration": "", "claims": [], "camera": "", "action": "",
@@ -575,7 +583,7 @@ def cmd_example(a):
         shutil.copy(SKILL / "assets/example" / name, folder / name)
     ep = load(folder / "episode.json")
     save(folder / "episode.json", {**ep, "id": folder.name})
-    print(f"created {folder}. Try: film.py styles {folder.name[:3]}")
+    print(f"created {folder}. Try: film.py frames {folder.name[:3]}")
 
 
 def cmd_check(a):
@@ -746,7 +754,7 @@ def cmd_status(a):
     ser, rows = series(), []
     for d in episode_dirs():
         e = load(d / "episode.json")
-        done = sorted(p.parent.name for p in d.glob("renders/*/final.mp4"))
+        done = [name for name, p in (("full", "renders/final.mp4"), ("draft", "renders/draft/final.mp4")) if (d / p).exists()]
         rows.append({"episode": e["id"], "title": e["title"], "format": e["format"], "status": e["status"],
                      "script_approved": "yes" if e.get("script_approved") else "no", "style": style_of(ser, e),
                      "rendered": " ".join(done), "approved_takes": sum(bool(approved_take(d, s)) for s in e.get("shots", [])),
@@ -778,10 +786,11 @@ def main():
         return q
 
     ep, n = (["ep"], {}), (["n"], {"type": int})
-    add("init", cmd_init, (["dir"], {}))
+    style = (["--style"], {"help": "one of: " + ", ".join(styles())})
+    add("init", cmd_init, (["dir"], {}), style)
     add("bible", cmd_bible)
     add("new", cmd_new, (["slug"], {}), (["--format"], {"required": True, "choices": FORMATS}),
-        (["--title"], {"required": True}))
+        (["--title"], {"required": True}), style)
     add("example", cmd_example)
     add("check", cmd_check, ep)
     q = add("build", cmd_build, ep).add_mutually_exclusive_group()

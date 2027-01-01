@@ -70,6 +70,21 @@ test('Skate check stops thin sourcing, drawn real people, uncredited photos and 
   assert.equal(run('check', '1').status, 0)
 })
 
+test('The style is set when a series or episode starts', (t) => {
+  const { run, cwd } = series(t)
+  const style = (path) => json(join(cwd, path)).style
+  assert.equal(run('init', 'zines', '--style', 'zine').status, 0)
+  assert.equal(style('zines/series.json'), 'zine')
+  assert.equal(style('series.json'), 'paper-cutout')
+  const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools')
+  assert.equal(start('one', '--style', 'clay').status, 0)
+  assert.equal(start('two').status, 0)
+  assert.equal(style('episodes/002-one/episode.json'), 'clay')
+  assert.equal(style('episodes/003-two/episode.json'), null)
+  assert.match(start('three', '--style', 'oil-paint').stderr, /no style 'oil-paint'/)
+  assert.equal(existsSync(join(cwd, 'episodes/004-three')), false)
+})
+
 test('Measured voice timing is kept until the narration changes', (t) => {
   const { run, folder, write, episode } = series(t)
   assert.equal(run('build', '1', '--seconds', '50').status, 0)
@@ -114,7 +129,7 @@ function stage(style, timing, episode, scenes) {
   return (code) => vm.runInContext(code, box)
 }
 
-test('Every style draws every shot of the example, and every sound cue exists', (t) => {
+test('Each style on offer can draw the whole example, and every sound cue exists', (t) => {
   const { run, folder, episode } = series(t)
   assert.equal(run('build', '1').status, 0)
   const timing = json(join(folder, 'timing.json'))
@@ -132,7 +147,7 @@ test('Every style draws every shot of the example, and every sound cue exists', 
   }
 })
 
-test('Every template draws in every style, and a shot without one shows its brief', (t) => {
+test('Each style on offer can draw every template, and a shot without one shows its brief', (t) => {
   const { run, folder, episode } = series(t)
   assert.equal(run('build', '1').status, 0)
   const e = episode()
