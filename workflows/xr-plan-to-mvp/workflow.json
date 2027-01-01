@@ -1,14 +1,13 @@
 {
-  "id": "idea-to-xr-mvp",
-  "title": "Idea to XR MVP",
+  "id": "xr-plan-to-mvp",
+  "title": "XR plan to MVP",
   "steps": [
     {
-      "title": "Agree on the brief",
+      "title": "Open the approved plan",
       "skills": [
-        "build-xr-mvp",
-        "stress-test-ai-work"
+        "build-xr-mvp"
       ],
-      "acceptance": "The user said yes to the finished brief, and it is frozen."
+      "acceptance": "The runner shows the first stage, which it only does for a plan that is approved and unchanged."
     },
     {
       "title": "Start from something that runs",

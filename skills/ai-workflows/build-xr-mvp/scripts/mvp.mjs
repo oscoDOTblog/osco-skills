@@ -2,12 +2,17 @@
 // Keeps an unattended MVP build honest: the approved brief can't change quietly, and a stage passes only when its checks do.
 // Run from the game's root folder. Node 20+, no dependencies.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 const HELP = `node mvp.mjs <command>
   init              copy the brief to mvp/brief.json
-  approve "<who>"   freeze the brief after the user said yes
+  approve "<who>"   freeze the brief and mvp/plan.md after the user said yes
+  handover <repo>   push the approved plan to an empty repository for the build agent.
+                    Add --with-research only if that repository is private
   next              where the build stands and what to do now (start here after a break)
   red <id>          run a new smoke before the feature exists. It has to fail
   check             run the current stage's checks on committed work
@@ -18,13 +23,14 @@ const HELP = `node mvp.mjs <command>
   online <url>      record the site after a git publish, once you saw this version there without signing in
   report            write mvp/REPORT.md for the headset test
 Exit codes: 0 fine, 1 a check failed, 2 can't run, 3 stop trying and cut or hand over`;
-const BRIEF = 'mvp/brief.json', LOG = 'mvp/log.json', NOTES = 'mvp/notes.md';
+const BRIEF = 'mvp/brief.json', LOG = 'mvp/log.json', NOTES = 'mvp/notes.md', PLAN = 'mvp/plan.md', RESEARCH = 'mvp/research';
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const SITE = /^([a-z0-9][a-z0-9-]*\/)?[a-z0-9][a-z0-9-]{0,80}$/;
 const save = log => writeFileSync(LOG, JSON.stringify(log, null, 2) + '\n');
 const stop = (code, text) => { console.log(text); process.exit(code); };
 const git = (...args) => spawnSync('git', args, { encoding: 'utf8' }).stdout.trim();
 const now = () => new Date().toISOString();
+const planHash = () => existsSync(PLAN) ? createHash('sha256').update(readFileSync(PLAN, 'utf8').replace(/\r\n/g, '\n')).digest('hex') : undefined;
 
 function problems(brief) {
   const found = [], ids = (brief.must ?? []).map(m => m.id);
@@ -35,6 +41,7 @@ function problems(brief) {
   for (const m of brief.must ?? []) if (!m.do?.trim() || !m.see?.trim()) found.push(`"${m.id}" needs "do" (the player's action) and "see" (what the game then shows)`);
   if ((brief.cuts ?? []).some(id => !ids.includes(id))) found.push('"cuts" may only list ids from "must"');
   if (ids.length > 1 && !brief.cuts?.length) found.push('"cuts" needs the ids to drop first when time runs out');
+  if (!(brief.test?.firstActionSeconds > 0 && brief.test.whyVr?.trim() && brief.test.stop?.trim())) found.push('"test" needs firstActionSeconds, "whyVr" (what a flat screen would lose) and "stop" (the headset result that ends the idea)');
   if (!(brief.limits?.attempts > 0 && brief.limits?.hours > 0)) found.push('"limits" needs attempts and hours');
   if (brief.allow?.testSite && !SITE.test(brief.allow.testSite)) found.push('"testSite" is a new Vercel project name, such as my-game or my-team/my-game, in lowercase');
   if (!brief.stages?.length || !brief.smoke) found.push('keep "stages" and "smoke" from the template');
@@ -47,10 +54,13 @@ function load() {
   const log = json(LOG);
   const changed = [...new Set([...Object.keys(brief), ...Object.keys(log.brief)])].filter(key => !isDeepStrictEqual(brief[key], log.brief[key]));
   if (changed.length) stop(2, `The brief changed after ${log.approvedBy} approved it: ${changed.join(', ')}. Put it back, or get a new yes and run approve again.`);
+  if (log.plan && log.plan !== planHash()) stop(2, `${PLAN} changed after ${log.approvedBy} approved it. Put it back, or get a new yes and run approve again.`);
   return { brief, log, must: brief.must.filter(m => !log.cut.some(c => c.id === m.id)), stage: brief.stages.find(s => !log.passed[s.id]) };
 }
 const nextCut = ({ brief, must }) => brief.cuts.find(id => must.some(m => m.id === id));
-const hoursLeft = ({ brief, log }) => brief.limits.hours - (Date.now() - Date.parse(log.approvedAt)) / 36e5;
+// The clock starts with the first check, because an approved plan can wait days for its build agent. Older logs have no startedAt.
+const startedAt = log => log.startedAt ?? (Object.keys(log.passed).length ? log.approvedAt : now());
+const hoursLeft = ({ brief, log }) => brief.limits.hours - (Date.now() - Date.parse(startedAt(log))) / 36e5;
 
 // A check is a shell command, smoke:<name>, smoke:* (every must-have), file:<path> or size:<folder><<MB>.
 function expand(check, must) {
@@ -127,9 +137,32 @@ const commands = {
     if (found.length) stop(2, found.map(p => '- ' + p).join('\n'));
     const old = existsSync(LOG) ? json(LOG) : {};
     // A new brief means new acceptance: earlier passes no longer count, but smokes already seen failing do.
-    save({ approvedBy: who, approvedAt: now(), brief, passed: {}, fails: {}, red: old.red ?? {}, cut: [],
+    save({ approvedBy: who, approvedAt: now(), plan: planHash(), brief, passed: {}, fails: {}, red: old.red ?? {}, cut: [],
       ...(old.site && old.site.project === brief.allow?.testSite ? { site: old.site } : {}) });
-    stop(0, `Approved by ${who}. Now run: next`);
+    stop(0, `Approved by ${who}. ${existsSync('package.json') ? 'Now run: next' : 'Now ask the user for an empty repository, then run: handover <repo>'}`);
+  },
+  handover(repo, flag) {
+    const { brief, log } = load();
+    if (!repo || (flag && flag !== '--with-research')) stop(2, 'Run: handover <repo> [--with-research]');
+    if (!log.plan) stop(2, `${PLAN} was not there when the brief was approved. Write it, show it to the user and run approve again.`);
+    const dir = mkdtempSync(join(tmpdir(), 'mvp-'));
+    const at = (...args) => spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' });
+    const quit = (code, text) => { rmSync(dir, { recursive: true, force: true }); stop(code, text); };
+    // Cloning, not "git init", keeps the object format the repository was created with.
+    const clone = spawnSync('git', ['clone', '-q', '--', repo, dir], { encoding: 'utf8' });
+    if (clone.status !== 0) quit(2, 'Could not open the repository:\n' + clone.stderr);
+    if (at('for-each-ref').stdout.trim()) quit(2, 'That repository is not empty. Ask for a new one without a README, license or .gitignore.');
+    const prompt = `Use build-xr-mvp to build the approved plan in ${repo}. Work alone until mvp.mjs next prints READY FOR THE HEADSET.`;
+    mkdirSync(join(dir, 'mvp'));
+    for (const path of [BRIEF, LOG, NOTES, PLAN]) if (existsSync(path)) copyFileSync(path, join(dir, path));
+    if (flag && existsSync(RESEARCH)) cpSync(RESEARCH, join(dir, RESEARCH), { recursive: true });
+    writeFileSync(join(dir, 'README.md'), `# ${brief.title}\n\n${brief.pitch}\n\nNot built yet. ${log.approvedBy} approved [the plan](${PLAN}) on ${log.approvedAt.slice(0, 10)}. To build it, give a new agent session this request:\n\n\`\`\`text\n${prompt}\n\`\`\`\n`);
+    at('add', '-A');
+    for (const step of [['commit', '-qm', `Approved plan for ${brief.title}`], ['push', '-q', 'origin', 'HEAD:refs/heads/main']]) {
+      const done = at(...step);
+      if (done.status !== 0) quit(2, `git ${step[0]} failed, so nothing was handed over:\n${done.stdout}${done.stderr}`);
+    }
+    quit(0, `The plan is in ${repo}${flag ? ', with the research' : ', without the research'}. Give the user this line for a new session, and stop here:\n\n${prompt}`);
   },
   next() {
     const state = load(), { brief, log, must, stage } = state;
@@ -160,6 +193,7 @@ const commands = {
   check() {
     const state = load(), { brief, log, must, stage } = state;
     if (!stage) stop(0, 'All stages passed. Run: report');
+    log.startedAt = startedAt(log);
     const dirty = git('status', '--porcelain', '--', '.', ':!mvp');
     if (!git('rev-parse', '--verify', '-q', 'HEAD') || dirty) stop(2, 'Commit first, so the result belongs to a version:\n' + dirty);
     mkdirSync('mvp/logs', { recursive: true });
@@ -246,20 +280,21 @@ const commands = {
     stop(0, `"${pushed.stage}" is online at ${url}`);
   },
   report() {
-    const { brief, log, must, stage } = load();
+    const { brief, log, must, stage } = load(), goals = brief.test; // Briefs approved before these goals existed have none.
     const read = path => existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
     const notes = read(NOTES).replace(/^# .*\n+/, '').replace(/^## /gm, '### ');
     const lines = [`# ${brief.title}`, '', brief.pitch, '',
       stage ? `**Not finished.** It stopped at "${stage.id}".` : '**Every stage passed in the emulator.** Nobody has played it on a headset yet.', '',
       '## Play it', '', log.site?.url ? `Open ${log.site.url} in the headset's browser and enter XR. It has the version that passed "${log.site.stage}" (${log.site.commit}). Anyone with the address can open it.` : '<!-- Commands to open it on the headset -->', '',
-      '## Headset test, about 10 minutes', '', `Play twice without help, ${brief.player.posture}, with ${brief.player.input.join(' and ')}. Say what you expect before each action.`, '',
+      '## Headset test, about 10 minutes', '', `Play twice without help, ${brief.player.posture}, with ${brief.player.input.join(' and ')}. Say what you expect before each action. If you can, let someone who has never seen the game go first: you already know what to do. One or two people can show problems, not whether others will like or buy it.`, '',
       '| Question | Answer |', '| --- | --- |',
-      '| What did you try first, and was it the right thing? | |',
+      goals ? `| What did you try first? Was it the right thing, within ${goals.firstActionSeconds} seconds and without help? | |` : '| What did you try first, and was it the right thing? | |',
       '| Could you reach and read everything without leaning? | |',
       '| Did anything float, clip, or sit at the wrong height? | |',
       '| Did each hand grab, use and let go every time, also after a menu? | |',
       '| Did it stay smooth and comfortable? | |',
       `| Was this true: "${brief.fun}" | |`,
+      ...(goals ? ['| Did you start another round before anyone asked you to? | |', `| Is it better in VR than on a flat screen? The brief says: "${goals.whyVr}" | |`, `| Did this happen: "${goals.stop}"? The brief says to stop if it did | |`] : []),
       '| Play again, change one thing, or drop the idea? | |', '',
       '## What works', '', '| Must-have | Player does | Player sees | Smoke |', '| --- | --- | --- | --- |',
       ...must.map(m => `| ${m.id} | ${m.do} | ${m.see} | ${log.passed.game ? 'passed' : 'not proven'} |`),
