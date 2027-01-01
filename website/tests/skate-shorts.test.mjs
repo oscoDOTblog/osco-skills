@@ -76,6 +76,7 @@ test('The style is set when a series or episode starts', (t) => {
   assert.equal(run('init', 'zines', '--style', 'zine').status, 0)
   assert.equal(style('zines/series.json'), 'zine')
   assert.equal(style('series.json'), 'paper-cutout')
+  assert.equal(json(join(cwd, 'series.json')).voice_model.name, 'af_heart')
   const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools')
   assert.equal(start('one', '--style', 'clay').status, 0)
   assert.equal(start('two').status, 0)

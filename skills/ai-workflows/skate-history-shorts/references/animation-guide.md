@@ -65,7 +65,7 @@ The built-in voice is Kokoro, which runs on the user's computer. Set it up once:
 1. `pip install kokoro-onnx`
 2. Put `kokoro-v1.0.onnx` and `voices-v1.0.bin` in `~/.cache/kokoro`, or in a folder named by `KOKORO_DIR`. Both are linked from the
    [kokoro-onnx README](https://github.com/thewh1teagle/kokoro-onnx#readme).
-3. Choose a voice and speed under `voice_model` in `series.json`. `am_michael`, `bm_george` and `af_heart` are good starting points.
+3. Choose a voice and speed under `voice_model` in `series.json`. The default is `af_heart`. `am_michael` and `bm_george` are other good starting points.
    `pause` is the gap between sentences and `shot_pause` the gap between shots, in seconds. Raise them if the film feels rushed.
 
 Kokoro's voices are synthetic, and its model is under the Apache 2.0 license.

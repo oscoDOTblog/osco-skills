@@ -88,6 +88,7 @@ def kokoro(ser):
                   "references/animation-guide.md), set KOKORO_DIR, or record it yourself and use --recordings")
     engine = need("kokoro_onnx", "kokoro-onnx").Kokoro(str(models[0]), str(voices[-1]))
     v = ser.get("voice_model", {})
+    # New series name their voice. An old one that does not keeps am_michael, so its narrator never changes.
     return lambda text: engine.create(text, voice=v.get("name", "am_michael"), speed=v.get("speed", 1), lang="en-us")
 
 
