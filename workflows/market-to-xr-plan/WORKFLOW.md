@@ -6,9 +6,9 @@ The market scan is a manual research process; pilot findings are directional, no
 
 ## Find gaps and demand
 
-Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve; also balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve), then derive roles. For dynamic loops describe changing state, consequence and recovery, and distinguish motor skill from decision-making. Search Quest first for unmet needs, including announced and in-development competitors. Then check whether Roblox players perform the same core action and show lasting demand; separate optional actions, flat button timing and social/economy-dependent engagement from solo embodied play. Hold adjacent-only, holiday-driven, or unconfirmed evidence rather than assuming a gap. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
+Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve; also balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve), then derive roles. For dynamic loops describe changing state, consequence and recovery, and distinguish motor skill from decision-making. Search Quest first for unmet needs, including announced and in-development competitors. Then check whether Roblox players perform the same core action and show lasting demand; separate optional actions, flat button timing and social/economy-dependent engagement from solo embodied play. Hold adjacent-only, holiday-driven, or unconfirmed evidence rather than assuming a gap. Never treat missing data as zero demand. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
 
-**Check** — Each hypothesis has dated Quest searches, released/upcoming competitor evidence, rating-count bands or unknowns, market validation separated from competitive pressure, and a falsifiable physical-interaction advantage. Every Roblox candidate has a sourced description, direct/adjacent fit, durability class, comparable metrics or explicit unknowns. Count reviewed/deduplicated IDs and coverage; never equate missing data with zero demand.
+**Check** — Each hypothesis has dated physical-verb and role searches (including dynamic precision as relevant), released/upcoming Quest competitors, dated rating counts/bands or unknowns, pressure separate from market validation, and a falsifiable XR-native distinction. Each Roblox candidate has a sourced description, actual action/agency, core/adjacent or confounded fit, evidence class, comparable metrics or explicit unknowns. Deduplicated identity and evidence coverage counts recorded. Organic content hypotheses and source evidence or unknowns recorded.
 
 ## Rank the options
 
@@ -16,13 +16,13 @@ Check rights, scope and direct competitors before scoring, including an independ
 
 Rubric v0.4 gives Quest opportunity and organic content potential 15/100 each; evergreen demand and XR interaction 20 each. Can ordinary gameplay generate distinct, understandable 10–30-second moments from its mechanics? Log evidence or design hypotheses, not inferred virality. Preserve past v0.2/v0.3 totals; explicitly rescore like-for-like rather than comparing versions directly.
 
-**Check** — Rights and other gates are kept apart from the 100-point score, and incomplete evidence stays marked as provisional.
+**Check** — Independent upcoming-title recheck, rights and other gates kept apart from the 100-point score. Same-day discovery, later confirmation, and unresolved evidence stay distinct. Dynamic input/recovery, comfort, tracking and performance risks are explicit. Rubric v0.4 weights Quest opportunity and organic content potential (15 of 100 each); sub-1,000-rated competitors do not automatically HOLD a concept, and rating count is not market validation. Evidence versus hypotheses and unknowns remain distinct from gates. If no candidate qualifies, stop or propose a reversible test on paper.
 
 ## Write the plan
 
 If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, organic content hypotheses and a manual 10-minute / 3-distinct-clip target, and what the build agent may do alone. Challenge the plan here, while changing it is free.
 
-**Check** — Someone who reads only the plan and the brief could build the game, and no game code exists yet.
+**Check** — Someone who reads only the plan and the brief could build the game, including the manual organic content test hypotheses and target; no game code exists yet.
 
 ## Approve, then create the repository
 
