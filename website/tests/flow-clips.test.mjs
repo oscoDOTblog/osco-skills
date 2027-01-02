@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -74,7 +74,8 @@ test('Flow clips start from a skate episode, follow its timing and hand a clip b
   assert.equal(f.py(skate, 'init', '.').status, 0)
   assert.equal(f.py(skate, 'example').status, 0)
   assert.equal(f.py(skate, 'build', '1', '--seconds', '50').status, 0)
-  const dir = 'episodes/001-dry-pools'
+  const [epName] = readdirSync(join(f.cwd, 'episodes'))
+  const dir = `episodes/${epName}`
   const started = f.py(script, 'start', dir)
   assert.equal(started.status, 0, started.stderr)
   const plan = json(join(f.cwd, dir, 'flow.json'))
@@ -101,41 +102,70 @@ test('Flow clips start from a skate episode, follow its timing and hand a clip b
 test('Flow clips describe the series style, and later parts reuse the approved pictures', (t) => {
   const f = folder(t)
   f.py(skate, 'init', '.', '--style', 'zine-newsprint')
-  for (const slug of ['one', 'two', 'three', 'four']) assert.equal(f.py(skate, 'new', slug, '--format', 'origin-story', '--title', slug).status, 0)
+  for (const slug of ['one', 'two', 'three', 'four'])
+    assert.equal(f.py(skate, 'new', slug, '--format', 'origin-story', '--title', slug, '--date', '2027-01-02').status, 0)
+  const ep1 = '2027-01-02-one-001'
+  const ep2 = '2027-01-02-two-002'
+  const ep3 = '2027-01-02-three-003'
+  const ep4 = '2027-01-02-four-004'
   const look = (n) => json(join(f.cwd, 'episodes', n, 'flow.json')).look
   const episode = (n, change) => {
     const path = join(f.cwd, 'episodes', n, 'episode.json')
     writeFileSync(path, JSON.stringify({ ...json(path), ...change }))
   }
-  assert.equal(f.py(script, 'start', 'episodes/001-one').status, 0)
-  assert.match(look('001-one'), /^1970s colour newsprint.+Palette: sun-faded orange/)
-  assert.doesNotMatch(look('001-one'), /cutout/)
-  episode('002-two', { style: 'zine-ditto' })
-  f.py(script, 'start', 'episodes/002-two')
-  assert.match(look('002-two'), /one purple ink/)
-  assert.doesNotMatch(look('002-two'), /Palette/)
-  episode('003-three', { style: 'paper-cutout' })
-  f.py(script, 'start', 'episodes/003-three')
-  assert.match(look('003-three'), /cutout/)
+  assert.equal(f.py(script, 'start', `episodes/${ep1}`).status, 0)
+  assert.match(look(ep1), /^1970s colour newsprint.+Palette: sun-faded orange/)
+  assert.doesNotMatch(look(ep1), /cutout/)
+  episode(ep2, { style: 'zine-ditto' })
+  f.py(script, 'start', `episodes/${ep2}`)
+  assert.match(look(ep2), /one purple ink/)
+  assert.doesNotMatch(look(ep2), /Palette/)
+  episode(ep3, { style: 'paper-cutout' })
+  f.py(script, 'start', `episodes/${ep3}`)
+  assert.match(look(ep3), /cutout/)
 
   writeFileSync(join(f.cwd, 'host.png'), 'picture')
-  f.py(script, 'add', 'episodes/001-one', 'host', 'host.png', '--credits', '0')
-  f.py(script, 'approve', 'episodes/001-one', 'host', '1')
-  const like = f.py(script, 'start', 'episodes/004-four', '--like', 'episodes/001-one')
+  f.py(script, 'add', `episodes/${ep1}`, 'host', 'host.png', '--credits', '0')
+  f.py(script, 'approve', `episodes/${ep1}`, 'host', '1')
+  const like = f.py(script, 'start', `episodes/${ep4}`, '--like', `episodes/${ep1}`)
   assert.equal(like.status, 0, like.stderr)
-  const part = json(join(f.cwd, 'episodes/004-four/flow.json'))
+  const part = json(join(f.cwd, `episodes/${ep4}/flow.json`))
   assert.equal(part.references[0].approved, 'flow/host_v1.png')
-  assert.equal(readFileSync(join(f.cwd, 'episodes/004-four/flow/host_v1.png'), 'utf8'), 'picture')
-  assert.deepEqual([part.title, part.look], ['four', look('001-one')])
-  assert.ok(!existsSync(join(f.cwd, 'episodes/004-four/flow-spend.json')))
-  for (const n of ['001-one', '004-four']) {
+  assert.equal(readFileSync(join(f.cwd, `episodes/${ep4}/flow/host_v1.png`), 'utf8'), 'picture')
+  assert.deepEqual([part.title, part.look], ['four', look(ep1)])
+  assert.ok(!existsSync(join(f.cwd, `episodes/${ep4}/flow-spend.json`)))
+  for (const n of [ep1, ep4]) {
     const path = join(f.cwd, 'episodes', n, 'flow.json')
     const plan = json(path)
     plan.shots[0].seconds = 5
     writeFileSync(path, JSON.stringify(plan))
   }
-  const both = f.py(script, 'plan', 'episodes/001-one', 'episodes/004-four')
+  const both = f.py(script, 'plan', `episodes/${ep1}`, `episodes/${ep4}`)
   assert.match(both.stdout, /all 2: 30 credits by hand, or \$0\.70 by API/, both.stderr)
+})
+
+test('Flow skips real-skater shots and leaves out the host reference in real-skater episodes', (t) => {
+  const f = folder(t)
+  assert.equal(f.py(skate, 'init', '.').status, 0)
+  assert.equal(f.py(skate, 'skater', 'tony-hawk-1999', '--name', 'Tony Hawk', '--era', '1999 X Games').status, 0)
+  assert.equal(
+    f.py(skate, 'new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900', '--skater', 'tony-hawk-1999', '--date', '2027-01-04').status,
+    0,
+  )
+  const dir = 'episodes/2027-01-04-the-900-001'
+  const epPath = join(f.cwd, dir, 'episode.json')
+  const ep = json(epPath)
+  ep.shots = [
+    { n: 1, route: 'motion-2d', narration: 'Hawk drops in.', claims: [], camera: 'Wide', action: 'Tony Hawk drops into the vert ramp', setting: '1999 ramp' },
+    { n: 2, route: 'still', narration: 'The arena holds its breath.', claims: [], camera: 'High wide', action: 'Packed crowd looking down at an empty vert ramp', setting: 'San Francisco pier' },
+  ]
+  writeFileSync(epPath, JSON.stringify(ep))
+  assert.equal(f.py(script, 'start', dir).status, 0)
+  const plan = json(join(f.cwd, dir, 'flow.json'))
+  assert.deepEqual(plan.references, [])
+  assert.equal(plan.shots[0].make, 'skip')
+  assert.equal(plan.shots[1].make, 'image')
+  assert.deepEqual(plan.shots[0].references, [])
 })
 
 test('Flow clips by hand: prompts name the files, versions are kept and every credit is counted', (t) => {

@@ -219,7 +219,9 @@ def what_next(d, it, path):
     if "n" not in it:
         print(f"to use it: clips.py approve {d} {it['id']} {path.stem.rpartition('_v')[2]}")
     elif (d / "episode.json").exists():
-        print(f"to use it: skate.py file {d.name.split('-')[0]} {it['n']} {path} --prompt-file {path.with_suffix('.txt')}, then skate.py approve")
+        # Episode folders end in their number (2027-01-01-the-900-003); older ones start with it (003-the-900).
+        m = re.fullmatch(r"\d{4}-\d{2}-\d{2}-.+-(\d{3,})", d.name) or re.match(r"(\d{3,})-", d.name)
+        print(f"to use it: skate.py file {m[1] if m else d.name} {it['n']} {path} --prompt-file {path.with_suffix('.txt')}, then skate.py approve")
 
 
 # ---------------------------------------------------------------- the API
@@ -359,12 +361,19 @@ def cmd_start(a):
         p["title"] = ep["title"]
         if not a.like:
             p["look"] = style_look(root, ser, ep)
-        p["references"][0].update(name=f"The host ({host['name']})" if host.get("name") else "The host", prompt="Character sheet of one figure, front, side and back, full body, "
-                                  f"plain background, even light: {host.get('description', '')}")
-        p["shots"] = [{"n": s["n"], "make": ROUTE_MAKES.get(s.get("route", "motion-2d"), "skip"), "seconds": None,
+        if ep.get("skaters"):
+            p["references"] = []
+        else:
+            p["references"][0].update(name=f"The host ({host['name']})" if host.get("name") else "The host", prompt="Character sheet of one figure, front, side and back, full body, "
+                                      f"plain background, even light: {host.get('description', '')}")
+        real = [x for person in ep.get("real_people", []) if person.split() for x in (person, person.split()[-1])]
+        has_real = lambda text: any(re.search(rf"\b{re.escape(x)}\b", text) for x in real)
+        p["shots"] = [{"n": s["n"],
+                       "make": "skip" if ep.get("skaters") and has_real(f"{s.get('camera')} {s.get('action')} {s.get('setting')}") else ROUTE_MAKES.get(s.get("route", "motion-2d"), "skip"),
+                       "seconds": None,
                        "prompt": " ".join(sentence(x) for x in (s.get("camera"), s.get("action"),
                                                                 f"Setting: {s['setting']}" if s.get("setting") else "") if x),
-                       "references": ["host"] if who.search(f"{s.get('camera')} {s.get('action')}") else [],
+                       "references": ["host"] if not ep.get("skaters") and who.search(f"{s.get('camera')} {s.get('action')}") else [],
                        "first_frame": None} for s in ep["shots"]]
     d.mkdir(parents=True, exist_ok=True)
     if a.like:
@@ -468,7 +477,7 @@ def cmd_miss(a):
 
 
 def script_problem(p, d, it):
-    """An episode's script is approved first, and its real people are never drawn."""
+    """An episode's script is approved first, and its real people are never generated. Real skaters are drawn in code."""
     if not (d / "episode.json").exists():
         return None
     ep, text = load(d / "episode.json"), f"{p.get('look')} {it.get('prompt')}"

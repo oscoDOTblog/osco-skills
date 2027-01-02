@@ -8,6 +8,7 @@
     "name": "Dewey",
     "description": "an old pelican with a scuffed beak, a faded red windbreaker, mismatched knee pads and a chipped wooden skateboard under one wing"
   },
+  "skaters": {},
   "voice": "Dry, warm, a bit skeptical. An old local who was there and checks his facts anyway.",
   "voice_model": {
     "name": "af_heart",

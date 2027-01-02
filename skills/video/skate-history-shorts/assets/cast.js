@@ -1,5 +1,6 @@
 // The cast and sets of this series. init copies this file into the series folder: edit that copy.
 // Dewey is an example host. Replace him with your own original character.
+// Real skaters get their own posable function and a SHEETS entry named like their id in series.json. See references/real-skaters.md.
 function board(o={}){const{seed=300,l=300}=o;const d=spline([[-l*.5,-14],[-l*.38,0],[0,4],[l*.38,0],[l*.5,-14],[l*.47,4],[l*.36,17],[0,20],[-l*.36,17],[-l*.47,4]],5);for(const x of[-l*.29,l*.29]){shape(rect(x-13,14,26,16),C.asph,{seed:seed+x|0,amp:1,edge:1,sh:.3});shape(ell(x,38,19,19,18),C.lorange,{seed:seed+9+(x|0),amp:1,edge:2,sh:.4,step:7});shape(ell(x,38,6,6,10),C.cream,{seed:4,amp:.4,edge:0,sh:0,step:4})}shape(d,C.brown,{seed,amp:1.6,edge:3,sh:.6});line([[-l*.3,9],[-l*.1,11]],3,C.dbrown,.6);line([[l*.12,10],[l*.33,7]],3,C.dbrown,.5)}
 function dewey(o={}){const{arm=.5,head=0,blink=0,hold=true,look=0,lean=0}=o;const j=jit(21,1.3);ctx.save();ctx.rotate(lean+j[2]*.004);
  // origin: ground between the feet, faces right, about 620 tall

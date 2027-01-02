@@ -15,12 +15,12 @@ usage() {
 ./shorts list                         list your series
 ./shorts SERIES COMMAND [...]         run a command in that series
 
-  plan     new, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
+  plan     new, skater, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
   produce  voice, frames, sheet, render
   flow     optional Google Flow shots: flow start, plan, prompts, add, miss, make, fetch, approve
 
 For example: ./shorts my-series render 001 --scale .5
-             ./shorts my-series flow plan episodes/001-my-story
+             ./shorts my-series flow plan episodes/2027-01-01-my-story-001
 File paths are relative to stories/SERIES. Set SHORTS_DIR to keep stories somewhere else.
 HELP
 }

@@ -4,6 +4,7 @@ Formats differ in structure and in how they end, not just in subject. Avoid the 
 about it. A repeated intro or outro is fine. The same storyline each time is not.
 
 The recurring host is a layer on top of any format, not a format. Use the host in two or three shots, not all of them.
+In a story about real skaters, the skaters take the host's place, drawn from their sheets (`real-skaters.md`).
 
 | Format | Shape | Ends on |
 |---|---|---|
