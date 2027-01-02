@@ -9,6 +9,7 @@ import {
   FileText,
   Film,
   Image as ImageIcon,
+  Layers,
   Play,
   RefreshCw,
   User,
@@ -48,6 +49,32 @@ interface SheetInfo {
   image: MediaFile | null
 }
 
+interface PartInfo {
+  batchId: string
+  index: number
+  total: number
+}
+
+interface PartSibling {
+  id: string
+  number: number | null
+  title: string
+  format: string
+  stage: string
+  partIndex: number
+  hasDraft: boolean
+  hasFinal: boolean
+}
+
+interface MultiPartSet {
+  batchId: string
+  total: number
+  finalCount: number
+  draftCount: number
+  totalDurationSeconds: number
+  episodeIds: string[]
+}
+
 interface EpisodeSummary {
   id: string
   number: number | null
@@ -59,6 +86,7 @@ interface EpisodeSummary {
   stage: string
   style: string
   batchId: string
+  part: PartInfo | null
   scriptApproved: boolean
   realPeople: string[]
   skaters: string[]
@@ -134,6 +162,7 @@ interface SeriesSummary {
   voice: string
   voiceModel: { name: string; speed: number; pause: number; shot_pause: number } | null
   sheets: SheetInfo[]
+  multiPartSets: MultiPartSet[]
   episodes: EpisodeSummary[]
   updatedAt: number
 }
@@ -150,10 +179,15 @@ const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const index = ref<StoriesIndex | null>(null)
-const detail = ref<{ series: Pick<SeriesSummary, 'id' | 'name' | 'style' | 'approved' | 'host' | 'sheets'> | null; episode: EpisodeDetail } | null>(null)
+const detail = ref<{
+  series: Pick<SeriesSummary, 'id' | 'name' | 'style' | 'approved' | 'host' | 'sheets'> | null
+  parts: PartSibling[]
+  episode: EpisodeDetail
+} | null>(null)
 const lastSync = ref(Date.now())
 const nowTick = ref(Date.now())
-const filterMode = ref<'all' | 'video' | 'draft' | 'final' | 'progress'>('all')
+const filterMode = ref<'all' | 'video' | 'draft' | 'final' | 'progress' | 'multipart'>('all')
+const groupParts = ref(true)
 const detailTab = ref<'shots' | 'claims' | 'renders'>('shots')
 const previewMode = ref<'final' | 'draft' | 'voice' | 'sheet' | 'shot'>('final')
 const activeSheetIndex = ref(0)
@@ -178,11 +212,44 @@ const filteredEpisodes = computed(() => {
     if (filterMode.value === 'draft') return Boolean(e.media.draftVideo)
     if (filterMode.value === 'final') return Boolean(e.media.finalVideo)
     if (filterMode.value === 'progress') return !e.media.finalVideo
+    if (filterMode.value === 'multipart') return Boolean(e.part)
     return true
   })
 })
 
+type EpisodeListBlock =
+  | { kind: 'single'; key: string; episode: EpisodeSummary }
+  | { kind: 'arc'; key: string; batchId: string; set: MultiPartSet | null; episodes: EpisodeSummary[] }
+
+const episodeBlocks = computed<EpisodeListBlock[]>(() => {
+  const eps = filteredEpisodes.value
+  if (!groupParts.value) {
+    return eps.map((episode) => ({ kind: 'single', key: episode.id, episode }))
+  }
+  const sets = new Map((activeSeries.value?.multiPartSets ?? []).map((s) => [s.batchId, s]))
+  const seenBatch = new Set<string>()
+  const blocks: EpisodeListBlock[] = []
+  for (const ep of eps) {
+    if (ep.part) {
+      if (seenBatch.has(ep.part.batchId)) continue
+      seenBatch.add(ep.part.batchId)
+      const group = eps.filter((other) => other.part?.batchId === ep.part!.batchId)
+      blocks.push({
+        kind: 'arc',
+        key: 'arc:' + ep.part.batchId,
+        batchId: ep.part.batchId,
+        set: sets.get(ep.part.batchId) ?? null,
+        episodes: group,
+      })
+    } else {
+      blocks.push({ kind: 'single', key: ep.id, episode: ep })
+    }
+  }
+  return blocks
+})
+
 const activeEpisode = computed(() => detail.value?.episode ?? null)
+const activeParts = computed(() => detail.value?.parts ?? [])
 
 const episodeSheets = computed(() => {
   const sheets = detail.value?.series?.sheets ?? activeSeries.value?.sheets ?? []
@@ -410,6 +477,11 @@ onUnmounted(() => {
                 {{ activeSeries.episodes.length }}
                 {{ activeSeries.episodes.length === 1 ? 'episode' : 'episodes' }}
               </span>
+              <span v-if="activeSeries.multiPartSets.length" class="badge amber">
+                <Layers />
+                {{ activeSeries.multiPartSets.length }}
+                {{ activeSeries.multiPartSets.length === 1 ? 'multi-part story' : 'multi-part stories' }}
+              </span>
             </div>
           </div>
 
@@ -465,84 +537,208 @@ onUnmounted(() => {
             <button :aria-pressed="filterMode === 'progress'" @click="filterMode = 'progress'">
               In progress ({{ activeSeries.episodes.filter((e) => !e.media.finalVideo).length }})
             </button>
+            <button
+              v-if="activeSeries.multiPartSets.length"
+              :aria-pressed="filterMode === 'multipart'"
+              @click="filterMode = 'multipart'"
+            >
+              <Layers /> Multi-part ({{ activeSeries.episodes.filter((e) => Boolean(e.part)).length }})
+            </button>
+          </div>
+          <div v-if="activeSeries.multiPartSets.length" class="filters">
+            <button :aria-pressed="groupParts" @click="groupParts = !groupParts">
+              <Layers /> {{ groupParts ? 'Grouped by arc' : 'Flat list' }}
+            </button>
           </div>
         </div>
 
         <div class="ep-list">
-          <article
-            v-for="ep in filteredEpisodes"
-            :key="ep.id"
-            class="ep-card"
-            @click="openEpisode(activeSeries.id, ep.id)"
-          >
-            <div class="ep-card-main">
-              <div class="spread ep-card-top">
-                <div class="ep-id-row">
-                  <span class="ep-num">#{{ formatNum(ep.number) }}</span>
-                  <span v-if="ep.date" class="mono small">{{ ep.date }}</span>
-                  <span class="badge">{{ ep.format || 'episode' }}</span>
-                  <span class="badge" :class="ep.media.finalVideo ? 'ok' : ep.media.draftVideo ? 'amber' : ''">
-                    {{ ep.stage }}
+          <template v-for="block in episodeBlocks" :key="block.key">
+            <div v-if="block.kind === 'arc'" class="arc-group">
+              <div class="spread arc-head">
+                <div class="arc-title-row">
+                  <span class="badge amber"><Layers /> Multi-part story</span>
+                  <strong class="mono">{{ block.batchId }}</strong>
+                  <span class="mono small">
+                    {{ block.set?.total ?? block.episodes.length }} parts
+                    <template v-if="block.set">
+                      · {{ block.set.finalCount }}/{{ block.set.total }} final · ~{{ block.set.totalDurationSeconds }}s total
+                    </template>
                   </span>
-                  <span v-if="isRecent(ep.updatedAt)" class="badge live-active">Active</span>
                 </div>
-                <span class="mono small"><Clock /> {{ formatAgo(ep.updatedAt) }}</span>
               </div>
-
-              <h3>{{ ep.title }}</h3>
-              <div class="mono small ep-folder">{{ ep.id }}</div>
-
-              <div class="progress-bar" :title="`${ep.completedSteps} / ${ep.checks.length} stages`">
-                <div
-                  v-for="chk in ep.checks"
-                  :key="chk.id"
-                  class="progress-seg"
-                  :class="{ done: chk.done }"
+              <div class="arc-items">
+                <article
+                  v-for="ep in block.episodes"
+                  :key="ep.id"
+                  class="ep-card"
+                  @click="openEpisode(activeSeries.id, ep.id)"
                 >
-                  <span>{{ chk.label }}</span>
+                  <div class="ep-card-main">
+                    <div class="spread ep-card-top">
+                      <div class="ep-id-row">
+                        <span v-if="ep.part" class="badge amber">
+                          Part {{ ep.part.index }} of {{ ep.part.total }}
+                        </span>
+                        <span class="ep-num">#{{ formatNum(ep.number) }}</span>
+                        <span v-if="ep.date" class="mono small">{{ ep.date }}</span>
+                        <span class="badge">{{ ep.format || 'episode' }}</span>
+                        <span class="badge" :class="ep.media.finalVideo ? 'ok' : ep.media.draftVideo ? 'amber' : ''">
+                          {{ ep.stage }}
+                        </span>
+                        <span v-if="isRecent(ep.updatedAt)" class="badge live-active">Active</span>
+                      </div>
+                      <span class="mono small"><Clock /> {{ formatAgo(ep.updatedAt) }}</span>
+                    </div>
+
+                    <h3>{{ ep.title }}</h3>
+                    <div class="mono small ep-folder">{{ ep.id }}</div>
+
+                    <div class="progress-bar" :title="`${ep.completedSteps} / ${ep.checks.length} stages`">
+                      <div
+                        v-for="chk in ep.checks"
+                        :key="chk.id"
+                        class="progress-seg"
+                        :class="{ done: chk.done }"
+                      >
+                        <span>{{ chk.label }}</span>
+                      </div>
+                    </div>
+
+                    <div class="ep-metrics">
+                      <span class="mono small">
+                        {{ ep.timingMeasured ? '' : '~' }}{{ ep.durationSeconds }}s
+                      </span>
+                      <span class="mono small">
+                        {{ ep.shotsCount }} shots ({{ ep.drawnCount }} drawn)
+                      </span>
+                      <span class="mono small">{{ ep.claimsCount }} claims · {{ ep.sourcesCount }} sources</span>
+                      <span v-if="ep.renderSeconds" class="mono small">rendered {{ ep.renderSeconds }}s</span>
+                      <span v-if="ep.skaters.length" class="badge amber">
+                        <Users /> {{ ep.skaters.join(', ') }}
+                      </span>
+                    </div>
+
+                    <div class="ep-artifacts">
+                      <span class="chip" :class="{ ready: Boolean(ep.media.finalVideo) }">
+                        <Film /> Final MP4
+                      </span>
+                      <span class="chip" :class="{ ready: Boolean(ep.media.draftVideo) }">
+                        <Play /> Draft MP4
+                      </span>
+                      <span class="chip" :class="{ ready: Boolean(ep.media.voiceAudio) }">
+                        <Volume2 /> Voice
+                      </span>
+                      <span class="chip" :class="{ ready: ep.media.contactSheets.length > 0 }">
+                        <ImageIcon />
+                        {{ ep.media.contactSheets.length }}
+                        {{ ep.media.contactSheets.length === 1 ? 'sheet' : 'sheets' }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div v-if="ep.media.contactSheets.length" class="ep-thumb">
+                    <img
+                      :src="ep.media.contactSheets[0].url"
+                      :alt="`${ep.title} contact sheet`"
+                      loading="lazy"
+                    />
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <article
+              v-else
+              class="ep-card"
+              @click="openEpisode(activeSeries.id, block.episode.id)"
+            >
+              <div class="ep-card-main">
+                <div class="spread ep-card-top">
+                  <div class="ep-id-row">
+                    <span class="ep-num">#{{ formatNum(block.episode.number) }}</span>
+                    <span v-if="block.episode.part" class="badge amber">
+                      <Layers /> {{ block.episode.part.batchId }} · Part {{ block.episode.part.index }} of
+                      {{ block.episode.part.total }}
+                    </span>
+                    <span v-else-if="block.episode.batchId" class="badge">
+                      batch {{ block.episode.batchId }}
+                    </span>
+                    <span v-if="block.episode.date" class="mono small">{{ block.episode.date }}</span>
+                    <span class="badge">{{ block.episode.format || 'episode' }}</span>
+                    <span
+                      class="badge"
+                      :class="block.episode.media.finalVideo ? 'ok' : block.episode.media.draftVideo ? 'amber' : ''"
+                    >
+                      {{ block.episode.stage }}
+                    </span>
+                    <span v-if="isRecent(block.episode.updatedAt)" class="badge live-active">Active</span>
+                  </div>
+                  <span class="mono small"><Clock /> {{ formatAgo(block.episode.updatedAt) }}</span>
+                </div>
+
+                <h3>{{ block.episode.title }}</h3>
+                <div class="mono small ep-folder">{{ block.episode.id }}</div>
+
+                <div
+                  class="progress-bar"
+                  :title="`${block.episode.completedSteps} / ${block.episode.checks.length} stages`"
+                >
+                  <div
+                    v-for="chk in block.episode.checks"
+                    :key="chk.id"
+                    class="progress-seg"
+                    :class="{ done: chk.done }"
+                  >
+                    <span>{{ chk.label }}</span>
+                  </div>
+                </div>
+
+                <div class="ep-metrics">
+                  <span class="mono small">
+                    {{ block.episode.timingMeasured ? '' : '~' }}{{ block.episode.durationSeconds }}s
+                  </span>
+                  <span class="mono small">
+                    {{ block.episode.shotsCount }} shots ({{ block.episode.drawnCount }} drawn)
+                  </span>
+                  <span class="mono small">
+                    {{ block.episode.claimsCount }} claims · {{ block.episode.sourcesCount }} sources
+                  </span>
+                  <span v-if="block.episode.renderSeconds" class="mono small">
+                    rendered {{ block.episode.renderSeconds }}s
+                  </span>
+                  <span v-if="block.episode.skaters.length" class="badge amber">
+                    <Users /> {{ block.episode.skaters.join(', ') }}
+                  </span>
+                </div>
+
+                <div class="ep-artifacts">
+                  <span class="chip" :class="{ ready: Boolean(block.episode.media.finalVideo) }">
+                    <Film /> Final MP4
+                  </span>
+                  <span class="chip" :class="{ ready: Boolean(block.episode.media.draftVideo) }">
+                    <Play /> Draft MP4
+                  </span>
+                  <span class="chip" :class="{ ready: Boolean(block.episode.media.voiceAudio) }">
+                    <Volume2 /> Voice
+                  </span>
+                  <span class="chip" :class="{ ready: block.episode.media.contactSheets.length > 0 }">
+                    <ImageIcon />
+                    {{ block.episode.media.contactSheets.length }}
+                    {{ block.episode.media.contactSheets.length === 1 ? 'sheet' : 'sheets' }}
+                  </span>
                 </div>
               </div>
 
-              <div class="ep-metrics">
-                <span class="mono small">
-                  {{ ep.timingMeasured ? '' : '~' }}{{ ep.durationSeconds }}s
-                </span>
-                <span class="mono small">
-                  {{ ep.shotsCount }} shots ({{ ep.drawnCount }} drawn)
-                </span>
-                <span class="mono small">{{ ep.claimsCount }} claims · {{ ep.sourcesCount }} sources</span>
-                <span v-if="ep.renderSeconds" class="mono small">rendered {{ ep.renderSeconds }}s</span>
-                <span v-if="ep.skaters.length" class="badge amber">
-                  <Users /> {{ ep.skaters.join(', ') }}
-                </span>
+              <div v-if="block.episode.media.contactSheets.length" class="ep-thumb">
+                <img
+                  :src="block.episode.media.contactSheets[0].url"
+                  :alt="`${block.episode.title} contact sheet`"
+                  loading="lazy"
+                />
               </div>
-
-              <div class="ep-artifacts">
-                <span class="chip" :class="{ ready: Boolean(ep.media.finalVideo) }">
-                  <Film /> Final MP4
-                </span>
-                <span class="chip" :class="{ ready: Boolean(ep.media.draftVideo) }">
-                  <Play /> Draft MP4
-                </span>
-                <span class="chip" :class="{ ready: Boolean(ep.media.voiceAudio) }">
-                  <Volume2 /> Voice
-                </span>
-                <span class="chip" :class="{ ready: ep.media.contactSheets.length > 0 }">
-                  <ImageIcon />
-                  {{ ep.media.contactSheets.length }}
-                  {{ ep.media.contactSheets.length === 1 ? 'sheet' : 'sheets' }}
-                </span>
-              </div>
-            </div>
-
-            <div v-if="ep.media.contactSheets.length" class="ep-thumb">
-              <img
-                :src="ep.media.contactSheets[0].url"
-                :alt="`${ep.title} contact sheet`"
-                loading="lazy"
-              />
-            </div>
-          </article>
+            </article>
+          </template>
         </div>
       </template>
     </template>
@@ -551,6 +747,10 @@ onUnmounted(() => {
     <template v-else-if="activeEpisode">
       <div class="ep-meta-bar">
         <span class="ep-num">#{{ formatNum(activeEpisode.number) }}</span>
+        <span v-if="activeEpisode.part" class="badge amber">
+          <Layers /> {{ activeEpisode.part.batchId }} · Part {{ activeEpisode.part.index }} of
+          {{ activeEpisode.part.total }}
+        </span>
         <span v-if="activeEpisode.date" class="mono small">{{ activeEpisode.date }}</span>
         <span class="mono small">{{ activeEpisode.id }}</span>
         <span class="badge">{{ activeEpisode.format }}</span>
@@ -562,6 +762,27 @@ onUnmounted(() => {
           {{ activeEpisode.timingMeasured ? '' : '~' }}{{ activeEpisode.durationSeconds }}s
         </span>
         <span class="mono small">Updated {{ formatAgo(activeEpisode.updatedAt) }}</span>
+      </div>
+
+      <div v-if="activeEpisode.part && activeParts.length > 1" class="parts-switcher">
+        <div class="mono small parts-label">
+          <Layers /> Multi-part story · {{ activeEpisode.part.batchId }}
+        </div>
+        <div class="parts-pills">
+          <button
+            v-for="p in activeParts"
+            :key="p.id"
+            class="part-pill"
+            :class="{ current: p.id === activeEpisode.id }"
+            @click="openEpisode(seriesParam, p.id)"
+          >
+            <span class="ep-num">Part {{ p.partIndex }}</span>
+            <span class="part-title">{{ p.title }}</span>
+            <span class="badge tiny" :class="p.hasFinal ? 'ok' : p.hasDraft ? 'amber' : ''">
+              {{ p.hasFinal ? 'Final' : p.hasDraft ? 'Draft' : p.stage }}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div class="ep-workspace">
@@ -1084,6 +1305,76 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+.ep-toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.arc-group {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--warm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.arc-head {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.arc-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.arc-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.parts-switcher {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.parts-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.parts-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.part-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+}
+.part-pill:hover,
+.part-pill.current {
+  border-color: var(--amber);
+  background: var(--warm);
+}
+.part-title {
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ep-card {
   display: grid;

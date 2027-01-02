@@ -388,6 +388,32 @@ function scanSeries(storiesDir, seriesId) {
     .filter(Boolean)
     .sort(episodeOrder)
 
+  const byBatch = new Map()
+  for (const ep of episodes) {
+    if (!ep.batchId) continue
+    const list = byBatch.get(ep.batchId) ?? []
+    list.push(ep)
+    byBatch.set(ep.batchId, list)
+  }
+  const multiPartSets = []
+  for (const [batchId, group] of byBatch.entries()) {
+    if (group.length < 2) continue
+    group.forEach((ep, idx) => {
+      ep.part = { batchId, index: idx + 1, total: group.length }
+    })
+    multiPartSets.push({
+      batchId,
+      total: group.length,
+      finalCount: group.filter((e) => Boolean(e.media.finalVideo)).length,
+      draftCount: group.filter((e) => Boolean(e.media.draftVideo)).length,
+      totalDurationSeconds: Math.round(group.reduce((s, e) => s + (e.durationSeconds || 0), 0)),
+      episodeIds: group.map((e) => e.id),
+    })
+  }
+  for (const ep of episodes) {
+    if (!('part' in ep)) ep.part = null
+  }
+
   const updatedAt = Math.round(
     Math.max(
       statSafe(serPath)?.mtimeMs ?? 0,
@@ -408,6 +434,7 @@ function scanSeries(storiesDir, seriesId) {
     voiceModel: ser.voice_model || null,
     skaters: skatersObj,
     sheets,
+    multiPartSets,
     episodes,
     updatedAt,
   }
@@ -432,6 +459,23 @@ export function readEpisodeDetail(storiesDir, seriesId, episodeId) {
   const episode = scanEpisode(seriesId, seriesDir, ser, episodeId, true)
   if (!episode) return null
   const series = scanSeries(root, seriesId)
+  const matching = series?.episodes.find((e) => e.id === episodeId)
+  episode.part = matching?.part ?? null
+  const parts =
+    episode.part && series
+      ? series.episodes
+          .filter((e) => e.batchId === episode.part.batchId)
+          .map((e) => ({
+            id: e.id,
+            number: e.number,
+            title: e.title,
+            format: e.format,
+            stage: e.stage,
+            partIndex: e.part?.index ?? 1,
+            hasDraft: Boolean(e.media.draftVideo),
+            hasFinal: Boolean(e.media.finalVideo),
+          }))
+      : []
   return {
     series: series
       ? {
@@ -443,6 +487,7 @@ export function readEpisodeDetail(storiesDir, seriesId, episodeId) {
           sheets: series.sheets,
         }
       : null,
+    parts,
     episode,
   }
 }
