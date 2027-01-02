@@ -17,7 +17,7 @@ function series(t) {
   assert.equal(run('init', '.').status, 0)
   assert.equal(run('example').status, 0)
   const [name] = readdirSync(join(cwd, 'episodes'))
-  assert.match(name, /^\d{4}-\d{2}-\d{2}-dry-pools-001$/)
+  assert.equal(name, '001-dry-pools')
   const folder = join(cwd, 'episodes', name)
   const write = (episode) => writeFileSync(join(folder, 'episode.json'), JSON.stringify(episode))
   return { run, cwd, folder, name, write, episode: () => json(join(folder, 'episode.json')) }
@@ -79,43 +79,42 @@ test('The style is set when a series or episode starts', (t) => {
   assert.equal(style('zines/series.json'), 'zine')
   assert.equal(style('series.json'), 'paper-cutout')
   assert.equal(json(join(cwd, 'series.json')).voice_model.name, 'af_heart')
-  const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools', '--date', '2027-01-02')
+  const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools')
   assert.equal(start('one', '--style', 'clay').status, 0)
   assert.equal(start('two').status, 0)
-  assert.equal(style('episodes/2027-01-02-one-002/episode.json'), 'clay')
-  assert.equal(style('episodes/2027-01-02-two-003/episode.json'), null)
+  assert.equal(style('episodes/002-one/episode.json'), 'clay')
+  assert.equal(style('episodes/003-two/episode.json'), null)
   assert.match(start('three', '--style', 'oil-paint').stderr, /no style 'oil-paint'/)
-  assert.equal(existsSync(join(cwd, 'episodes/2027-01-02-three-004')), false)
-  assert.match(run('new', 'bad-date', '--format', 'myth-check', '--title', 'Pools', '--date', '01-02-2027').stderr, /YYYY-MM-DD/)
+  assert.equal(existsSync(join(cwd, 'episodes/004-three')), false)
 })
 
-test('Episodes are named date-topic-number, and legacy numbered folders still work alongside them', (t) => {
+test('Episodes are named number-topic, and dated folders still work alongside them', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'skate-order-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const run = (...args) => spawnSync('python3', [join(skill, 'scripts/skate.py'), ...args], { cwd, encoding: 'utf8' })
   assert.equal(run('init', '.').status, 0)
-  const legacy = join(cwd, 'episodes/001-first-story')
-  mkdirSync(legacy, { recursive: true })
+  const dated = join(cwd, 'episodes/2027-01-01-first-story-001')
+  mkdirSync(dated, { recursive: true })
   writeFileSync(
-    join(legacy, 'episode.json'),
-    JSON.stringify({ id: '001-first-story', title: 'First', format: 'origin-story', status: 'research', claims: [], shots: [] }),
+    join(dated, 'episode.json'),
+    JSON.stringify({ id: '2027-01-01-first-story-001', title: 'First', format: 'origin-story', status: 'research', claims: [], shots: [] }),
   )
-  assert.equal(run('new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900', '--date', '2027-01-03').status, 0)
-  assert.ok(existsSync(join(cwd, 'episodes/2027-01-03-the-900-002/episode.json')))
-  assert.equal(json(join(cwd, 'episodes/2027-01-03-the-900-002/episode.json')).id, '2027-01-03-the-900-002')
+  assert.equal(run('new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900').status, 0)
+  assert.ok(existsSync(join(cwd, 'episodes/002-the-900/episode.json')))
+  assert.equal(json(join(cwd, 'episodes/002-the-900/episode.json')).id, '002-the-900')
   const st = run('status')
   assert.equal(st.status, 0, st.stderr)
-  assert.ok(st.stdout.indexOf('001-first-story') < st.stdout.indexOf('2027-01-03-the-900-002'))
-  assert.match(run('prompt', '2', '1').stdout, /.*/)
-  assert.match(run('prompt', '2027-01-03-the-900-002', '1').stdout, /.*/)
+  assert.ok(st.stdout.indexOf('2027-01-01-first-story-001') < st.stdout.indexOf('002-the-900'))
+  for (const key of ['1', '2027-01-01-first-story-001', '2', '002-the-900']) assert.doesNotMatch(run('check', key).stderr, /matches/)
+  assert.match(run('check', '3').stderr, /no episode matches/)
 })
 
 test('Real-skater stories use approved skater sheets instead of the host and block generated likenesses', (t) => {
   const { run, cwd, folder, write, episode } = series(t)
   assert.equal(run('skater', 'tony-alva-1976', '--name', 'Tony Alva', '--era', '1976 Dogtown').status, 0)
   assert.match(run('skater', 'tony-alva-1976', '--name', 'Tony Alva', '--era', '1976').stderr, /already in series\.json/)
-  assert.equal(run('new', 'dogtown', '--format', 'origin-story', '--title', 'Dogtown', '--skater', 'tony-alva-1976', '--date', '2027-01-05').status, 0)
-  const ep2 = json(join(cwd, 'episodes/2027-01-05-dogtown-002/episode.json'))
+  assert.equal(run('new', 'dogtown', '--format', 'origin-story', '--title', 'Dogtown', '--skater', 'tony-alva-1976').status, 0)
+  const ep2 = json(join(cwd, 'episodes/002-dogtown/episode.json'))
   assert.deepEqual(ep2.skaters, ['tony-alva-1976'])
   assert.deepEqual(ep2.real_people, ['Tony Alva'])
 
@@ -376,7 +375,7 @@ test('A clone keeps stories out of git, and its launcher runs commands in the ri
   assert.equal(shorts('list').stdout, 'my-series\n')
   assert.equal(shorts('my-series', 'example').status, 0)
   const [epDir] = readdirSync(join(stories, 'my-series/episodes'))
-  assert.match(epDir, /^\d{4}-\d{2}-\d{2}-dry-pools-001$/)
+  assert.equal(epDir, '001-dry-pools')
   assert.match(shorts('my-series').stdout, new RegExp(epDir))
   assert.equal(shorts('my-series', 'check', '001').status, 0)
   assert.equal(shorts('my-series', 'ready', '001').status, 1)

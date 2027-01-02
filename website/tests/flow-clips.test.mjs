@@ -103,11 +103,11 @@ test('Flow clips describe the series style, and later parts reuse the approved p
   const f = folder(t)
   f.py(skate, 'init', '.', '--style', 'zine-newsprint')
   for (const slug of ['one', 'two', 'three', 'four'])
-    assert.equal(f.py(skate, 'new', slug, '--format', 'origin-story', '--title', slug, '--date', '2027-01-02').status, 0)
-  const ep1 = '2027-01-02-one-001'
-  const ep2 = '2027-01-02-two-002'
-  const ep3 = '2027-01-02-three-003'
-  const ep4 = '2027-01-02-four-004'
+    assert.equal(f.py(skate, 'new', slug, '--format', 'origin-story', '--title', slug).status, 0)
+  const ep1 = '001-one'
+  const ep2 = '002-two'
+  const ep3 = '003-three'
+  const ep4 = '004-four'
   const look = (n) => json(join(f.cwd, 'episodes', n, 'flow.json')).look
   const episode = (n, change) => {
     const path = join(f.cwd, 'episodes', n, 'episode.json')
@@ -149,10 +149,10 @@ test('Flow skips real-skater shots and leaves out the host reference in real-ska
   assert.equal(f.py(skate, 'init', '.').status, 0)
   assert.equal(f.py(skate, 'skater', 'tony-hawk-1999', '--name', 'Tony Hawk', '--era', '1999 X Games').status, 0)
   assert.equal(
-    f.py(skate, 'new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900', '--skater', 'tony-hawk-1999', '--date', '2027-01-04').status,
+    f.py(skate, 'new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900', '--skater', 'tony-hawk-1999').status,
     0,
   )
-  const dir = 'episodes/2027-01-04-the-900-001'
+  const dir = 'episodes/001-the-900'
   const epPath = join(f.cwd, dir, 'episode.json')
   const ep = json(epPath)
   ep.shots = [

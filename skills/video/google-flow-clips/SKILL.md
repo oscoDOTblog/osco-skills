@@ -19,8 +19,8 @@ signed-in Flow account may break Google's terms and put the account at risk, so 
 Ask which way the user wants before anything else. One short can mix them.
 
 `SKILL` means this skill's folder, and `SKATE` the `skate-history-shorts` one. Everything needs only Python 3.9+. `DIR` is the folder for one short. With `skate-history-shorts`, run
-commands from the series folder and use the episode's folder, such as `episodes/2027-01-01-the-900-002`.
-In a clone of the osco-skills repository, `./shorts SERIES flow plan episodes/2027-01-01-the-900-002` is `clips.py plan episodes/2027-01-01-the-900-002` in that series.
+commands from the series folder and use the episode's folder, such as `episodes/002-the-900`.
+In a clone of the osco-skills repository, `./shorts SERIES flow plan episodes/002-the-900` is `clips.py plan episodes/002-the-900` in that series.
 
 ## Where this fits in a skate short
 
@@ -58,8 +58,8 @@ Read `references/prompting.md` before writing prompts. Prices change: when `plan
 each part has its own limits:
 
 ```bash
-python3 SKILL/scripts/clips.py start episodes/2027-01-02-part-two-003 --like episodes/2027-01-01-part-one-002
-python3 SKILL/scripts/clips.py plan episodes/2027-01-01-part-one-002 episodes/2027-01-02-part-two-003    # one total for the set
+python3 SKILL/scripts/clips.py start episodes/003-part-two --like episodes/002-part-one
+python3 SKILL/scripts/clips.py plan episodes/002-part-one episodes/003-part-two    # one total for the set
 ```
 
 ## 2. Reference images first

@@ -21,7 +21,7 @@ usage() {
   flow     optional Google Flow shots: flow start, plan, prompts, add, miss, make, fetch, approve
 
 For example: ./shorts my-series render 001 --scale .5
-             ./shorts my-series flow plan episodes/2027-01-01-my-story-001
+             ./shorts my-series flow plan episodes/001-my-story
 File paths are relative to stories/SERIES. Set SHORTS_DIR to keep stories somewhere else.
 HELP
 }
