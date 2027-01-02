@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Sends a finished video to Immria, which posts it to YouTube, Instagram and TikTok. Needs Node 22+ and nothing else.
+// Sends a finished video to Immria, which posts it to YouTube, Instagram, Facebook, Threads and TikTok. Needs Node 22+ and nothing else.
 // Each video has a folder with two files: upload.json is the draft anyone may edit, upload-log.json is what was really sent.
 import { randomUUID } from 'node:crypto'
-import { existsSync, openAsBlob, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import {
+  closeSync, existsSync, openAsBlob, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, statSync, writeFileSync,
+} from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 
-export const PLATFORMS = ['youtube', 'instagram', 'tiktok']
+export const PLATFORMS = ['youtube', 'instagram', 'facebook', 'threads', 'tiktok']
 const PRIVACY = ['public', 'unlisted', 'private']
 const TYPES = { '.mp4': 'video/mp4', '.mov': 'video/quicktime' }
 const MB = 1024 * 1024
@@ -124,6 +126,52 @@ export function createClient({ url, token }) {
 const clean = (text) => String(text ?? '').replace(/[<>]/g, '').trim()
 const bytes = (text) => Buffer.byteLength(text, 'utf8')
 
+const THREADS_LENGTH = 500
+const EMOJI_PART = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/u
+/** Threads counts an emoji as its bytes, and everything else as one character. */
+export const threadsLength = (text) =>
+  [...text.trim()].reduce((total, char) => total + (EMOJI_PART.test(char) ? bytes(char) : 1), 0)
+
+/** Own text for Threads if the caption is too long: as many whole sentences as fit. */
+function shortText(caption) {
+  if (threadsLength(caption) <= THREADS_LENGTH) return ''
+  let text = ''
+  for (const sentence of caption.split('\n\n')[0].match(/.+?(?:[.!?]+(?=\s|$)|$)/gs) ?? []) {
+    if (threadsLength(text + sentence) > THREADS_LENGTH) break
+    text += sentence
+  }
+  return text.trim()
+}
+
+/** Length of an .mp4 or .mov from its header, or null if it cannot be read. */
+export function videoSeconds(path) {
+  let file
+  try {
+    file = openSync(path, 'r')
+    const head = Buffer.alloc(16)
+    for (let at = 0; readSync(file, head, 0, 16, at) >= 8; ) {
+      const size = head.readUInt32BE(0) === 1 ? Number(head.readBigUInt64BE(8)) : head.readUInt32BE(0)
+      if (size < 8) return null
+      if (head.toString('latin1', 4, 8) === 'moov') {
+        const moov = Buffer.alloc(Math.min(size, 32 * MB))
+        readSync(file, moov, 0, moov.length, at)
+        const info = moov.indexOf('mvhd') + 4
+        if (info < 4) return null
+        const long = moov[info] === 1
+        const scale = moov.readUInt32BE(info + (long ? 20 : 12))
+        const length = long ? Number(moov.readBigUInt64BE(info + 24)) : moov.readUInt32BE(info + 16)
+        return scale ? length / scale : null
+      }
+      at += size
+    }
+    return null
+  } catch {
+    return null
+  } finally {
+    if (file !== undefined) closeSync(file)
+  }
+}
+
 /** The text under "## Description" in package.md. */
 function packagedDescription(dir) {
   try {
@@ -168,9 +216,11 @@ export function suggestDraft(dir) {
     description = [title, sources.size && ['Sources:', ...sources.values()].join('\n')].filter(Boolean).join('\n\n')
   }
   while (bytes(description) > 5000) description = description.slice(0, Math.max(0, description.lastIndexOf('\n'))) || title
+  const caption = description.split(/^Sources:?\s*$/m)[0].trim().slice(0, 2200)
   return normalizeDraft({
     accountIds: lastAccounts(dir),
-    caption: description.split(/^Sources:?\s*$/m)[0].trim().slice(0, 2200),
+    caption,
+    threads: { text: shortText(caption) },
     youtube: { title: title.slice(0, 100), description },
   })
 }
@@ -184,6 +234,8 @@ export function normalizeDraft(input) {
     accountIds: [...new Set((Array.isArray(draft.accountIds) ? draft.accountIds : []).filter((id) => id && typeof id === 'string'))],
     caption: text(draft.caption),
     shareToFeed: draft.shareToFeed !== false,
+    // Empty means the caption.
+    threads: { text: text(draft.threads?.text) },
     youtube: {
       title: text(draft.youtube?.title),
       description: text(draft.youtube?.description),
@@ -235,9 +287,22 @@ export function checkDraft(dir, draft, accounts) {
     if (file.size > 500 * MB) errors.push('The video is over 500 MB')
     else if (on('instagram') && file.size > 300 * MB) errors.push('Instagram takes videos up to 300 MB')
     if (on('youtube') && type !== 'video/mp4') errors.push('YouTube needs an .mp4 file')
+    const seconds = videoSeconds(resolve(dir, draft.video))
+    if (seconds !== null) {
+      const long = `This one is ${Math.round(seconds)} seconds`
+      if (on('facebook') && (seconds < 3 || seconds > 90)) errors.push(`Facebook Reels must be 3 to 90 seconds. ${long}`)
+      if (on('youtube') && seconds > 180) errors.push(`YouTube Shorts can be up to 3 minutes. ${long}`)
+      if (on('threads') && seconds > 300) errors.push(`Threads videos can be up to 5 minutes. ${long}`)
+    }
   }
 
   if (on('instagram') && draft.caption.length > 2200) errors.push('The caption is over 2,200 characters')
+  if (on('threads')) {
+    const text = draft.threads.text.trim() || draft.caption.trim()
+    const length = threadsLength(text)
+    if (length > THREADS_LENGTH) errors.push(`The text for Threads is ${length} characters, and the most is ${THREADS_LENGTH}`)
+    if (new Set(text.match(/(?:https?:\/\/|www\.)\S+/gi)).size > 5) errors.push('Threads allows up to 5 links')
+  }
   if (on('youtube')) {
     const { title, description, privacyStatus } = draft.youtube
     if (!title.trim()) errors.push('YouTube needs a title')
@@ -403,6 +468,7 @@ export async function send(dir, client, { again = false } = {}) {
         accountIds: draft.accountIds,
         caption: draft.caption,
         shareToFeed: draft.shareToFeed,
+        ...(draft.threads.text.trim() && chosen.some((account) => account.platform === 'threads') && { threads: draft.threads }),
         ...(chosen.some((account) => account.platform === 'youtube') && { youtube: draft.youtube }),
         ...(scheduledFor && { schedule: { scheduledFor, timezone: draft.timezone, snapToGrid: true } }),
       })
@@ -535,8 +601,11 @@ YouTube   ${youtube.title} (${youtube.privacyStatus}${youtube.madeForKids ? ', m
 Description for YouTube:
 ${youtube.description}
 
-Caption for Instagram:
+Caption for Instagram and Facebook:
 ${draft.caption}
+
+Text for Threads:
+${draft.threads.text.trim() || '(the caption)'}
 `)
   if (errors.length) throw Error(errors.join('\nerror: '))
   const taken = takenAccounts(readLog(dir)).filter((account) => draft.accountIds.includes(account.accountId))

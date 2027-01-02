@@ -12,6 +12,7 @@ interface Draft {
   accountIds: string[]
   caption: string
   shareToFeed: boolean
+  threads: { text: string }
   youtube: { title: string; description: string; privacyStatus: string; madeForKids: boolean }
   scheduledFor: string
   timezone: string
@@ -76,6 +77,14 @@ const LABELS: Record<string, string> = {
   facebook: 'Facebook',
 }
 const label = (platform: string) => LABELS[platform] ?? platform
+/** Threads counts an emoji as its bytes. This is the text it gets: its own, or the caption. */
+const EMOJI_PART = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/u
+const threadsCount = computed(() =>
+  [...(draft.value?.threads.text.trim() || draft.value?.caption.trim() || '')].reduce(
+    (total, char) => total + (EMOJI_PART.test(char) ? new TextEncoder().encode(char).length : 1),
+    0,
+  ),
+)
 const names = (accounts: Account[]) =>
   accounts.map((a) => `${label(a.platform)} ${a.username || a.displayName || ''}`.trim()).join(', ')
 
@@ -319,7 +328,7 @@ onUnmounted(() => clearInterval(timer))
           </button>
         </div>
         <p v-if="view.immria.connected && !view.immria.accounts.length" class="small">
-          Immria has no YouTube, Instagram or TikTok account connected.
+          Immria has no account connected that can post videos.
         </p>
         <p v-if="has('tiktok')" class="small">
           TikTok gets the video as a draft in your inbox, without the caption. You finish it in the TikTok app.
@@ -353,12 +362,21 @@ onUnmounted(() => clearInterval(timer))
       </section>
 
       <section class="box">
-        <strong>Instagram</strong>
+        <strong>Instagram and Facebook</strong>
         <label>
           <span class="row">Caption <span class="count" :class="{ over: draft.caption.length > 2200 }">{{ draft.caption.length }} / 2200</span></span>
           <textarea v-model="draft.caption" rows="6"></textarea>
         </label>
-        <label class="inline"><input v-model="draft.shareToFeed" type="checkbox" /> Show the Reel in the feed too</label>
+        <label class="inline"><input v-model="draft.shareToFeed" type="checkbox" /> Show the Instagram Reel in the feed too</label>
+        <p v-if="has('facebook')" class="small">Facebook posts a public Reel to your Page. It takes videos of 3 to 90 seconds.</p>
+      </section>
+
+      <section v-if="has('threads')" class="box">
+        <strong>Threads</strong>
+        <label>
+          <span class="row">Text <span class="count" :class="{ over: threadsCount > 500 }">{{ threadsCount }} / 500</span></span>
+          <textarea v-model="draft.threads.text" rows="4" placeholder="Leave empty to use the caption above"></textarea>
+        </label>
       </section>
 
       <section class="box">

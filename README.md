@@ -162,7 +162,7 @@ Shorts and films, from script to finished file. For a game trailer, see make-que
 | --- | --- |
 | [skate-history-shorts](skills/video/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced, narrated short, animated in code in the style you pick, with any AI assistant or none |
 | [google-flow-clips](skills/video/google-flow-clips/SKILL.md) | Make a short's images and clips in Google Flow or through the Gemini API, with prices, limits and a spending log |
-| [immria-uploads](skills/video/immria-uploads/SKILL.md) | Post or schedule a finished video to YouTube, Instagram and TikTok through Immria, after you approve it, and never twice |
+| [immria-uploads](skills/video/immria-uploads/SKILL.md) | Post or schedule a finished video to YouTube, Instagram, Facebook, Threads and TikTok through Immria, after you approve it, and never twice |
 | [one-take-flight](skills/video/one-take-flight/SKILL.md) | Plan a journey through many places without a cut, and check the film for seams |
 
 ## AI workflows

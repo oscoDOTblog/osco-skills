@@ -18,7 +18,9 @@ import {
   send,
   setCoverage,
   takenAccounts,
+  threadsLength,
   uploadSummary,
+  videoSeconds,
 } from '../../skills/video/immria-uploads/scripts/immria.mjs'
 import { scanStories } from '../local-stories.mjs'
 import { localUploadsPlugin, uploadsMiddleware } from '../local-uploads.mjs'
@@ -28,7 +30,7 @@ const ACCOUNTS = [
   { accountId: 'yt_1', platform: 'youtube', username: 'channel' },
   { accountId: 'ig_1', platform: 'instagram', username: 'reels' },
   { accountId: 'tt_1', platform: 'tiktok', username: 'toks' },
-  { accountId: 'th_1', platform: 'threads', username: 'words' },
+  { accountId: 'li_1', platform: 'linkedin', username: 'work' },
 ]
 const IN_TWO_DAYS = new Date(Date.now() + 48 * 3600_000).toISOString()
 
@@ -150,7 +152,7 @@ test('A draft is checked against what each platform accepts', (t) => {
   assert.equal(problems({}), '')
   assert.match(problems({ accountIds: [] }), /at least one account/)
   assert.match(problems({ accountIds: ['gone'] }), /Not connected in Immria any more: gone/)
-  assert.match(problems({ accountIds: ['th_1'] }), /cannot post videos to: threads/)
+  assert.match(problems({ accountIds: ['li_1'] }), /cannot post videos to: linkedin/)
   assert.match(problems({ video: 'renders/none.mp4' }), /no finished video/)
   assert.match(problems({ caption: 'x'.repeat(2201) }), /2,200/)
   const { youtube } = ready(dir)
@@ -163,6 +165,52 @@ test('A draft is checked against what each platform accepts', (t) => {
   assert.equal(nextSlot('2027-01-03T17:02:00-08:00'), '2027-01-04T01:02:00.000Z')
   assert.equal(nextSlot('2027-01-03T17:02:01-08:00'), '2027-01-04T01:17:00.000Z')
   assert.equal(nextSlot('2027-01-03T23:50:00Z'), '2027-01-04T00:02:00.000Z')
+})
+
+/** The start of an .mp4 file that says how long it is. */
+function mp4(seconds) {
+  const box = (type, data) => {
+    const head = Buffer.alloc(8)
+    head.writeUInt32BE(data.length + 8)
+    head.write(type, 4, 'latin1')
+    return Buffer.concat([head, data])
+  }
+  const mvhd = Buffer.alloc(100)
+  mvhd.writeUInt32BE(1000, 12)
+  mvhd.writeUInt32BE(seconds * 1000, 16)
+  return Buffer.concat([box('ftyp', Buffer.from('isom')), box('mdat', Buffer.alloc(64)), box('moov', box('mvhd', mvhd))])
+}
+
+test('Facebook gets short videos only, and Threads its own short text', async (t) => {
+  const { dir } = makeEpisode(t)
+  const video = join(dir, 'renders/final.mp4')
+  const accounts = ['facebook', 'threads'].map((platform) => ({ accountId: platform, platform, username: 'skate' }))
+  const sentence = 'Twenty stairs. '
+  const caption = sentence.repeat(45).trim()
+  writeFileSync(join(dir, 'package.md'), `## Description\n\n${caption}\n\n## End\n`)
+  const { draft } = readDraft(dir)
+  assert.equal(draft.caption, caption)
+  assert.equal(draft.threads.text, sentence.repeat(33).trim())
+  const problems = (more) => checkDraft(dir, { ...draft, accountIds: ['facebook', 'threads'], ...more }, accounts).join()
+
+  assert.equal(videoSeconds(video), null)
+  writeFileSync(video, mp4(91))
+  assert.equal(videoSeconds(video), 91)
+  assert.match(problems({}), /3 to 90 seconds\. This one is 91/)
+  writeFileSync(video, mp4(45))
+  assert.equal(problems({}), '')
+  assert.match(problems({ threads: { text: '' } }), /Threads is 674 characters/)
+  assert.match(problems({ threads: { text: [1, 2, 3, 4, 5, 6].map((n) => 'https://a.co/' + n).join(' ') } }), /5 links/)
+  assert.equal(threadsLength(' a🛹 '), 5)
+
+  const posts = []
+  const client = { url: 'https://immria.com', accounts: async () => accounts, upload: async () => 'key' }
+  client.post = async (body) => posts.push(body) && { status: 'processing', postId: 'p', redirectUrl: '/p' }
+  saveDraft(dir, { ...draft, accountIds: ['facebook'] })
+  await send(dir, client)
+  saveDraft(dir, { ...draft, accountIds: ['threads'] })
+  await send(dir, client)
+  assert.deepEqual(posts.map((post) => post.threads), [undefined, draft.threads])
 })
 
 test('Sending uploads the file, keeps the token from storage, and never repeats an account', async (t) => {
@@ -294,7 +342,7 @@ test('The command line sends nothing without --yes, and finds episodes by number
       for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => (out += chunk))
       child.on('close', (code) => done({ code, out }))
     })
-  assert.match((await run('accounts')).out, /yt_1 {2}youtube channel\n[\s\S]*th_1 {2}threads words {2}\(not available here\)/)
+  assert.match((await run('accounts')).out, /yt_1 {2}youtube channel\n[\s\S]*li_1 {2}linkedin work {2}\(not available here\)/)
   assert.match((await run('check', '11')).out, /error: Choose at least one account/)
   assert.equal((await run('draft', '011')).code, 0)
   // Folders named by date still work.
