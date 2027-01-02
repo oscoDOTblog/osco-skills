@@ -17,6 +17,7 @@ Read AGENTS.md, AGENT_CONTEXT.md and the documents in `docs/` that own the topic
 - Keep the pictures, counted dots and written forms that Week 1 already uses.
 - Never commit textbook pages, pictures or dialogue. Only the lesson order comes from the book.
 - Generate everything offline. The app never makes art at runtime.
+- Read ADR 0018 before choosing IDs for a new content pack.
 - A finished model doesn't create a lesson. Adding one is a separate request.
 
 ## Add a model to the app

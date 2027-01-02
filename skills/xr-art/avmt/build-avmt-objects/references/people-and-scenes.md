@@ -1,5 +1,10 @@
 # People, sketches and phrase scenes
 
+Two rules for anything with people in it:
+
+- **Introduce the speaker before their relatives.** 爸爸 and 姐姐 only make sense once the learner knows whose father and sister they are.
+- **Don't rely on clothing alone to tell people apart.** Use height, age, hair and where they stand too, and check them in gray.
+
 ## Sketches only
 
 Use this when the request is for character sheets, word sketches or concept images. Stop after this section, and leave the word list and published art alone.
