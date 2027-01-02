@@ -47,6 +47,7 @@ const groups: Record<string, string> = {
   gameplay: 'Gameplay',
   'performance-hosting': 'Performance & hosting',
   'store-release': 'Store release',
+  video: 'Video',
   'ai-workflows': 'AI workflows',
 }
 const rev = ref(4),

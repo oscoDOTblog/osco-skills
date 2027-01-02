@@ -10,7 +10,7 @@ npx skills add oscoDOTblog/osco-skills --skill <name>
 
 You can list several names after `--skill`. Install only what a project needs, because every installed skill adds to what the agent reads.
 
-**Jump to:** [Workflows](#workflows) · [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [Store release](#store-release) · [AI workflows](#ai-workflows)
+**Jump to:** [Workflows](#workflows) · [Web styles](#web-styles) · [XR art](#xr-art) · [Gameplay](#gameplay) · [Performance and hosting](#performance-and-hosting) · [Store release](#store-release) · [Video](#video) · [AI workflows](#ai-workflows)
 
 ## Workflows
 
@@ -120,8 +120,6 @@ Controls, tracks, and what players do.
 | [build-vehicle-sound](skills/gameplay/build-vehicle-sound/SKILL.md) | Give vehicles live engine, tire and wind sound without recordings |
 | [add-online-racing](skills/gameplay/add-online-racing/SKILL.md) | Add ghosts, a checked leaderboard and two-player races |
 | [web-3d-live-experience](skills/gameplay/web-3d-live-experience/SKILL.md) | Plan game feel, multiplayer, live data and sharing |
-| [scout-game-trends](skills/gameplay/scout-game-trends/SKILL.md) (draft) | Find Quest gap hypotheses and back-map to dated evergreen Roblox and other game demand signals |
-| [evaluate-xr-opportunities](skills/gameplay/evaluate-xr-opportunities/SKILL.md) (draft) | Screen and score XR opportunities with evidence and hard eligibility gates |
 
 ## Performance and hosting
 
@@ -141,16 +139,27 @@ Controls, tracks, and what players do.
 | [make-quest-trailer](skills/store-release/make-quest-trailer/SKILL.md) | Film, plan and edit a trailer, including your own recordings |
 | [pass-quest-data-use-checkup](skills/store-release/pass-quest-data-use-checkup/SKILL.md) | Get Meta's approval for in-app purchases: privacy policy, form answers and checks |
 
-## AI workflows
+## Video
+
+Shorts and films, from script to finished file. For a game trailer, see make-quest-trailer under [Store release](#store-release).
 
 | Skill | Use it to |
 | --- | --- |
+| [skate-history-shorts](skills/video/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced, narrated short, animated in code in the style you pick, with any AI assistant or none |
+| [google-flow-clips](skills/video/google-flow-clips/SKILL.md) | Make a short's images and clips in Google Flow or through the Gemini API, with prices, limits and a spending log |
+| [one-take-flight](skills/video/one-take-flight/SKILL.md) | Plan a journey through many places without a cut, and check the film for seams |
+
+## AI workflows
+
+Find, plan, build and check a project with an agent.
+
+| Skill | Use it to |
+| --- | --- |
+| [scout-game-trends](skills/ai-workflows/scout-game-trends/SKILL.md) (draft) | Find Quest gap hypotheses and back-map to dated evergreen Roblox and other game demand signals |
+| [evaluate-xr-opportunities](skills/ai-workflows/evaluate-xr-opportunities/SKILL.md) (draft) | Screen and score XR opportunities with evidence and hard eligibility gates |
 | [plan-xr-mvp](skills/ai-workflows/plan-xr-mvp/SKILL.md) | Turn research or your own idea into an approved game plan, and hand it to a build agent in a new repository |
 | [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Build an approved XR game plan into a playable MVP with little input, checked stage by stage |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
-| [skate-history-shorts](skills/ai-workflows/skate-history-shorts/SKILL.md) | Turn a skateboarding story into a sourced, narrated short, animated in code in the style you pick, with any AI assistant or none |
-| [google-flow-clips](skills/ai-workflows/google-flow-clips/SKILL.md) | Make a short's images and clips in Google Flow or through the Gemini API, with prices, limits and a spending log |
-| [one-take-flight](skills/ai-workflows/one-take-flight/SKILL.md) | Plan a journey through many places without a cut, and check the film for seams |
 
 ## Adding or moving a skill
 

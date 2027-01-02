@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import vm from 'node:vm'
 
-const skill = resolve('skills/ai-workflows/skate-history-shorts')
+const skill = resolve('skills/video/skate-history-shorts')
 const styleFiles = readdirSync(join(skill, 'film/styles')).sort()
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 function series(t) {

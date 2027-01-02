@@ -3,8 +3,8 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")" && pwd)
-skill="$root/skills/ai-workflows/skate-history-shorts"
-flow="$root/skills/ai-workflows/google-flow-clips"
+skill="$root/skills/video/skate-history-shorts"
+flow="$root/skills/video/google-flow-clips"
 stories=${SHORTS_DIR:-$root/stories}
 venv="$root/.venv"
 
