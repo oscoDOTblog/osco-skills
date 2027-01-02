@@ -20,6 +20,7 @@ The static build lands in root `dist/`. Use the hosting recipe's app-route fallb
 - Sizes are decimal bytes. The viewer expects a shared origin, metres, +Y up and +Z forward for vehicles. Other objects are scaled to fit. The web copies use Meshopt with retained triangle counts and carry no pictures, unless `images` states how many.
 - Night Heron V2 can be rebuilt with `showcases/evo-x/night-heron/make.sh`. V1 is the sample of wrap-xr-liveries. The apple, book, helmet and trees come from the example commands of their skills.
 - The catalog generator checks the public file list before Vite copies it to the build. Never publish a local review build or add unapproved files to the deployment environment. Use a clean checkout for public builds.
+- During `npm run dev` (or `./shorts ui`), a dev-only `/stories` route reads local skate-short series from `stories/` (or `SHORTS_DIR`) to preview progress, character sheets, contact sheets and rendered drafts live. `npm run build` strips this route and never bundles `stories/`.
 
 ## Add a model
 

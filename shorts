@@ -13,6 +13,7 @@ usage() {
 ./shorts setup                        install what the shorts need (once)
 ./shorts init SERIES [--style S]      start a series in stories/SERIES
 ./shorts list                         list your series
+./shorts ui                           open the local Vue progress and draft viewer
 ./shorts SERIES COMMAND [...]         run a command in that series
 
   plan     new, skater, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
@@ -86,9 +87,14 @@ case ${1:-help} in
     done
     true
     ;;
+  ui)
+    command -v npm >/dev/null || die "npm is needed to run the local viewer"
+    cd "$root"
+    SHORTS_DIR="$stories" exec npm run dev -- --open /stories
+    ;;
   init)
     [[ ${2:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "name the series with lowercase letters, digits and hyphens, e.g. my-series"
-    case $2 in setup | init | list | help) die "'$2' is a command. Choose another name" ;; esac
+    case $2 in setup | init | list | help | ui) die "'$2' is a command. Choose another name" ;; esac
     mkdir -p "$stories"
     cd "$stories"
     shift

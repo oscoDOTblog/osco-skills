@@ -18,6 +18,13 @@ const routes = [
   ['showcases', '/showcases'],
   ['compare', '/showcases/:study/compare/:a/:b'],
   ['study', '/showcases/:study/:a?'],
+  ...(import.meta.env.DEV
+    ? [
+        ['stories', '/stories'],
+        ['series', '/stories/:series'],
+        ['episode', '/stories/:series/:episode'],
+      ]
+    : []),
   ['missing', '/:pathMatch(.*)*'],
 ]
 // Night Heron used to have its own study.

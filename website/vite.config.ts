@@ -1,9 +1,14 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
+import { localStoriesPlugin } from './local-stories.mjs'
+
+const storiesDir =
+  process.env.SHORTS_DIR || fileURLToPath(new URL('../stories', import.meta.url))
+
 export default defineConfig(({ mode }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
-  plugins: [vue()],
+  plugins: [vue(), localStoriesPlugin(storiesDir)],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
