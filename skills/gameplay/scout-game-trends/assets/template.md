@@ -32,7 +32,7 @@ Separate released/early access from announced/prototype/canceled/unknown; log in
 - Direct peer titles per hypothesis (target ≥2 independent when available; explain shortfall), adjacent/faded controls and counterevidence: [ ]
 - Candidate gap hypothesis + demand fit + strongest counterargument + cheapest falsifier: [ ]
 - Mobile touch / desktop input hypotheses (separate): [preserved core decision/payoff, input/camera/UI changes, device constraints, shared state/adapter boundary, comparator evidence or unknown; no assumption of market demand]
-- Organic content hypothesis / evidence (highest ranking weight, 30/100): [natural mechanic → action → payoff; source URL/time or timestamp, ordinary-play recurrence vs curated example, short-form legibility, observed vs hypothesized; unknown if unsupported]
+- Organic content hypothesis / evidence (highest ranking weight, 30/100; comedy and surprise first): [normal action → curiosity/choice or recoverable mistake → expected vs unexpected result/reaction → recovery; primary moment lens, variation; source URL/time or timestamp, ordinary-play recurrence vs curated example, short-form legibility, observed vs hypothesized; unknown if unsupported]
 - In-band / watch (above/below-band, cooling, emerging) / unverified / exclude (reason): [ ]
 - Holds / reopened competition-only hypotheses (indefensible unmet need/advantage, strong competitor serving it, unresolved material blocker; reason, evidence and falsifier; preserve owner rejections): [ ]
 - Carry forward previous candidates with descriptions and original dated metrics; do not silently overwrite observations: [ ]
