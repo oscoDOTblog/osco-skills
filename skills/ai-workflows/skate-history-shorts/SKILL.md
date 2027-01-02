@@ -61,7 +61,7 @@ Settle the narrator once too. `voice_model` in `series.json` holds the built-in 
 it. Leave it alone between episodes. For another series, copy the same values across. If the user narrates, have them record every episode.
 
 ```json
-"voice_model": {"name": "am_michael", "speed": 0.97, "pause": 0.4, "shot_pause": 0.8}
+"voice_model": {"name": "af_heart", "speed": 0.97, "pause": 0.4, "shot_pause": 0.8}
 ```
 
 Settle the host with the user before the first real episode. Dewey the pelican in `cast.js` is an
