@@ -71,6 +71,7 @@ If a candidate qualifies or the owner explicitly requests a research experiment,
 The brief holds:
 
 - the core loop, up to five must-haves, what to cut first, and limits
+- the slowest headset it has to run on, Quest 2 by default
 - what the headset test has to show
 - comedy and surprise hypotheses: intended task, player choice, expected versus actual consequence, and recovery
 - the target of the manual clip test: 3 distinct clips in 10 minutes of play

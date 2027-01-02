@@ -12,10 +12,12 @@ Record the build, features, actual data use and permissions. Identify unanswered
 
 Run through the requirements on the signed, installed build. Do a first pass much earlier, when you decide to publish the game, because pausing, the offline notice and the loading sign need code.
 
+Decide which headsets the listing names. New games for Quest 2 have to be submitted by December 2027.
+
 **Check**
 
 - The list was compared with Meta's current page.
-- Everything that needs the installed app was tried on a headset, with the device and build in the proof.
+- Everything that needs the installed app was tried on every headset the listing names, with the device and build in the proof.
 - Required points that are still open are named.
 
 ## Capture the build

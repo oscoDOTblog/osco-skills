@@ -50,6 +50,8 @@ function scan(dist) {
   const offline = [...files('public'), ...files(dist)].filter(p => /offline|(^|\/)sw\.js$|service-?worker/i.test(p)), hears = where(/navigator\.onLine|['"]offline['"]/);
   tell('Functional.7', offline.length || hears.length ? `Offline handling: ${list([...new Set([...offline, ...hears])])}. An immersive app never shows a flat page, so the notice has to start its own VR session` : 'No service worker, offline page or "offline" listener. A hosted game shows nothing without internet. See IWSDK\'s iwsdk-offline skill');
   if (hands !== undefined) tell('Security.2', hands ? 'Hand tracking is on. Declare hands as an input and test a full session with them' : 'Hand tracking is off in the game. Make sure the APK doesn\'t ask for it, because packaging tools can add the permission by themselves');
+  const rate = where(/updateTargetFrameRate/);
+  tell('Performance.1', rate.length ? `Asks for a frame rate in ${list(rate)}. Check that it is 72` : 'Nothing in src asks for a frame rate. The browser on Quest 2 then runs at 90, which is harder to hold than 72 (updateTargetFrameRate)');
   const brands = where(/\b(PlayStation|PSVR|PS VR|HTC|Vive|SteamVR|Valve Index|Pico)\b/i);
   if (brands.length) tell('Functional.6', `Other headset brands are named in ${list(brands)}. Fine in code, not on screen`);
   const trigger = code.filter(f => f.text.split('\n').some(l => /grab/i.test(l) && /trigger/i.test(l) && /(getButton|Pressed|Down|select|pointer)/.test(l))).map(f => f.path);

@@ -99,5 +99,14 @@ export function grab(name, side = 'right') {
   moveTo(position, side);
   squeeze(1, side);
 }
+/**
+ * Counts what the headset has to draw right now, for both eyes. Call it at the busiest moment. The limits are for Quest 2.
+ * A real headset can draw both eyes in one go, so this is the cautious number. It doesn't show the frame rate.
+ */
+export function weight(calls = 200, triangles = 750000) {
+  if (!call('xr', 'status').sessionActive) throw Error('weight() needs XR. Call enter() first');
+  const seen = call('scene', 'render-stats');
+  check(`weight: ${seen.calls} draw calls, ${seen.triangles} triangles`, seen.calls <= calls && seen.triangles <= triangles, { limit: { calls, triangles } });
+}
 /** A picture of what the player sees. Returns its path. */
 export const picture = () => cli('browser', 'screenshot').screenshotPath;

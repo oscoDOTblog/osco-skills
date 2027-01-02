@@ -12,7 +12,7 @@ const HELP = `node rounds.mjs <command>
   red <id> <smoke>             run scripts/smoke-<smoke>.mjs before the change. It has to fail
   prove <id> [picture]         run it again after the change. Without a smoke, give a picture from the game
   health                       run all health checks on the committed version
-  fps <number> "<where>"       frame rate read on a headset
+  fps <number> "<where>"       frame rate read on a headset. Name the headset, because only the slowest one counts as proof
   finish                       write playtest/round-<n>.md, the checklist for the headset
   answer <id> yes|no ["<words>"]  what the player said about it
   next                         where things stand and what to do now (start here after a break)
@@ -94,22 +94,29 @@ const dirty = () => git('status', '--porcelain', '--', '.', `:!${DIR}`);
 const changedSince = commit => git('diff', '--name-only', commit, 'HEAD', '--', '.', `:!${DIR}`);
 /** Changes that nobody has confirmed on a headset, oldest first. */
 const unconfirmed = ({ main, n }) => main.filter(i => state(i, n) === 'waiting for the headset').sort((a, b) => a.log.pickedIn - b.log.pickedIn);
-function fpsNote({ log, settings, n }) {
-  const last = log.fps.at(-1);
-  if (!last) return 'The frame rate has never been read on a headset';
-  const age = n - last.round;
-  return last.fps < settings.fps.target ? `${last.fps} fps on the headset in round ${last.round}, target ${settings.fps.target}. This comes before new features`
-    : age >= settings.fps.everyRounds ? `The last headset reading is ${age} rounds old (${last.fps} fps)` : null;
+/** The last reading on the slowest headset the game is for. Without "headset" in the settings, any headset counts. */
+const reading = ({ log, settings: { fps: { headset } } }) => log.fps.findLast(f => !headset || new RegExp(`\\b${headset.replace(/\s+/g, '\\s*')}\\b`, 'i').test(f.where));
+function fpsNote(all) {
+  const { log, settings, n } = all, { target, headset = 'headset', everyRounds } = settings.fps, last = log.fps.at(-1), counts = reading(all);
+  const slow = [counts, last].find(f => f?.fps < target);
+  if (slow) return `${slow.fps} fps in round ${slow.round} (${slow.where}), target ${target}. This comes before new features`;
+  if (!counts) return `The frame rate has never been read on a ${headset}${last ? `. ${last.fps} fps elsewhere (${last.where}) doesn't show how it runs there` : ''}`;
+  const age = n - counts.round;
+  return age >= everyRounds ? `The last ${headset} reading is ${age} rounds old (${counts.fps} fps)` : null;
 }
+/** The heaviest moment that a smoke weighed with weight() from xr.mjs. */
+const heaviest = output => [...output.matchAll(/weight: (\d+) draw calls, (\d+) triangles/g)].map(m => ({ calls: +m[1], triangles: +m[2] })).sort((a, b) => b.calls - a.calls)[0];
+const heavy = w => `${w.calls} draw calls and ${w.triangles} triangles`;
 
 const commands = {
   init() {
     if (existsSync(SETTINGS)) stop(2, SETTINGS + ' already exists');
     mkdirSync(DIR, { recursive: true });
     copyFileSync(new URL('../assets/settings.json', import.meta.url), SETTINGS);
-    if (existsSync('mvp/brief.json')) { // Keep the smoke command that worked while the game was built.
-      const settings = json(SETTINGS);
-      settings.smoke = json('mvp/brief.json').smoke ?? settings.smoke;
+    if (existsSync('mvp/brief.json')) { // Keep the smoke command that worked while the game was built, and the headset it was planned for.
+      const settings = json(SETTINGS), brief = json('mvp/brief.json');
+      settings.smoke = brief.smoke ?? settings.smoke;
+      settings.fps.headset = brief.player?.slowest ?? settings.fps.headset;
       writeFileSync(SETTINGS, JSON.stringify(settings, null, 2) + '\n');
     }
     writeFileSync(ITEMS, '[]\n');
@@ -182,27 +189,29 @@ const commands = {
     const all = load(), { log, settings } = all;
     const open = dirty();
     if (open) stop(2, 'Commit first, so the result belongs to a version:\n' + open);
-    const list = settings.health.flatMap(c => c === 'smoke:*' ? smokes().map(s => 'smoke:' + s) : [c]), results = {};
+    const list = settings.health.flatMap(c => c === 'smoke:*' ? smokes().map(s => 'smoke:' + s) : [c]), results = {}, weights = [];
     for (const check of list) {
       const r = run(check, settings);
       results[check] = r.code;
+      if (check.startsWith('smoke:')) weights.push(r.output);
       console.log(`${r.code === 0 ? 'ok   ' : r.code === 1 ? 'FAIL ' : 'BROKE'} ${check}${r.code ? '\n' + r.output.slice(-1500) : ''}`);
     }
     // A check that quietly disappears is how tests and game drift apart.
     const before = log.rounds.findLast(r => r.checks)?.checks ?? [], gone = before.filter(c => !(c in results));
-    const failed = list.filter(c => results[c]);
+    const failed = list.filter(c => results[c]), weight = heaviest(weights.join('\n')), earlier = log.rounds.findLast(r => r.weight)?.weight;
     log.lastHealth = { commit: git('rev-parse', '--short', 'HEAD'), at: now(), failed, gone };
-    if (!failed.length) log.health = { commit: log.lastHealth.commit, at: now(), passed: results, gone };
+    if (!failed.length) log.health = { commit: log.lastHealth.commit, at: now(), passed: results, gone, weight };
     save(log);
     if (gone.length) console.log(`\nNo longer checked since the last round: ${gone.join(', ')}. Tell the user why`);
+    console.log('\n' + (weight ? `Heaviest moment: ${heavy(weight)}${earlier ? `. Last round: ${heavy(earlier)}` : ''}` : 'No smoke weighs the scene, so nobody notices when it gets heavier. Call weight() from xr.mjs at the busiest moment of one'));
     const fps = fpsNote(all);
-    if (fps) console.log(`\n${fps}`);
+    if (fps) console.log(fps);
     if (failed.length) stop(1, `\n${failed.length} of ${list.length} failed. If the game changed on purpose, update the smoke. Otherwise fix the game`);
     stop(0, `\nAll ${list.length} checks pass at ${log.health.commit}`);
   },
   fps(value, ...where) {
     const all = load(), fps = Number(value);
-    if (!(fps > 0) || !where.length) stop(2, 'Usage: fps <number> "<where it was read, such as busiest moment, Quest 3, production build>"');
+    if (!(fps > 0) || !where.length) stop(2, 'Usage: fps <number> "<where it was read, such as busiest moment, Quest 2, production build>"');
     all.log.fps.push({ fps, where: where.join(' '), round: all.n, commit: git('rev-parse', '--short', 'HEAD'), at: now() });
     save(all.log);
     stop(0, fpsNote(all) ?? `${fps} fps, target ${all.settings.fps.target}`);
@@ -220,13 +229,14 @@ const commands = {
       '## Try this on the headset', '', 'Play normally first, for about five minutes. Then go through the list.', '',
       '| Question | Item | Yes or no, and your words |', '| --- | --- | --- |', ...mine.map(row), ...older.map(row),
       ...liked.map(i => `| You liked this before: "${i.quote.trim().replaceAll('|', '/')}" Is it still as good? | | |`),
-      ...(fps ? [`| What is the frame rate in the busiest moment? Target ${settings.fps.target}. | | |`] : []), '| What else did you notice? | | |', '',
+      ...(fps ? [`| What is the frame rate in the busiest moment${settings.fps.headset ? `, on a ${settings.fps.headset}` : ''}? Target ${settings.fps.target}. | | |`] : []), '| What else did you notice? | | |', '',
       '## What changed', '', ...mine.map(i => `- **${i.id}** (${i.kind}): ${i.do.replace(/[.\s]*$/, '.')} Shown by ${i.log.proof.smoke ? `smoke-${i.log.proof.smoke}` : i.log.proof.picture}.`), '',
       '## Not in this round', '', ...(main.filter(i => ['undecided', 'later', 'decided: no'].includes(state(i, n))).map(i => `- **${i.id}** ${state(i, n)}${i.log.decision ? `. ${i.log.decision.why}` : ''}`)), '',
       '## Health', '', `- ${Object.keys(log.health.passed).length} checks passed, ${Object.keys(log.health.passed).filter(c => c.startsWith('smoke:')).length} of them played in the emulator`,
-      ...(log.health.gone.length ? [`- No longer checked: ${log.health.gone.join(', ')}`] : []), `- ${fps ?? `${log.fps.at(-1).fps} fps on a headset in round ${log.fps.at(-1).round} (${log.fps.at(-1).where})`}`, ''].join('\n'));
+      ...(log.health.gone.length ? [`- No longer checked: ${log.health.gone.join(', ')}`] : []), ...(log.health.weight ? [`- Heaviest moment: ${heavy(log.health.weight)}`] : []), `- ${fps ?? `${reading(all).fps} fps in round ${reading(all).round} (${reading(all).where})`}`, ''].join('\n'));
     round.finished = now();
     round.checks = Object.keys(log.health.passed);
+    round.weight = log.health.weight;
     save(log);
     stop(0, `${DIR}/round-${n}.md is the checklist. READY FOR THE HEADSET`);
   },

@@ -30,7 +30,7 @@ Add the must-haves one at a time. Each gets a smoke that fails before the featur
 
 ## Give it one look
 
-Dress the working game with the starter's scene kits, props and sounds. Model only what the pitch needs, within one style. Compare pictures of the start, the action and the end with the brief, because passing smokes say nothing about the look.
+Dress the working game with the starter's scene kits, props and sounds. Model only what the pitch needs, within one style and within what a Quest 2 can draw. Compare pictures of the start, the action and the end with the brief, because passing smokes say nothing about the look.
 
 **Check** — The pictures match the brief, the first thing to use is visible and in reach, and all smokes still pass.
 
@@ -85,6 +85,7 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 | One agent, not the agent kit's Conductor | The Conductor schedules a feature batch that already exists, and its evidence needs a person to sign it off. It fits once the MVP exists and has independent features. |
 | The plan can't change quietly | An agent working alone could otherwise reach the finish by lowering the bar. |
 | Test builds on Vercel, kept games on AWS | A test site needs no bucket, certificate or DNS record, so a new idea costs you no setup. |
+| Quest 2 as the slowest headset | A game that holds its frame rate there has room to spare on Quest 3. Slimming one down afterwards costs far more. Meta takes new Quest 2 games until December 2027. |
 | Cuts agreed in advance | Something playable at the end is worth more than a missing feature that was never questioned. |
 
 ## After the headset test

@@ -45,7 +45,7 @@
       "acceptance": [
         "Typecheck, all emulator tests, the production build and the download size pass on the same version.",
         "No test disappeared without a reason.",
-        "The frame rate was read on a headset within the last rounds, or the checklist asks for it."
+        "The frame rate was read on the slowest headset the game is for, usually Quest 2, within the last rounds. Otherwise the checklist asks for it."
       ]
     },
     {
