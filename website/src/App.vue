@@ -22,6 +22,8 @@ import Prose from './Prose.vue'
 import Cases from './Cases.vue'
 import { studies, branchOf } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
+const isDev = import.meta.env.DEV
+const Stories = isDev ? defineAsyncComponent(() => import('./Stories.vue')) : null
 const route = useRoute()
 const repo = 'https://github.com/oscoDOTblog/osco-skills'
 const refName = import.meta.env.VITE_SOURCE_REF || 'main'
@@ -121,6 +123,13 @@ watch(
           showcases: 'Showcase',
           study: study.value?.title,
           compare: study.value && 'Compare ' + study.value.title,
+          ...(isDev
+            ? {
+                stories: 'Local Stories',
+                series: String(route.params.series || 'Local Stories'),
+                episode: String(route.params.episode || 'Episode'),
+              }
+            : {}),
         } as Record<string, string | undefined>
       )[String(route.name)]
     document.title = name ? name + ' · OSCO Skills' : 'OSCO Skills'
@@ -149,6 +158,12 @@ watch(
         >
         <RouterLink to="/showcases" :class="{ active: route.path.startsWith('/showcases') }"
           >Showcase</RouterLink
+        >
+        <RouterLink
+          v-if="isDev"
+          to="/stories"
+          :class="{ active: route.path.startsWith('/stories') }"
+          >Stories</RouterLink
         >
       </nav>
       <div class="utils">
@@ -302,6 +317,10 @@ watch(
       <Cases />
     </section>
     <Study v-else-if="route.name === 'study' || route.name === 'compare'" :key="String(route.params.study)" />
+    <component
+      :is="Stories"
+      v-else-if="isDev && Stories && (route.name === 'stories' || route.name === 'series' || route.name === 'episode')"
+    />
     <section v-else>
       <h1>Page not found</h1>
       <RouterLink class="btn" to="/">Back to overview</RouterLink>
