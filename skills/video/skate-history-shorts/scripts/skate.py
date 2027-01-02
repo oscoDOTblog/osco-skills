@@ -4,8 +4,9 @@
   init DIR [--style S]          start a series folder and set its animation style
   bible                         write bible.md from series.json
   providers                     show who does what, from providers.json
-  new SLUG --format F --title T [--style S]
-                                start an episode, in the series style unless you name another
+  new SLUG --format F --title T [--style S] [--skater ID ...] [--date YYYY-MM-DD]
+                                start an episode in episodes/DATE-SLUG-NUMBER, in the series style unless you name another
+  skater ID --name N --era E    add a real skater to the series, to be drawn from their own sheet in cast.js
   example                       add the finished pool-skating episode to look at
   check EP                      validate script, claims, visuals and pacing
   build EP [--audio F | --seconds N]
@@ -17,7 +18,7 @@
   approve EP N TAKE             choose the take that goes into the film
   status                        list episodes and write episodes.csv
 
-Run from the series folder. EP is an episode number (001) or folder name.
+Run from the series folder. EP is an episode number (001) or folder name, such as 2027-01-01-the-900-001.
 film.py records the voice and makes the film.
 """
 import argparse
@@ -117,13 +118,32 @@ def series():
     return load("series.json")
 
 
+DATED = re.compile(r"(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)-(\d{3,})")
+NUMBERED = re.compile(r"(\d{3,})-([a-z0-9-]+)")
+SKATER_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def episode_number(name):
+    """Episodes are named date, topic, number: 2027-01-01-the-900-003. Older ones start with the number: 003-the-900."""
+    if m := DATED.fullmatch(name):
+        return int(m[3])
+    if m := NUMBERED.fullmatch(name):
+        return int(m[1])
+    return None
+
+
+def episode_order(path):
+    n = episode_number(path.name)
+    return (n is None, n or 0, path.name)
+
+
 def episode_dirs():
     root = Path("episodes")
-    return sorted(p for p in root.iterdir() if (p / "episode.json").exists()) if root.exists() else []
+    return sorted((p for p in root.iterdir() if (p / "episode.json").exists()), key=episode_order) if root.exists() else []
 
 
 def find_episode(key):
-    hits = [d for d in episode_dirs() if d.name == key or d.name.split("-")[0] == key.zfill(3)]
+    hits = [d for d in episode_dirs() if d.name == key or (key.isdigit() and episode_number(d.name) == int(key))]
     if len(hits) != 1:
         die(f"{'no' if not hits else 'more than one'} episode matches '{key}'")
     return hits[0]
@@ -374,16 +394,40 @@ def check(ser, ep, folder):
         if cid not in used and c.get("status") != "cut":
             W(f"claim {cid} is not used by any shot")
 
-    # Real people can be named in the narration, but are never drawn.
+    # Real skaters are drawn from their own approved sheet, in place of the host. Anyone else real is named, never drawn.
+    roster, drawn = ser.get("skaters", {}), set()
+    for sid in ep.get("skaters", []):
+        sk = roster.get(sid)
+        if not sk:
+            E(f"skater '{sid}' is not in series.json. Add them with: skate.py skater {sid} --name NAME --era ERA")
+            continue
+        name = str(sk.get("name", "")).strip()
+        if not name:
+            E(f"skater '{sid}': name is empty in series.json")
+            continue
+        drawn.add(name)
+        if name not in ep.get("real_people", []):
+            E(f"skater '{sid}': add '{name}' to real_people")
+        if not str(sk.get("description", "")).strip():
+            E(f"skater '{sid}': describe how they are drawn in series.json, from their look in that era")
+        if not any(x.get("url") for x in sk.get("sources", [])):
+            W(f"skater '{sid}': no source for their look. Link the photos or footage the sheet is based on")
+    host = str(ser.get("host", {}).get("name", ""))
     visuals = [(f"shot {s.get('n')}", " ".join(str(s.get(k, "")) for k in ("camera", "action", "setting"))) for s in shots]
+    if drawn and host and any(re.search(rf"\b{re.escape(host)}\b", text) for _, text in visuals):
+        W(f"this story is about real skaters, so their sheets replace the host. {host} appears in a shot")
     visuals += [(f"ingredient '{i.get('id')}'", str(i.get("image_prompt", ""))) for i in ep.get("ingredients", [])]
     for person in ep.get("real_people", []):
         surname = person.split()[-1] if person.split() else ""
         for where, text in visuals:
+            if person in drawn and where.startswith("shot"):
+                continue
             # Surname is case-sensitive, so that "Way" does not match "a long way".
             if person and (re.search(rf"\b{re.escape(person)}\b", text, re.I)
                            or re.search(rf"\b{re.escape(surname)}\b", text)):
-                E(f"{where}: the picture description contains the real name '{person}'")
+                E(f"{where}: the picture description contains the real name '{person}'. "
+                  + ("Generated art never shows real people. Draw them in scenes.js" if person in drawn else
+                     "Give them a skater sheet and list it under skaters, or keep them out of the picture"))
 
     hook = len(words(first_sentence(shots[0].get("narration", "")))) / wps
     if hook > HOOK_SECONDS:
@@ -393,7 +437,7 @@ def check(ser, ep, folder):
     if not lo <= total <= hi:
         W(f"runtime is about {total:.0f}s; the series aims for {lo}-{hi}s")
 
-    earlier = [load(d / "episode.json") for d in episode_dirs() if d.name < folder.name]
+    earlier = [load(d / "episode.json") for d in episode_dirs() if episode_order(d) < episode_order(folder)]
     if earlier:
         prev = earlier[-1]
         if prev.get("format") == ep.get("format"):
@@ -525,6 +569,8 @@ def cmd_init(a):
 def cmd_bible(a):
     s = series()
     h = s["host"]
+    skaters = "".join(f"- **{k}:** {v.get('name')}, {v.get('era')}. {v.get('description') or 'Not described yet'}. "
+                      f"{'Approved' if v.get('approved') else 'Not approved yet'}\n" for k, v in s.get("skaters", {}).items()) or "None yet.\n"
     Path("bible.md").write_text(f"""# {s['name']}: series bible
 
 **Style:** {style_of(s, {})}
@@ -533,11 +579,16 @@ def cmd_bible(a):
 **Host:** {h['name']}, {h['description']}
 **Narrator:** {s['voice']}
 **Length:** {s['runtime_seconds'][0]}-{s['runtime_seconds'][1]} seconds, {s['shots_per_episode'][0]}-{s['shots_per_episode'][1]} shots, 9:16
+**Episodes:** episodes/DATE-TOPIC-NUMBER, such as episodes/2027-01-01-the-900-003
 
+## Real skaters
+{skaters}
 ## Rules
-- The host is always drawn by the same code in cast.js, whatever the style.
+- The host and every real skater are always drawn by the same code in cast.js, whatever the style.
+- A story about real skaters shows them, drawn from their approved sheets, instead of the host.
+- Real skaters are stylized, never realistic, never given invented words, and never made with generated art.
 - Reuse approved, numbered references. Save a changed one under a new number and approve it again.
-- Real people can be named, but are never drawn. No logos or borrowed characters.
+- Other real people can be named, but are never drawn. No logos or borrowed characters.
 - Every fact in the narration has a source. When sources conflict, say so or word around it.
 - Do not use the same story structure twice in a row.
 - Label historical scenes as illustrated reconstructions.
@@ -545,11 +596,16 @@ def cmd_bible(a):
     print("wrote bible.md")
 
 
-def next_folder(slug):
+def next_folder(slug, date=None):
+    """episodes/DATE-TOPIC-NUMBER: the day it was started, its short name, and the next number in the series."""
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
         die("use lowercase letters, digits and hyphens for the short name, e.g. dry-pools")
-    nums = [int(d.name.split("-")[0]) for d in episode_dirs() if d.name.split("-")[0].isdigit()]
-    folder = Path("episodes") / f"{max(nums, default=0) + 1:03}-{slug}"
+    try:
+        date = datetime.strptime(date, "%Y-%m-%d").date() if date else datetime.now().date()
+    except ValueError:
+        die("give the date as YYYY-MM-DD, e.g. 2027-01-01")
+    nums = [n for d in episode_dirs() if (n := episode_number(d.name)) is not None]
+    folder = Path("episodes") / f"{date.isoformat()}-{slug}-{max(nums, default=0) + 1:03}"
     (folder / "media").mkdir(parents=True)
     return folder
 
@@ -562,18 +618,41 @@ SCENES = """// One scene per shot. See references/animation-guide.md in the skil
 
 
 def cmd_new(a):
-    series()
+    roster = series().get("skaters", {})
     known_style(a.style)
-    folder = next_folder(a.slug)
+    skaters = list(dict.fromkeys(a.skater))
+    for sid in skaters:
+        if sid not in roster:
+            die(f"no skater '{sid}' in series.json. Add them first: skate.py skater {sid} --name NAME --era ERA")
+    folder = next_folder(a.slug, a.date)
     save(folder / "episode.json", {
         "id": folder.name, "title": a.title, "format": a.format, "hook_pattern": "", "status": "research",
-        "script_approved": False, "style": a.style, "batch_id": "", "real_people": [], "show_as": {},
+        "script_approved": False, "style": a.style, "batch_id": "",
+        "real_people": list(dict.fromkeys(roster[s]["name"] for s in skaters)), "skaters": skaters, "show_as": {},
         "claims": [{"id": "c1", "text": "", "status": "", "note": "", "sources": [{"title": "", "url": ""}]}],
         "ingredients": [],
         "shots": [{"n": 1, "route": "motion-2d", "narration": "", "claims": [], "camera": "", "action": "",
                    "setting": "", "sound": "", "scene": {"template": "title", "title": a.title[:72]}}]})
     (folder / "scenes.js").write_text(SCENES, encoding="utf-8")
     print(f"created {folder}/episode.json and scenes.js")
+    waiting = [s for s in skaters if not roster[s].get("approved")]
+    if waiting:
+        print(f"draw and approve these skater sheets before the scenes: {', '.join(waiting)}. See references/real-skaters.md")
+
+
+def cmd_skater(a):
+    """A real skater in this series, drawn from their own sheet instead of the host."""
+    ser = series()
+    if not SKATER_ID.fullmatch(a.id):
+        die("name the skater with lowercase letters, digits and hyphens, with the era, e.g. tony-hawk-1999")
+    roster = ser.setdefault("skaters", {})
+    if a.id in roster:
+        die(f"skater '{a.id}' is already in series.json. Edit it there")
+    roster[a.id] = {"name": a.name, "era": a.era, "description": "", "stance": "", "sources": [{"title": "", "url": ""}],
+                    "approved": False}
+    save("series.json", ser)
+    print(f"added {a.id} to series.json. Describe their look in that era with sources, draw them in cast.js with "
+          f"SHEETS['{a.id}'], run film.py sheet, and show reference/{a.id}.png to the user. See references/real-skaters.md")
 
 
 def cmd_example(a):
@@ -583,7 +662,7 @@ def cmd_example(a):
         shutil.copy(SKILL / "assets/example" / name, folder / name)
     ep = load(folder / "episode.json")
     save(folder / "episode.json", {**ep, "id": folder.name})
-    print(f"created {folder}. Try: film.py frames {folder.name[:3]}")
+    print(f"created {folder}. Try: film.py frames {episode_number(folder.name):03}")
 
 
 def cmd_check(a):
@@ -635,6 +714,9 @@ def blockers(ser, ep, folder, only=None):
     """What still needs the user's approval before production work."""
     out = [] if ser.get("approved") else ["the series look (approved in series.json)"]
     out += [] if ep.get("script_approved") else ["the script (script_approved in episode.json)"]
+    for sid in ep.get("skaters", []):
+        if not ser.get("skaters", {}).get(sid, {}).get("approved") or not Path(f"reference/{sid}.png").is_file():
+            out.append(f"skater sheet '{sid}' (run film.py sheet, then approved in series.json)")
     ings = ingredient_map(ep)
     for i in dict.fromkeys(i for s in ep["shots"] if only in (None, s["n"]) for i in s.get("ingredients", [])):
         if not ings[i].get("approved") or not ingredient_path(folder, ings[i]).is_file():
@@ -769,7 +851,7 @@ def cmd_status(a):
         w.writeheader()
         w.writerows(rows)
     for r in rows:
-        print(f"{r['episode']:<24} {r['format']:<19} {r['status']:<10} script approved: {r['script_approved']:<4} "
+        print(f"{r['episode']:<36} {r['format']:<19} {r['status']:<10} script approved: {r['script_approved']:<4} "
               f"~{r['seconds']}s  rendered: {r['rendered'] or 'none'}")
     print("wrote episodes.csv")
 
@@ -790,7 +872,10 @@ def main():
     add("init", cmd_init, (["dir"], {}), style)
     add("bible", cmd_bible)
     add("new", cmd_new, (["slug"], {}), (["--format"], {"required": True, "choices": FORMATS}),
-        (["--title"], {"required": True}), style)
+        (["--title"], {"required": True}), style,
+        (["--skater"], {"action": "append", "default": [], "help": "a real skater drawn in this episode, from series.json"}),
+        (["--date"], {"help": "the date in the folder name, YYYY-MM-DD. Defaults to today"}))
+    add("skater", cmd_skater, (["id"], {}), (["--name"], {"required": True}), (["--era"], {"required": True}))
     add("example", cmd_example)
     add("check", cmd_check, ep)
     q = add("build", cmd_build, ep).add_mutually_exclusive_group()

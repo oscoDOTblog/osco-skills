@@ -13,7 +13,9 @@ its steps, with these differences:
 - Run `./shorts list` first. Continue an existing series if the request fits it. If a command says that something is missing, run `./shorts setup`.
 - Keep everything you make in `stories/<series>/`. Git ignores that folder. Never commit it, force-add it or run `git clean -x`, because there is no
   other copy.
-- Do not change the skill's own files to make one episode. Hosts, styles and scenes belong in the series.
+- Do not change the skill's own files to make one episode. Hosts, real-skater sheets, styles and scenes belong in the series.
+- Episode folders are named date, topic, number, such as `episodes/2027-01-01-the-900-005`. `new` does this. Commands still take just the number.
+- When a story is about real skaters, draw each from their own approved sheet instead of the host, as `references/real-skaters.md` in the skill says.
 - `voice` and `render` can take several minutes. Give those commands a timeout of 30 minutes (`1800000` ms), or run them in the background.
 - Look at the picture files that `frames` and `sheet` write. If you cannot see images, say so and have the user check them.
 - Draw every shot in code unless the user asks for Google Flow. Never add `--spend` before they agree to the price.

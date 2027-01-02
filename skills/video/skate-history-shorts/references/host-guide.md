@@ -9,7 +9,7 @@ The host is drawn by code in the series' `cast.js`, so they look the same in eve
 3. List back the traits you will keep, in words, and put them in `host.description` in `series.json`.
 4. Draw the sheet: standing, doing what this episode needs, riding, and four expressions. Show it, change it, and ask again.
 
-Never base a host on a real person without their permission.
+Never base a host on a real person without their permission. Real skaters in a story get their own sheets instead: see `real-skaters.md`.
 
 ## Draw someone who can be posed
 Put the origin on the ground between the feet, and let each scene say where the hands and feet go. The elbows and knees follow:
@@ -31,4 +31,5 @@ shape(ribbon(spline([shoulder,elbow,hand],8,false),u=>lerp(70,50,u)),SLEEVE,{see
 - Turn the head a little to the side, toward the action. Leave the eye nearer the viewer uncovered.
 - Move something small in every shot: a blink, a breath, a tilt.
 
-Real people in the story appear only as a hand and sleeve, a shadow or an object. Never the host, and never a face.
+The real skaters a story is about are drawn from their own approved sheets, the same way, and the host stays out of that episode
+(`real-skaters.md`). Other real people appear only as a hand and sleeve, a shadow or an object. Never the host, and never a face.

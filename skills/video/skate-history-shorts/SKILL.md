@@ -1,6 +1,6 @@
 ---
 name: skate-history-shorts
-description: Takes a skateboarding history topic to a finished 40-60 second vertical short, or a short series of them, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, a zine or skate magazine look, or a new one), wants their own character as host, re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", "make it a three-part series", or the same pipeline for surf, snowboard, BMX or arcade history.
+description: Takes a skateboarding history topic to a finished 40-60 second vertical short, or a short series of them, with a sourced script, narration, animation drawn in code, captions and sound. Works with any AI assistant or none, and renders on the user's computer. Use whenever the user wants a skate history short, episode, script or shot list, wants one in a certain animation style (paper cutout, clay, chalkboard, a zine or skate magazine look, or a new one), wants their own character as host, a story about real skaters drawn from their own character sheets, re-render or fix a shot, or add a voiceover, including "do the next episode", "make one about the 900", "show it in clay", "make it a three-part series", or the same pipeline for surf, snowboard, BMX or arcade history.
 ---
 
 # Skate history shorts
@@ -70,6 +70,9 @@ example: change him, or replace him with their own character. `references/host-g
 to ask when they send a picture. Show them the `film.py sheet` result. Set `approved: true` in `series.json` only
 once they agree. `skate.py bible` writes the result to `bible.md`.
 
+The host leads stories about inventions, places, businesses and myths. A story about real skaters shows those skaters instead, each drawn from their
+own sheet. See Step 1.
+
 ## Steps 1 to 7: Make an episode
 
 Work through the steps in order. Stop for the user at the two marked points: a wrong fact or a weak
@@ -84,6 +87,18 @@ style. YouTube judges repetition by story.
 ```bash
 python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "He landed it after the clock ran out"
 ```
+
+This makes `episodes/2027-01-01-the-900-005`: the date it was started, the topic, then the next number in the series. Commands take the
+number (`005`) or the whole folder name. `--date 2027-01-03` sets another date. Older episodes named `004-the-1965-crash` still work.
+
+**If the story is about real skaters, they replace the host.** Give each one a sheet before Step 5, and add `--skater ID` to `new`:
+
+```bash
+python3 SKILL/scripts/skate.py skater tony-hawk-1999 --name "Tony Hawk" --era "1999 X Games"
+```
+
+`references/real-skaters.md` says what to base the look on, what to leave out and how to draw the sheet. Show the user `reference/<id>.png` and set
+`approved: true` under `skaters` in `series.json` only once they agree. Reuse approved sheets in later episodes.
 
 The episode uses the series style. If the user wants this one to look different, add `--style clay` to that command now. To make a
 style of their own, read `references/styles.md` first.
@@ -146,7 +161,8 @@ the video more clearly theirs. If `providers.json` gives narration to a person o
 Use a voice only with its owner's permission. Say that you cannot hear the result, and ask them to listen.
 
 ### 5. Draw the scenes
-Read `references/animation-guide.md`, then write `scenes.js`. `assets/example/scenes.js` is a complete episode.
+Read `references/animation-guide.md`, then write `scenes.js`. In a real-skater episode, pose the skaters from their sheets where the host
+would go, and keep the host out. `assets/example/scenes.js` is a complete episode.
 Each shot comes from the first of these that exists: its approved take, its scene, its template, or a card with its brief.
 So there is something to watch from the start.
 
@@ -193,9 +209,10 @@ only after the user has published it.
 
 ## Rules that protect the channel
 
-- **No real likenesses.** Name real people in the narration if the sources support it, and list them in
-  `real_people`. Never draw them or put invented words in their mouths. Show the story through the host,
-  objects, hands and silhouettes.
+- **Real skaters only from an approved sheet.** Name real people in the narration if the sources support it, and list them in
+  `real_people`. The skaters a story is about are drawn from their own sheet, stylized and never realistic, with no logos and no
+  invented words (`references/real-skaters.md`). Never generate them with Flow or another model. Every other real person is
+  shown only through objects, hands and silhouettes.
 - **No logos or borrowed characters.** Draw a generic object.
 - **Label reconstructions.** Put "Illustrated reconstruction" on scenes that show a historical moment.
 - **Be careful with living people's worst moments.** Addiction, crime and family trouble get views, but

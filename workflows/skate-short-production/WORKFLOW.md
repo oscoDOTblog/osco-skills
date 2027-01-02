@@ -6,9 +6,9 @@ There is one workflow, wherever you run it. In a web app, the assistant's own cl
 
 ## Set the look
 
-Pick one animation style first, because everything after follows it. Then settle the narrator and one recurring host, who is original or the user's own character. Choose who handles research, writing, voice, art and review in `providers.json`, or keep the neutral defaults. Save the result as the series bible.
+Pick one animation style first, because everything after follows it. Then settle the narrator and one recurring host, who is original or the user's own character. Stories about real skaters draw each skater from their own approved sheet instead of the host. Choose who handles research, writing, voice, art and review in `providers.json`, or keep the neutral defaults. Save the result as the series bible.
 
-**Check** — The style and host are approved, each role has someone or something assigned, the user has the rights to the host, and nothing shows a real person, logo or borrowed character.
+**Check** — The style and host are approved, each role has someone or something assigned, the user has the rights to the host, and nothing shows a logo, a borrowed character or an unapproved real person.
 
 ## Pick a story and check the facts
 
@@ -18,17 +18,17 @@ Choose one story, not the whole history of skateboarding. The skill lists ten re
 
 ## Write the script and shot list
 
-Write six to eight shots in a different story format from the last episode. If the script feels crowded, split it into parts that each work alone. Choose 2D motion, a still, a diagram, controlled 3D or a licensed photo for each.
+Start the episode in `episodes/DATE-TOPIC-NUMBER` and write six to eight shots in a different story format from the last episode. If the story is about real skaters, register each skater in the series so their sheet replaces the host. If the script feels crowded, split it into parts that each work alone. Choose 2D motion, a still, a diagram, controlled 3D or a licensed photo for each.
 
 **Check** — `skate.py check` reports no errors and the user has approved the narration and shot list.
 
 ## Record the voice and make the scenes
 
-Record the narration first, because every picture is timed to it. Draw the scenes in code or use a template, look at real frames and fix what looks wrong. File any clip or art made elsewhere, and approve the take to use.
+Record the narration first, because every picture is timed to it. If the episode is about real skaters, draw and approve each skater's sheet in `cast.js` before drawing the scenes, and keep real skaters out of generated footage. Draw the scenes in code or use a template, look at real frames and fix what looks wrong. File any clip or art made elsewhere, and approve the take to use.
 
 **Optional: generate some shots with Google Flow.** Use it only for shots that gain from generated footage, and keep drawing diagrams, numbers and exact tricks. See the price of the whole list and set a limit, approve the reference images, then make one shot and look at it before the rest. You can work by hand in Flow on your subscription credits, or let the Gemini API do it for money. The two are billed separately. After two bad attempts, draw the shot instead.
 
-**Check** — Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has approved them. If any shot was generated, the user agreed to its price first and spending is inside the limits.
+**Check** — Every shot has a scene, a template or an approved take, any real-skater sheet is approved, its busiest frames have been looked at, and the user has approved them. If any shot was generated, the user agreed to its price first and spending is inside the limits.
 
 ## Render and publish
 

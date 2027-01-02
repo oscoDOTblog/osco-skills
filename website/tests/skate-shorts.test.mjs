@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import vm from 'node:vm'
@@ -16,9 +16,11 @@ function series(t) {
     spawnSync('python3', [join(skill, 'scripts/skate.py'), ...args], { cwd, encoding: 'utf8' })
   assert.equal(run('init', '.').status, 0)
   assert.equal(run('example').status, 0)
-  const folder = join(cwd, 'episodes/001-dry-pools')
+  const [name] = readdirSync(join(cwd, 'episodes'))
+  assert.match(name, /^\d{4}-\d{2}-\d{2}-dry-pools-001$/)
+  const folder = join(cwd, 'episodes', name)
   const write = (episode) => writeFileSync(join(folder, 'episode.json'), JSON.stringify(episode))
-  return { run, cwd, folder, write, episode: () => json(join(folder, 'episode.json')) }
+  return { run, cwd, folder, name, write, episode: () => json(join(folder, 'episode.json')) }
 }
 
 test('Skate example builds, and captions run to the chosen length without crossing a cut', (t) => {
@@ -77,13 +79,95 @@ test('The style is set when a series or episode starts', (t) => {
   assert.equal(style('zines/series.json'), 'zine')
   assert.equal(style('series.json'), 'paper-cutout')
   assert.equal(json(join(cwd, 'series.json')).voice_model.name, 'af_heart')
-  const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools')
+  const start = (...args) => run('new', ...args, '--format', 'myth-check', '--title', 'Pools', '--date', '2027-01-02')
   assert.equal(start('one', '--style', 'clay').status, 0)
   assert.equal(start('two').status, 0)
-  assert.equal(style('episodes/002-one/episode.json'), 'clay')
-  assert.equal(style('episodes/003-two/episode.json'), null)
+  assert.equal(style('episodes/2027-01-02-one-002/episode.json'), 'clay')
+  assert.equal(style('episodes/2027-01-02-two-003/episode.json'), null)
   assert.match(start('three', '--style', 'oil-paint').stderr, /no style 'oil-paint'/)
-  assert.equal(existsSync(join(cwd, 'episodes/004-three')), false)
+  assert.equal(existsSync(join(cwd, 'episodes/2027-01-02-three-004')), false)
+  assert.match(run('new', 'bad-date', '--format', 'myth-check', '--title', 'Pools', '--date', '01-02-2027').stderr, /YYYY-MM-DD/)
+})
+
+test('Episodes are named date-topic-number, and legacy numbered folders still work alongside them', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'skate-order-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const run = (...args) => spawnSync('python3', [join(skill, 'scripts/skate.py'), ...args], { cwd, encoding: 'utf8' })
+  assert.equal(run('init', '.').status, 0)
+  const legacy = join(cwd, 'episodes/001-first-story')
+  mkdirSync(legacy, { recursive: true })
+  writeFileSync(
+    join(legacy, 'episode.json'),
+    JSON.stringify({ id: '001-first-story', title: 'First', format: 'origin-story', status: 'research', claims: [], shots: [] }),
+  )
+  assert.equal(run('new', 'the-900', '--format', 'impossible-attempt', '--title', 'The 900', '--date', '2027-01-03').status, 0)
+  assert.ok(existsSync(join(cwd, 'episodes/2027-01-03-the-900-002/episode.json')))
+  assert.equal(json(join(cwd, 'episodes/2027-01-03-the-900-002/episode.json')).id, '2027-01-03-the-900-002')
+  const st = run('status')
+  assert.equal(st.status, 0, st.stderr)
+  assert.ok(st.stdout.indexOf('001-first-story') < st.stdout.indexOf('2027-01-03-the-900-002'))
+  assert.match(run('prompt', '2', '1').stdout, /.*/)
+  assert.match(run('prompt', '2027-01-03-the-900-002', '1').stdout, /.*/)
+})
+
+test('Real-skater stories use approved skater sheets instead of the host and block generated likenesses', (t) => {
+  const { run, cwd, folder, write, episode } = series(t)
+  assert.equal(run('skater', 'tony-alva-1976', '--name', 'Tony Alva', '--era', '1976 Dogtown').status, 0)
+  assert.match(run('skater', 'tony-alva-1976', '--name', 'Tony Alva', '--era', '1976').stderr, /already in series\.json/)
+  assert.equal(run('new', 'dogtown', '--format', 'origin-story', '--title', 'Dogtown', '--skater', 'tony-alva-1976', '--date', '2027-01-05').status, 0)
+  const ep2 = json(join(cwd, 'episodes/2027-01-05-dogtown-002/episode.json'))
+  assert.deepEqual(ep2.skaters, ['tony-alva-1976'])
+  assert.deepEqual(ep2.real_people, ['Tony Alva'])
+
+  // Wire the real skater into episode 1 to test check, ready and bible.
+  const serPath = join(cwd, 'series.json')
+  const setSeries = (fn) => {
+    const s = json(serPath)
+    fn(s)
+    writeFileSync(serPath, JSON.stringify(s))
+  }
+  const e = episode()
+  e.skaters = ['tony-alva-1976']
+  e.shots[0].action = 'Tony Alva carves the coping'
+  e.shots[1].action = 'Dewey points at the pool'
+  write(e)
+  // Missing description errors before anything else.
+  assert.match(run('check', '1').stdout, /describe how they are drawn/)
+  setSeries((s) => {
+    s.approved = true
+    s.skaters['tony-alva-1976'].description = 'lean teen skater, long brown hair, plain white tee, high-top canvas shoes'
+    s.skaters['tony-alva-1976'].sources = [{ title: '1976 pool footage', url: 'https://example.com/alva-1976' }]
+  })
+  const checked = run('check', '1')
+  assert.equal(checked.status, 0, checked.stdout)
+  assert.match(checked.stdout, /sheets replace the host\. Dewey appears in a shot/)
+
+  // Generated-art ingredients still cannot name a real skater.
+  const withIng = structuredClone(e)
+  withIng.ingredients = [{ id: 'alva', file: 'media/alva.png', image_prompt: 'Tony Alva carving a pool' }]
+  write(withIng)
+  assert.match(run('check', '1').stdout, /Generated art never shows real people/)
+
+  // Unlisted real people still error in shots.
+  const unlisted = structuredClone(e)
+  unlisted.real_people.push('Stacy Peralta')
+  unlisted.shots[0].action = 'Stacy Peralta waves'
+  write(unlisted)
+  assert.match(run('check', '1').stdout, /Give them a skater sheet/)
+
+  // Ready waits for the skater's approved sheet PNG.
+  e.script_approved = true
+  write(e)
+  assert.match(run('ready', '1').stderr, /skater sheet 'tony-alva-1976'/)
+  setSeries((s) => {
+    s.skaters['tony-alva-1976'].approved = true
+  })
+  assert.match(run('ready', '1').stderr, /skater sheet 'tony-alva-1976'/)
+  mkdirSync(join(cwd, 'reference'), { recursive: true })
+  writeFileSync(join(cwd, 'reference/tony-alva-1976.png'), 'sheet')
+  assert.equal(run('ready', '1').status, 0)
+  assert.equal(run('bible').status, 0)
+  assert.match(readFileSync(join(cwd, 'bible.md'), 'utf8'), /tony-alva-1976.*Tony Alva, 1976 Dogtown.*Approved/)
 })
 
 test('Measured voice timing is kept until the narration changes', (t) => {
@@ -291,10 +375,12 @@ test('A clone keeps stories out of git, and its launcher runs commands in the ri
   assert.equal(json(join(stories, 'my-series/series.json')).style, 'zine-newsprint')
   assert.equal(shorts('list').stdout, 'my-series\n')
   assert.equal(shorts('my-series', 'example').status, 0)
-  assert.match(shorts('my-series').stdout, /001-dry-pools/)
+  const [epDir] = readdirSync(join(stories, 'my-series/episodes'))
+  assert.match(epDir, /^\d{4}-\d{2}-\d{2}-dry-pools-001$/)
+  assert.match(shorts('my-series').stdout, new RegExp(epDir))
   assert.equal(shorts('my-series', 'check', '001').status, 0)
   assert.equal(shorts('my-series', 'ready', '001').status, 1)
-  const flow = (...args) => shorts('my-series', 'flow', ...args, 'episodes/001-dry-pools')
+  const flow = (...args) => shorts('my-series', 'flow', ...args, `episodes/${epDir}`)
   assert.equal(shorts('my-series', 'build', '001').status, 0)
   assert.equal(flow('start').status, 0)
   assert.match(flow('plan').stdout, /credits by hand, or \$/)

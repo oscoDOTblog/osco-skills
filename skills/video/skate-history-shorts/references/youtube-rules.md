@@ -14,6 +14,7 @@ Checked 31 December 2026. Policies change, so reopen the pages before relying on
   altering footage of a real place or event, and realistic scenes that never happened.
 - Animation and clearly unrealistic scenes do not need it, which is one more reason for the stylized look. YouTube may still add a label.
 - If a shot could pass for archive footage, disclose it or remake it.
+- Real skaters drawn from their sheets stay stylized for the same reason, and show only what the sources say they did.
 
 **What makes an episode original here**
 1. Research with sources in the description (`sources.md`).
