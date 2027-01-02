@@ -1,9 +1,10 @@
 import { createReadStream, existsSync, readdirSync, readFileSync, realpathSync, statSync, watch } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
+import { uploadSummary } from '../skills/video/immria-uploads/scripts/immria.mjs'
 
 const DATED = /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)-(\d{3,})$/
 const NUMBERED = /^(\d{3,})-([a-z0-9-]+)$/
-const SAFE_SEGMENT = /^[a-zA-Z0-9._-]+$/
+export const SAFE_SEGMENT = /^[a-zA-Z0-9._-]+$/
 
 const MIME = {
   '.mp4': 'video/mp4',
@@ -269,6 +270,7 @@ function scanEpisode(seriesId, seriesDir, seriesData, epName, includeDetail = fa
     updatedAt,
     checks,
     completedSteps,
+    upload: uploadSummary(epDir),
     media: {
       finalVideo,
       draftVideo,
@@ -552,7 +554,7 @@ function serveMedia(req, res, file, mime) {
   createReadStream(file).pipe(res)
 }
 
-function sendJson(res, status, data) {
+export function sendJson(res, status, data) {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
