@@ -89,9 +89,10 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 
 ## After the headset test
 
-- **Play again:** put at most five notes into a new brief in the same repository, give it a new yes, and repeat from "Make it a game".
+- **Play again:** give your notes to [XR playtest rounds](../xr-playtest-rounds/WORKFLOW.md), part 4. You pick up to five changes per round.
 - **It has independent features to add:** use the feature batches in [iwsdk-agent-kit](https://github.com/oscoDOTblog/iwsdk-agent-kit).
 - **Drop it:** add the reason to `decisions.md` for the next scan.
-- **You want to keep it:** set up its own site with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
+- **You want to keep it and it needs real art:** continue with [XR MVP to objects](../xr-mvp-to-objects/WORKFLOW.md), part 3.
+- **You want to keep it online:** set up its own site with [host-xr-app](../../skills/performance-hosting/host-xr-app/SKILL.md).
 - **You want to sell add-ons:** plan them now with [plan-xr-addons](../../skills/store-release/plan-xr-addons/SKILL.md) (draft), not before the free game is fun.
 - **It is going to the store:** continue with [Quest store release](../quest-store-release/WORKFLOW.md).

@@ -1,0 +1,57 @@
+{
+  "id": "xr-mvp-to-objects",
+  "title": "XR MVP to objects",
+  "steps": [
+    {
+      "title": "List the objects",
+      "skills": [
+        "make-xr-objects"
+      ],
+      "acceptance": [
+        "Every object has a job in the game, a maker with a reason, and a size measured in the running game.",
+        "Text, effects and shapes the game bends stay as they are, and no object is listed twice in another color.",
+        "`check` finds no gaps, and the total fits the headset's limits."
+      ]
+    },
+    {
+      "title": "Approve the style sheet",
+      "skills": [
+        "make-xr-objects",
+        "model-from-concept-art",
+        "direct-xr-art"
+      ],
+      "acceptance": [
+        "The sheet shows every object with its size next to a hand, its maker and the shared colors.",
+        "The user said yes, change or cut for each number, and picked a picture where there were several.",
+        "Nothing was modeled or paid for before that answer."
+      ]
+    },
+    {
+      "title": "Make the objects",
+      "skills": [
+        "make-xr-objects",
+        "build-xr-assets",
+        "build-xr-hero-assets",
+        "audit-xr-glb"
+      ],
+      "acceptance": [
+        "One object per maker was accepted in the game before the others were started.",
+        "Every model passes `fit`: size, origin, part names and pivots, leftovers, colors and cost.",
+        "A picture shows each one in the running game, and the game's smokes still pass."
+      ]
+    },
+    {
+      "title": "Revise in the game",
+      "skills": [
+        "make-xr-objects",
+        "build-xr-gallery",
+        "web-3d-perf-budget"
+      ],
+      "acceptance": [
+        "Every note is in the user's words, and each revision changed only that.",
+        "Each object is accepted by the user, cut, or back to its plain shape.",
+        "Anything not seen in a headset is named."
+      ]
+    }
+  ]
+}

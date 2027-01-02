@@ -1,0 +1,25 @@
+{
+  "game": "",
+  "look": "",
+  "palette": {},
+  "avoid": "text, numbers, logos, hands, stands, ground, glow, smoke, see-through parts",
+  "limits": { "versions": 3, "credits": 0 },
+  "objects": [
+    {
+      "id": "",
+      "name": "",
+      "why": "",
+      "design": "",
+      "make": "astra",
+      "because": "",
+      "role": "prop",
+      "copies": 1,
+      "size": [0, 0, 0],
+      "origin": "base",
+      "parts": [],
+      "fits": "",
+      "stays": "",
+      "source": ""
+    }
+  ]
+}

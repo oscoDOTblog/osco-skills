@@ -16,14 +16,23 @@ You can list several names after `--skill`. Install only what a project needs, b
 
 Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for people and a workflow.json with ordered steps, skill names and acceptance checks for the catalog. Install the skills by name. Keep individual skill references and automation in their original folders. Run `python3 workflows/check.py` to verify the guides.
 
+**When to use each XR game workflow**
+
+![Flow diagram: Market to XR plan, XR plan to MVP, then play it on your headset. If it is worth keeping, XR playtest rounds repeat, with XR MVP to objects and XR characters as side trips. Quest store release comes last.](workflows/xr-game-map.svg)
+
+You can start partway. With your own idea, skip the market research in part 1 and go straight to writing the plan. Do the first pass of Meta's requirements as soon as you decide to publish, not at the end.
+
 | Workflow | Outcome |
 | --- | --- |
-| [Market to XR plan](workflows/market-to-xr-plan/WORKFLOW.md) | Research what is worth building and end with one approved game plan in its own repository. Builds nothing. |
-| [XR plan to MVP](workflows/xr-plan-to-mvp/WORKFLOW.md) | Let an agent turn an approved plan into a playable IWSDK MVP, then test it on your headset. |
+| [Market to XR plan](workflows/market-to-xr-plan/WORKFLOW.md) | Part 1 of the XR game pipeline. Research what is worth building and end with one approved game plan in its own repository. Builds nothing. |
+| [XR plan to MVP](workflows/xr-plan-to-mvp/WORKFLOW.md) | Part 2. Let an agent turn an approved plan into a playable IWSDK MVP, then test it on your headset. |
+| [XR MVP to objects](workflows/xr-mvp-to-objects/WORKFLOW.md) | Part 3. List the objects the game needs, approve one style sheet, then have Astra or Meshy make them and revise. |
+| [XR characters](workflows/xr-characters/WORKFLOW.md) | An extension of part 3. Plan few bodies with many looks, prove one in the game, then make the rest. |
+| [XR playtest rounds](workflows/xr-playtest-rounds/WORKFLOW.md) | Part 4, and it repeats. Turn your headset notes into up to five proven changes, a health check and a short checklist. |
 | [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
-| [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
+| [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Check Meta's requirements and prepare a reviewable store media and data-use package. |
 | [Skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video, on the web or your own computer. Google Flow shots are optional. |
 
 ### Make skate shorts from a clone
@@ -66,6 +75,8 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | --- | --- |
 | Turn a picture or idea into an object | model-from-concept-art |
 | Make a simple prop without a picture to match | build-xr-assets |
+| Make all the objects a working game needs | make-xr-objects, which runs the others |
+| Make people or other characters with a skeleton | make-xr-characters |
 | Set the look of a game, or check that new models fit it | direct-xr-art |
 | Make a fast, playful flight film or web page over clouds, sea and fields | sky-flight-look |
 | Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
@@ -93,6 +104,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 | [optimize-xr-vehicles](skills/xr-art/optimize-xr-vehicles/SKILL.md) | Batch rigid vehicle parts and export three levels with independent paint and pivots |
 | [build-xr-gallery](skills/xr-art/build-xr-gallery/SKILL.md) | Inspect local GLBs side by side with shared camera and lighting |
 | [build-xr-assets](skills/xr-art/build-xr-assets/SKILL.md) | Make low-poly models in Blender and export them as GLB |
+| [make-xr-characters](skills/xr-art/make-xr-characters/SKILL.md) | Order, rig, repair and recolor a small cast, and match their walk to their speed |
 | [build-xr-hero-assets](skills/xr-art/build-xr-hero-assets/SKILL.md) | Make a detailed centerpiece model, or shrink a heavy one, and bake it for a headset |
 | [design-xr-liveries](skills/xr-art/design-xr-liveries/SKILL.md) | Calibrate side-specific art to surveyed panels on the Blender master |
 | [paint-xr-textures](skills/xr-art/paint-xr-textures/SKILL.md) | Paint seamless surfaces, signs and wet roads from a script |
@@ -135,6 +147,7 @@ Controls, tracks, and what players do.
 | --- | --- |
 | [plan-xr-addons](skills/store-release/plan-xr-addons/SKILL.md) (draft) | Plan optional add-ons, price hypotheses and entitlement checks for a game that passed its headset test |
 | [make-quest-dlc-art](skills/store-release/make-quest-dlc-art/SKILL.md) | Make the logo, icon, covers and hero image for a Meta Quest add-on |
+| [check-quest-requirements](skills/store-release/check-quest-requirements/SKILL.md) | Go through Meta's store requirements early and on the final build, with proof for each |
 | [take-quest-screenshots](skills/store-release/take-quest-screenshots/SKILL.md) | Take the five store screenshots for an IWSDK game |
 | [make-quest-trailer](skills/store-release/make-quest-trailer/SKILL.md) | Film, plan and edit a trailer, including your own recordings |
 | [pass-quest-data-use-checkup](skills/store-release/pass-quest-data-use-checkup/SKILL.md) | Get Meta's approval for in-app purchases: privacy policy, form answers and checks |
@@ -159,6 +172,8 @@ Find, plan, build and check a project with an agent.
 | [evaluate-xr-opportunities](skills/ai-workflows/evaluate-xr-opportunities/SKILL.md) (draft) | Screen and score XR opportunities with evidence and hard eligibility gates |
 | [plan-xr-mvp](skills/ai-workflows/plan-xr-mvp/SKILL.md) | Turn research or your own idea into an approved game plan, and hand it to a build agent in a new repository |
 | [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Build an approved XR game plan into a playable MVP with little input, checked stage by stage |
+| [make-xr-objects](skills/ai-workflows/make-xr-objects/SKILL.md) | Replace a working game's plain shapes with finished objects: list, style sheet, orders for Astra or Meshy, checks and revisions |
+| [run-playtest-round](skills/ai-workflows/run-playtest-round/SKILL.md) | Turn playtest notes into up to five proven changes, with a health check and a headset checklist |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
 
 ## Adding or moving a skill

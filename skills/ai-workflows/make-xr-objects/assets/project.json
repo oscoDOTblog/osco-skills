@@ -1,0 +1,11 @@
+{
+  "name": "My game",
+  "style": null,
+  "concepts": { "rounds": [4, 3, 1], "fullRoundsFor": 1, "thenSheetOf": 8, "optionsEach": 2 },
+  "scene": { "maxTriangles": 750000, "maxDrawCalls": 200 },
+  "roles": {
+    "hero": { "maxTriangles": 6000, "maxDrawCalls": 4, "maxTextureMB": 1, "maxSeeThrough": 0, "viewFrom": 0.5, "copies": 1 },
+    "prop": { "maxTriangles": 2000, "maxDrawCalls": 2, "maxTextureMB": 0.5, "maxSeeThrough": 0, "viewFrom": 0.5, "copies": 1 },
+    "scenery": { "maxTriangles": 3000, "maxDrawCalls": 2, "maxTextureMB": 0.5, "maxSeeThrough": 0, "viewFrom": 3, "copies": 1 }
+  }
+}

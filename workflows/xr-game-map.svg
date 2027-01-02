@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="676" viewBox="0 0 680 676" role="img" aria-labelledby="title desc">
+  <title id="title">When to use each XR game workflow</title>
+  <desc id="desc">A new game starts at Market to XR plan, then XR plan to MVP, then you play it on your headset. If it is not worth keeping, drop it and note the reason. If it is, it goes to XR playtest rounds, which repeat. XR MVP to objects and XR characters branch off the rounds and come back. Quest store release is last.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    .name { font-size: 14px; font-weight: 600; }
+    .when, .label { font-size: 12px; }
+    .left { text-anchor: start; }
+    .card { fill: #ffffff; stroke: #d1d9e0; }
+    .flow rect { fill: #eeedfe; stroke: #534ab7; }
+    .flow .name { fill: #3c3489; }
+    .flow .when { fill: #534ab7; }
+    .you rect { fill: #efefef; stroke: #5e5e5e; }
+    .you .name { fill: #333333; }
+    .you .when { fill: #5e5e5e; }
+    .label { fill: #5e5e5e; }
+    .arrow { stroke: #737373; stroke-width: 1.5; }
+    .head { fill: none; stroke: #737373; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #3d444d; }
+      .flow rect { fill: #3c3489; stroke: #afa9ec; }
+      .flow .name { fill: #eeedfe; }
+      .flow .when { fill: #cecbf6; }
+      .you rect { fill: #333333; stroke: #b3b3b3; }
+      .you .name { fill: #efefef; }
+      .you .when { fill: #c8c8c8; }
+      .label { fill: #c8c8c8; }
+      .arrow, .head { stroke: #a0a0a0; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M2 1 8 5 2 9"/></marker>
+  </defs>
+  <rect class="card" x="0.5" y="0.5" width="679" height="675" rx="12"/>
+
+  <g class="you"><rect x="240" y="40" width="200" height="56" rx="8"/><text class="name" x="340" y="58">You want a new game</text><text class="when" x="340" y="78">With or without an idea</text></g>
+  <line class="arrow" x1="340" y1="98" x2="340" y2="136" marker-end="url(#head)"/>
+  <g class="flow"><rect x="240" y="140" width="200" height="56" rx="8"/><text class="name" x="340" y="158">Market to XR plan</text><text class="when" x="340" y="178">Nothing is approved yet</text></g>
+  <line class="arrow" x1="340" y1="198" x2="340" y2="236" marker-end="url(#head)"/>
+  <g class="flow"><rect x="240" y="240" width="200" height="56" rx="8"/><text class="name" x="340" y="258">XR plan to MVP</text><text class="when" x="340" y="278">You approved the plan</text></g>
+  <line class="arrow" x1="340" y1="298" x2="340" y2="336" marker-end="url(#head)"/>
+  <g class="you"><rect x="240" y="340" width="200" height="56" rx="8"/><text class="name" x="340" y="358">Play it on your headset</text><text class="when" x="340" y="378">Is it worth keeping?</text></g>
+  <text class="label" x="469" y="354">No</text>
+  <line class="arrow" x1="442" y1="368" x2="496" y2="368" marker-end="url(#head)"/>
+  <g class="you"><rect x="500" y="340" width="140" height="56" rx="8"/><text class="name" x="570" y="358">Drop it</text><text class="when" x="570" y="378">Note the reason</text></g>
+  <text class="label left" x="352" y="416">Yes</text>
+  <line class="arrow" x1="340" y1="398" x2="340" y2="436" marker-end="url(#head)"/>
+  <g class="flow"><rect x="240" y="440" width="200" height="56" rx="8"/><text class="name" x="340" y="458">XR playtest rounds</text><text class="when" x="340" y="478">↻ You have headset notes</text></g>
+  <line class="arrow" x1="236" y1="468" x2="204" y2="468" marker-start="url(#head)" marker-end="url(#head)"/>
+  <g class="flow"><rect x="40" y="440" width="160" height="56" rx="8"/><text class="name" x="120" y="458">XR MVP to objects</text><text class="when" x="120" y="478">It needs real objects</text></g>
+  <line class="arrow" x1="444" y1="468" x2="476" y2="468" marker-start="url(#head)" marker-end="url(#head)"/>
+  <g class="flow"><rect x="480" y="440" width="160" height="56" rx="8"/><text class="name" x="560" y="458">XR characters</text><text class="when" x="560" y="478">It needs people</text></g>
+  <line class="arrow" x1="340" y1="498" x2="340" y2="536" marker-end="url(#head)"/>
+  <g class="flow"><rect x="240" y="540" width="200" height="56" rx="8"/><text class="name" x="340" y="558">Quest store release</text><text class="when" x="340" y="578">You want to publish</text></g>
+
+  <g class="flow"><rect x="222" y="622" width="14" height="14" rx="3"/></g><text class="label left" x="244" y="629">Workflow</text>
+  <g class="you"><rect x="336" y="622" width="14" height="14" rx="3"/></g><text class="label left" x="358" y="629">What you do</text>
+</svg>
