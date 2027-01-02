@@ -12,11 +12,13 @@ import {
   Layers,
   Play,
   RefreshCw,
+  Send,
   User,
   Users,
   Volume2,
   X,
 } from '@lucide/vue'
+import UploadPanel from './UploadPanel.vue'
 
 interface MediaFile {
   name: string
@@ -100,6 +102,7 @@ interface EpisodeSummary {
   updatedAt: number
   checks: StepCheck[]
   completedSteps: number
+  upload: { status: string; scheduledFor: string | null; sentAt: string } | null
   media: {
     finalVideo: MediaFile | null
     draftVideo: MediaFile | null
@@ -186,9 +189,9 @@ const detail = ref<{
 } | null>(null)
 const lastSync = ref(Date.now())
 const nowTick = ref(Date.now())
-const filterMode = ref<'all' | 'video' | 'draft' | 'final' | 'progress' | 'multipart'>('all')
+const filterMode = ref<'all' | 'video' | 'draft' | 'final' | 'progress' | 'unsent' | 'multipart'>('all')
 const groupParts = ref(true)
-const detailTab = ref<'shots' | 'claims' | 'renders'>('shots')
+const detailTab = ref<'shots' | 'claims' | 'renders' | 'upload'>('shots')
 const previewMode = ref<'final' | 'draft' | 'voice' | 'sheet' | 'shot'>('final')
 const activeSheetIndex = ref(0)
 const activeShotClip = ref<ShotClip | null>(null)
@@ -205,6 +208,20 @@ const activeSeries = computed(() => {
   return list[0]
 })
 
+const isUnsent = (e: EpisodeSummary) =>
+  Boolean(e.media.finalVideo) &&
+  e.status !== 'published' &&
+  (!e.upload || ['failed', 'cancelled', 'deleted'].includes(e.upload.status))
+
+function uploadLabel(upload: NonNullable<EpisodeSummary['upload']>) {
+  if (upload.status !== 'scheduled' || !upload.scheduledFor) return 'Upload: ' + upload.status
+  const time = new Date(upload.scheduledFor)
+  return (
+    'Scheduled ' +
+    time.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  )
+}
+
 const filteredEpisodes = computed(() => {
   const eps = activeSeries.value?.episodes ?? []
   return eps.filter((e) => {
@@ -212,6 +229,7 @@ const filteredEpisodes = computed(() => {
     if (filterMode.value === 'draft') return Boolean(e.media.draftVideo)
     if (filterMode.value === 'final') return Boolean(e.media.finalVideo)
     if (filterMode.value === 'progress') return !e.media.finalVideo
+    if (filterMode.value === 'unsent') return isUnsent(e)
     if (filterMode.value === 'multipart') return Boolean(e.part)
     return true
   })
@@ -537,6 +555,9 @@ onUnmounted(() => {
             <button :aria-pressed="filterMode === 'progress'" @click="filterMode = 'progress'">
               In progress ({{ activeSeries.episodes.filter((e) => !e.media.finalVideo).length }})
             </button>
+            <button :aria-pressed="filterMode === 'unsent'" @click="filterMode = 'unsent'">
+              Ready to upload ({{ activeSeries.episodes.filter(isUnsent).length }})
+            </button>
             <button
               v-if="activeSeries.multiPartSets.length"
               :aria-pressed="filterMode === 'multipart'"
@@ -620,6 +641,7 @@ onUnmounted(() => {
                     </div>
 
                     <div class="ep-artifacts">
+                      <span v-if="ep.upload" class="chip ready"><Send /> {{ uploadLabel(ep.upload) }}</span>
                       <span class="chip" :class="{ ready: Boolean(ep.media.finalVideo) }">
                         <Film /> Final MP4
                       </span>
@@ -713,6 +735,7 @@ onUnmounted(() => {
                 </div>
 
                 <div class="ep-artifacts">
+                  <span v-if="block.episode.upload" class="chip ready"><Send /> {{ uploadLabel(block.episode.upload) }}</span>
                   <span class="chip" :class="{ ready: Boolean(block.episode.media.finalVideo) }">
                     <Film /> Final MP4
                   </span>
@@ -989,6 +1012,9 @@ onUnmounted(() => {
             <button :aria-pressed="detailTab === 'renders'" @click="detailTab = 'renders'">
               Render log ({{ activeEpisode.renderLog.length }})
             </button>
+            <button :aria-pressed="detailTab === 'upload'" @click="detailTab = 'upload'">
+              <Send /> {{ activeEpisode.upload ? uploadLabel(activeEpisode.upload) : 'Upload' }}
+            </button>
           </div>
 
           <!-- SHOTS -->
@@ -1068,6 +1094,14 @@ onUnmounted(() => {
               </ul>
             </article>
           </div>
+
+          <!-- UPLOAD -->
+          <UploadPanel
+            v-else-if="detailTab === 'upload'"
+            :series="seriesParam"
+            :episode="activeEpisode.id"
+            :updated-at="lastSync"
+          />
 
           <!-- RENDER LOG -->
           <div v-else class="render-log-box">

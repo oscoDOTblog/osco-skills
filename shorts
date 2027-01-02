@@ -5,6 +5,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
 skill="$root/skills/video/skate-history-shorts"
 flow="$root/skills/video/google-flow-clips"
+immria="$root/skills/video/immria-uploads"
 stories=${SHORTS_DIR:-$root/stories}
 venv="$root/.venv"
 
@@ -19,9 +20,11 @@ usage() {
   plan     new, skater, example, check, build, ready, status, file, approve, bible, providers, prompt, sketch
   produce  voice, frames, sheet, render
   flow     optional Google Flow shots: flow start, plan, prompts, add, miss, make, fetch, approve
+  upload   post through Immria: upload accounts, draft, check, send, status, cancel
 
 For example: ./shorts my-series render 001 --scale .5
              ./shorts my-series flow plan episodes/001-my-story
+             ./shorts my-series upload check 001
 File paths are relative to stories/SERIES. Set SHORTS_DIR to keep stories somewhere else.
 HELP
 }
@@ -112,6 +115,10 @@ case ${1:-help} in
         exec "$python" "$skill/scripts/film.py" "$command" "$@"
         ;;
       flow) exec "$python" "$flow/scripts/clips.py" "$@" ;;
+      upload)
+        command -v node >/dev/null || die "Node 22 or newer is needed to upload"
+        IMMRIA_ENV_FILE=${IMMRIA_ENV_FILE:-$root/.env.local} exec node "$immria/scripts/immria.mjs" "$@"
+        ;;
       init) die "use ./shorts init SERIES" ;;
       *) exec "$python" "$skill/scripts/skate.py" "$command" "$@" ;;
     esac

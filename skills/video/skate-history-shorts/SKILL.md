@@ -205,7 +205,7 @@ its rights. Count tokens, credits, render time and the user's own minutes separa
 Offer 10 titles and opening lines that differ in angle, not just in wording. Do not promise anything
 the claims do not support. Read `references/youtube-rules.md` before the first upload and whenever
 the user asks about monetization or AI labels. Paste `sources.md` into the description. Set `status` to `published`
-only after the user has published it.
+only after the user has published it. If they post with Immria, the `immria-uploads` skill drafts, checks and schedules the upload.
 
 ## Rules that protect the channel
 
