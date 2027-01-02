@@ -103,7 +103,7 @@ noErrors();
 
 Only read `__mvp`. A smoke that sets the score proves nothing.
 
-**`look`.** Take pictures with `picture()` at the start, mid-action and at the end, open them, and compare each with the brief in `mvp/look.md`: what matches, what doesn't, what you changed. Check that the first thing to use is in the first view, within reach, resting on something, and not covered by another thing. Use the blocks' props and scene kits first. Make your own models only where the pitch needs one, with direct-xr-art, build-xr-assets and audit-xr-glb.
+**`look`.** Take pictures with `picture()` at the start, mid-action and at the end, open them, and compare each with the brief in `mvp/look.md`: what matches, what doesn't, what you changed. Check that the first thing to use is in the first view, within reach, resting on something, and not covered by another thing. Give every object a name in the code (`lever.name = 'lever'`), and every part that moves. make-xr-objects needs the names to measure and replace them later. Use the blocks' props and scene kits first. Make your own models only where the pitch needs one, with direct-xr-art, build-xr-assets and audit-xr-glb.
 
 **`ship`.** Serve the production build and run playtest-web-game's `chaos` on it. Then have a reviewer who hasn't seen the work read the brief, the pictures and the code, and name what would spoil the first playtest. Use a fresh session if `allow.extraAgents` is false, and say so if you had to review it yourself. Put findings and fixes in `mvp/review.md`.
 
@@ -124,7 +124,7 @@ Tell the user in a few lines: how to play, what was cut, what is parked, and tha
 
 **After the test,** start with the last two answers. If the brief's `stop` happened, say so plainly and recommend dropping the idea or changing its core action. Don't offer more features as the fix. Review the organic content result separately if planned; an unmet target is a reason to reassess the content strategy or core action, not a new hard gate. The user decides: play again, change one thing, or drop it. If it goes on, turn at most five notes into a new brief in the same repository, get a new yes with `approve`, and run the loop again. The code is now an existing app, so leave step 2 out. The test site stays.
 
-If the user decides to keep the game, host-xr-app gives it its own address on AWS. Set that up only when they ask. If they drop it, offer to delete the Vercel project, and do it only after a yes.
+If the user decides to keep the game, make-xr-objects replaces its plain shapes with finished objects, and host-xr-app gives it its own address on AWS. Start either one only when they ask. If they drop it, offer to delete the Vercel project, and do it only after a yes.
 
 ## Limits
 

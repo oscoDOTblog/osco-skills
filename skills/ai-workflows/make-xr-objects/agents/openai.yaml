@@ -1,0 +1,6 @@
+interface:
+  display_name: "Make XR Objects"
+  short_description: "List a game's objects, approve one style sheet, then make and revise each model"
+  default_prompt: "Use $make-xr-objects to list the objects this game needs and show me the style sheet. Make nothing until I answer."
+policy:
+  allow_implicit_invocation: true

@@ -18,8 +18,9 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 
 | Workflow | Outcome |
 | --- | --- |
-| [Market to XR plan](workflows/market-to-xr-plan/WORKFLOW.md) | Research what is worth building and end with one approved game plan in its own repository. Builds nothing. |
-| [XR plan to MVP](workflows/xr-plan-to-mvp/WORKFLOW.md) | Let an agent turn an approved plan into a playable IWSDK MVP, then test it on your headset. |
+| [Market to XR plan](workflows/market-to-xr-plan/WORKFLOW.md) | Part 1 of the XR game pipeline. Research what is worth building and end with one approved game plan in its own repository. Builds nothing. |
+| [XR plan to MVP](workflows/xr-plan-to-mvp/WORKFLOW.md) | Part 2. Let an agent turn an approved plan into a playable IWSDK MVP, then test it on your headset. |
+| [XR MVP to objects](workflows/xr-mvp-to-objects/WORKFLOW.md) | Part 3. List the objects the game needs, approve one style sheet, then have Astra or Meshy make them and revise. |
 | [XR vehicle production](workflows/xr-vehicle-production/WORKFLOW.md) | Build a rigid car from measured references, test three detail levels and optionally publish a versioned showcase. |
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
@@ -66,6 +67,7 @@ Models, worlds and the look of a 3D scene, for Three.js, WebXR and IWSDK.
 | --- | --- |
 | Turn a picture or idea into an object | model-from-concept-art |
 | Make a simple prop without a picture to match | build-xr-assets |
+| Make all the objects a working game needs | make-xr-objects, which runs the others |
 | Set the look of a game, or check that new models fit it | direct-xr-art |
 | Make a fast, playful flight film or web page over clouds, sea and fields | sky-flight-look |
 | Make a matching set | model-from-concept-art for the first one, then direct-xr-art to save its look for the rest |
@@ -159,6 +161,7 @@ Find, plan, build and check a project with an agent.
 | [evaluate-xr-opportunities](skills/ai-workflows/evaluate-xr-opportunities/SKILL.md) (draft) | Screen and score XR opportunities with evidence and hard eligibility gates |
 | [plan-xr-mvp](skills/ai-workflows/plan-xr-mvp/SKILL.md) | Turn research or your own idea into an approved game plan, and hand it to a build agent in a new repository |
 | [build-xr-mvp](skills/ai-workflows/build-xr-mvp/SKILL.md) | Build an approved XR game plan into a playable MVP with little input, checked stage by stage |
+| [make-xr-objects](skills/ai-workflows/make-xr-objects/SKILL.md) | Replace a working game's plain shapes with finished objects: list, style sheet, orders for Astra or Meshy, checks and revisions |
 | [stress-test-ai-work](skills/ai-workflows/stress-test-ai-work/SKILL.md) | Challenge a plan, set pass/fail checks and review AI-made work |
 
 ## Adding or moving a skill
