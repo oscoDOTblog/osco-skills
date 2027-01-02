@@ -12,6 +12,7 @@ interface Draft {
   accountIds: string[]
   caption: string
   shareToFeed: boolean
+  threads: { text: string }
   youtube: { title: string; description: string; privacyStatus: string; madeForKids: boolean }
   scheduledFor: string
   timezone: string
@@ -27,6 +28,14 @@ interface LogEntry {
   error: string | null
   accounts: (Account & { status: string; text: string; url: string | null; error: string | null })[]
 }
+interface Coverage {
+  setId: string
+  name: string
+  total: number
+  done: number
+  missing: string[]
+  accounts: (Account & { status: string; text: string })[]
+}
 interface View {
   immria: {
     connected: boolean
@@ -38,6 +47,7 @@ interface View {
   saved: boolean
   draft: Draft
   problems: string[]
+  coverage: Coverage[]
   taken: string[]
   log: LogEntry[]
   error: string
@@ -59,8 +69,22 @@ const chosen = computed(() =>
 const has = (platform: string) => chosen.value.some((a) => a.platform === platform)
 const repeated = computed(() => chosen.value.filter((a) => view.value?.taken.includes(a.accountId)))
 const descriptionBytes = computed(() => new TextEncoder().encode(draft.value?.youtube.description ?? '').length)
-const LABELS: Record<string, string> = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }
+const LABELS: Record<string, string> = {
+  youtube: 'YouTube',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  threads: 'Threads',
+  facebook: 'Facebook',
+}
 const label = (platform: string) => LABELS[platform] ?? platform
+/** Threads counts an emoji as its bytes. This is the text it gets: its own, or the caption. */
+const EMOJI_PART = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/u
+const threadsCount = computed(() =>
+  [...(draft.value?.threads.text.trim() || draft.value?.caption.trim() || '')].reduce(
+    (total, char) => total + (EMOJI_PART.test(char) ? new TextEncoder().encode(char).length : 1),
+    0,
+  ),
+)
 const names = (accounts: Account[]) =>
   accounts.map((a) => `${label(a.platform)} ${a.username || a.displayName || ''}`.trim()).join(', ')
 
@@ -158,6 +182,9 @@ const when = (iso: string) =>
     timeZoneName: 'short',
   })
 
+const mark = (status: string) =>
+  status === 'success' ? '✓' : status === 'failed' ? '✗' : ['missing', 'unsupported'].includes(status) ? '–' : '…'
+
 const badge = (status: string) =>
   ['posted', 'success'].includes(status)
     ? 'ok'
@@ -251,6 +278,26 @@ onUnmounted(() => clearInterval(timer))
         </article>
       </section>
 
+      <section v-if="view.coverage.length" class="box coverage">
+        <strong>Account sets</strong>
+        <article v-for="set in view.coverage" :key="set.setId" class="entry">
+          <div class="row">
+            <span>
+              {{ set.name }}
+              <span class="tag" :class="set.done === set.total ? 'ok' : set.done ? 'amber' : ''">{{ set.done }} of {{ set.total }}</span>
+            </span>
+            <button v-if="set.missing.length" class="btn" @click="draft.accountIds = [...set.missing]">Select missing</button>
+          </div>
+          <ul class="marks">
+            <li v-for="account in set.accounts" :key="account.accountId" :class="account.status">
+              <span aria-hidden="true">{{ mark(account.status) }}</span>
+              <span><b>{{ label(account.platform) }}</b> {{ account.username }}: {{ account.text }}</span>
+            </li>
+          </ul>
+        </article>
+        <p class="small">Counts videos sent from here. Immria does not report ones you posted on its website.</p>
+      </section>
+
       <section class="box">
         <div class="row">
           <strong>Accounts</strong>
@@ -281,7 +328,7 @@ onUnmounted(() => clearInterval(timer))
           </button>
         </div>
         <p v-if="view.immria.connected && !view.immria.accounts.length" class="small">
-          Immria has no YouTube, Instagram or TikTok account connected.
+          Immria has no account connected that can post videos.
         </p>
         <p v-if="has('tiktok')" class="small">
           TikTok gets the video as a draft in your inbox, without the caption. You finish it in the TikTok app.
@@ -315,12 +362,21 @@ onUnmounted(() => clearInterval(timer))
       </section>
 
       <section class="box">
-        <strong>Instagram</strong>
+        <strong>Instagram and Facebook</strong>
         <label>
           <span class="row">Caption <span class="count" :class="{ over: draft.caption.length > 2200 }">{{ draft.caption.length }} / 2200</span></span>
           <textarea v-model="draft.caption" rows="6"></textarea>
         </label>
-        <label class="inline"><input v-model="draft.shareToFeed" type="checkbox" /> Show the Reel in the feed too</label>
+        <label class="inline"><input v-model="draft.shareToFeed" type="checkbox" /> Show the Instagram Reel in the feed too</label>
+        <p v-if="has('facebook')" class="small">Facebook posts a public Reel to your Page. It takes videos of 3 to 90 seconds.</p>
+      </section>
+
+      <section v-if="has('threads')" class="box">
+        <strong>Threads</strong>
+        <label>
+          <span class="row">Text <span class="count" :class="{ over: threadsCount > 500 }">{{ threadsCount }} / 500</span></span>
+          <textarea v-model="draft.threads.text" rows="4" placeholder="Leave empty to use the caption above"></textarea>
+        </label>
       </section>
 
       <section class="box">
@@ -505,6 +561,25 @@ li .textlink {
   gap: 10px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+.marks {
+  list-style: none;
+  padding: 0;
+}
+.marks li {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 6px;
+}
+.marks .success > :first-child {
+  color: #3fb950;
+}
+.marks .failed {
+  color: #e3a008;
+}
+.marks .missing,
+.marks .unsupported {
+  color: var(--muted);
 }
 .confirm {
   display: grid;

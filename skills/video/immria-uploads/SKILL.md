@@ -1,6 +1,6 @@
 ---
 name: immria-uploads
-description: Posts or schedules a finished video to YouTube Shorts, Instagram Reels and TikTok through Immria, with a draft the user reviews first, a check for every platform limit and a log that stops the same video going out twice. Use when the user wants to upload, post, publish or schedule a short, asks what was posted or when something goes out, or wants to cancel a scheduled post. For making the video, use skate-history-shorts.
+description: Posts or schedules a finished video to YouTube Shorts, Instagram and Facebook Reels, Threads and TikTok through Immria, with a draft the user reviews first, a check for every platform limit and a log that stops the same video going out twice. Use when the user wants to upload, post, publish or schedule a short, asks what was posted or when something goes out, or wants to cancel a scheduled post. For making the video, use skate-history-shorts.
 ---
 
 # Immria uploads
@@ -35,21 +35,23 @@ node SKILL/scripts/immria.mjs accounts    # shows the connected accounts, so you
    | `video` | Path inside the folder. Starts as `renders/final.mp4` |
    | `accountIds` | From `accounts`. Starts as the ones used last in this series. Ask which ones if it is empty |
    | `youtube` | `title` up to 100 characters, `description` up to 5,000 bytes, `privacyStatus`, `madeForKids` |
-   | `caption` | For Instagram, up to 2,200 characters |
+   | `caption` | For Instagram, up to 2,200 characters, and Facebook |
+   | `threads` | `text` up to 500 characters. Empty means the caption. If the caption is longer, `draft` fills in its first sentences |
    | `scheduledFor` | A time with an offset, such as `2027-01-03T17:02:00-08:00`. Empty means now |
 
 2. **Check.** `immria.mjs check FOLDER` lists every problem and prints what would be posted. It sends nothing.
 3. **Stop here.** Show the user the video, the accounts, the title, the text and the time, and ask. Posting is public and cannot be fully undone, so a yes to the script,
    the render or an earlier video does not count. In the osco-skills clone they can also review, edit and send it themselves: `./shorts ui`, then the episode's **Upload** tab.
 4. **Send.** Only after that yes: `immria.mjs send FOLDER --yes`. It uploads the file, posts or schedules it, and waits up to 3 minutes for the result. Give it 10 minutes before timing out.
-5. **Report** each account separately, with its link. `immria.mjs status FOLDER` asks again later.
+5. **Report** each account separately, with its link. `immria.mjs status FOLDER` asks again later, and shows how many accounts of each account set have
+   the video. It only knows about uploads sent with this skill, not ones the user made on the Immria website.
 
 ## What to tell the user
 
 - **TikTok is never fully posted from here.** The video arrives in their TikTok inbox without the caption. They finish it in the app.
 - **Scheduled times** move up to the next :02, :17, :32 or :47, because Immria publishes then. The limit is 25 days ahead.
 - **AI disclosure:** Immria does not answer YouTube's altered content question. If the answer for this video is yes, the user sets it in YouTube Studio. Post it as `private` first, then make it public there.
-- **Other accounts:** Immria may list Threads and Facebook accounts, but this connection cannot post to them. The user can do that on the Immria website.
+- **Facebook** posts a public Reel to the Page and takes 3 to 90 seconds. `check` measures the video.
 
 ## When something goes wrong
 

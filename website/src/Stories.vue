@@ -298,6 +298,28 @@ function pickDefaultPreview(ep: EpisodeDetail) {
   else previewMode.value = 'draft'
 }
 
+interface SetCoverage {
+  setId: string
+  name: string
+  done: number
+  total: number
+  accounts: { platform: string; username: string; text: string }[]
+}
+const coverage = ref<Record<string, SetCoverage[]>>({})
+
+/** How much of each account set has the video. The list works without it, for example before Immria is connected. */
+async function fetchCoverage() {
+  const id = activeSeries.value?.id
+  if (!id || episodeParam.value) return
+  try {
+    const res = await fetch('/__uploads/' + encodeURIComponent(id), { cache: 'no-store' })
+    const data = res.ok ? await res.json() : { episodes: {} }
+    if (id === activeSeries.value?.id) coverage.value = data.episodes
+  } catch {
+    coverage.value = {}
+  }
+}
+
 async function fetchIndex() {
   try {
     const res = await fetch('/__stories/api', { cache: 'no-store' })
@@ -399,6 +421,8 @@ function isRecent(ms: number) {
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') lightbox.value = null
 }
+
+watch([() => activeSeries.value?.id, episodeParam, () => index.value?.generatedAt], fetchCoverage)
 
 let clockTimer: ReturnType<typeof setInterval> | null = null
 
@@ -642,6 +666,15 @@ onUnmounted(() => {
 
                     <div class="ep-artifacts">
                       <span v-if="ep.upload" class="chip ready"><Send /> {{ uploadLabel(ep.upload) }}</span>
+                      <span
+                        v-for="set in coverage[ep.id] ?? []"
+                        :key="set.setId"
+                        class="chip"
+                        :class="{ ready: set.done > 0 }"
+                        :title="set.accounts.map((a) => `${a.platform} ${a.username}: ${a.text}`).join('\n')"
+                      >
+                        {{ set.name }}: {{ set.done }} of {{ set.total }}
+                      </span>
                       <span class="chip" :class="{ ready: Boolean(ep.media.finalVideo) }">
                         <Film /> Final MP4
                       </span>
@@ -736,6 +769,15 @@ onUnmounted(() => {
 
                 <div class="ep-artifacts">
                   <span v-if="block.episode.upload" class="chip ready"><Send /> {{ uploadLabel(block.episode.upload) }}</span>
+                  <span
+                    v-for="set in coverage[block.episode.id] ?? []"
+                    :key="set.setId"
+                    class="chip"
+                    :class="{ ready: set.done > 0 }"
+                    :title="set.accounts.map((a) => `${a.platform} ${a.username}: ${a.text}`).join('\n')"
+                  >
+                    {{ set.name }}: {{ set.done }} of {{ set.total }}
+                  </span>
                   <span class="chip" :class="{ ready: Boolean(block.episode.media.finalVideo) }">
                     <Film /> Final MP4
                   </span>

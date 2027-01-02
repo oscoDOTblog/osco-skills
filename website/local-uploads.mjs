@@ -1,5 +1,5 @@
 // Lets the local stories viewer post through Immria. The token stays in this process and never reaches the page.
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
   PLATFORMS,
@@ -12,6 +12,7 @@ import {
   refresh,
   saveDraft,
   send,
+  setCoverage,
   statusText,
   takenAccounts,
 } from '../skills/video/immria-uploads/scripts/immria.mjs'
@@ -79,12 +80,29 @@ export function uploadsMiddleware(storiesDir, envFile) {
       saved,
       draft,
       problems: immria.connected ? checkDraft(dir, draft, immria.accounts) : [],
+      coverage: immria.connected ? known.accountSets.map((set) => setCoverage(set, log)) : [],
       taken: [...new Set(takenAccounts(log).map((account) => account.accountId))],
       log: log
         .map((entry) => ({ ...entry, accounts: entry.accounts.map((a) => ({ ...a, text: statusText(a) })) }))
         .reverse(),
       error,
     }
+  }
+
+  /** For the list: each episode that was sent, with the account sets it has reached. */
+  async function seriesCoverage(seriesDir, client) {
+    const { connected } = await connection(client, false)
+    const episodes = {}
+    for (const name of connected ? readdirSync(join(seriesDir, 'episodes')) : []) {
+      const dir = join(seriesDir, 'episodes', name)
+      if (!existsSync(join(dir, 'upload-log.json'))) continue
+      const log = readLog(dir)
+      const sent = new Set(log.flatMap((entry) => entry.accounts.map((account) => account.accountId)))
+      episodes[name] = known.accountSets
+        .filter((set) => set.accounts.some((account) => sent.has(account.accountId)))
+        .map((set) => setCoverage(set, log))
+    }
+    return { episodes }
   }
 
   const actions = {
@@ -107,6 +125,18 @@ export function uploadsMiddleware(storiesDir, envFile) {
     if (refused) return sendJson(res, 403, { error: refused })
 
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
+    const series = /^\/__uploads\/([^/]+)$/.exec(pathname)?.[1]
+    if (series && req.method === 'GET') {
+      const seriesDir = join(root, series)
+      if (!SAFE_SEGMENT.test(series) || /^\.+$/.test(series) || !existsSync(join(seriesDir, 'episodes')))
+        return sendJson(res, 404, { error: 'Series not found' })
+      try {
+        return sendJson(res, 200, await seriesCoverage(seriesDir, connect()))
+      } catch (error) {
+        return sendJson(res, 500, { error: error.message })
+      }
+    }
+
     const [, seriesId, episodeId, action] = /^\/__uploads\/([^/]+)\/([^/]+)(?:\/([a-z]+))?$/.exec(pathname) ?? []
     const named = [seriesId, episodeId].every((part) => part && SAFE_SEGMENT.test(part) && !/^\.+$/.test(part))
     const dir = named && join(root, seriesId, 'episodes', episodeId)
