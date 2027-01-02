@@ -4,8 +4,8 @@
   init DIR [--style S]          start a series folder and set its animation style
   bible                         write bible.md from series.json
   providers                     show who does what, from providers.json
-  new SLUG --format F --title T [--style S] [--skater ID ...] [--date YYYY-MM-DD]
-                                start an episode in episodes/DATE-SLUG-NUMBER, in the series style unless you name another
+  new SLUG --format F --title T [--style S] [--skater ID ...]
+                                start an episode in episodes/NUMBER-SLUG, in the series style unless you name another
   skater ID --name N --era E    add a real skater to the series, to be drawn from their own sheet in cast.js
   example                       add the finished pool-skating episode to look at
   check EP                      validate script, claims, visuals and pacing
@@ -18,7 +18,7 @@
   approve EP N TAKE             choose the take that goes into the film
   status                        list episodes and write episodes.csv
 
-Run from the series folder. EP is an episode number (001) or folder name, such as 2027-01-01-the-900-001.
+Run from the series folder. EP is an episode number (001) or folder name, such as 001-the-900.
 film.py records the voice and makes the film.
 """
 import argparse
@@ -124,7 +124,7 @@ SKATER_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def episode_number(name):
-    """Episodes are named date, topic, number: 2027-01-01-the-900-003. Older ones start with the number: 003-the-900."""
+    """Episodes are named number, topic: 003-the-900. Folders named date, topic, number (2027-01-01-the-900-003) still work."""
     if m := DATED.fullmatch(name):
         return int(m[3])
     if m := NUMBERED.fullmatch(name):
@@ -579,7 +579,7 @@ def cmd_bible(a):
 **Host:** {h['name']}, {h['description']}
 **Narrator:** {s['voice']}
 **Length:** {s['runtime_seconds'][0]}-{s['runtime_seconds'][1]} seconds, {s['shots_per_episode'][0]}-{s['shots_per_episode'][1]} shots, 9:16
-**Episodes:** episodes/DATE-TOPIC-NUMBER, such as episodes/2027-01-01-the-900-003
+**Episodes:** episodes/NUMBER-TOPIC, such as episodes/003-the-900
 
 ## Real skaters
 {skaters}
@@ -596,16 +596,12 @@ def cmd_bible(a):
     print("wrote bible.md")
 
 
-def next_folder(slug, date=None):
-    """episodes/DATE-TOPIC-NUMBER: the day it was started, its short name, and the next number in the series."""
+def next_folder(slug):
+    """episodes/NUMBER-TOPIC: the next number in the series, then the short name."""
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
         die("use lowercase letters, digits and hyphens for the short name, e.g. dry-pools")
-    try:
-        date = datetime.strptime(date, "%Y-%m-%d").date() if date else datetime.now().date()
-    except ValueError:
-        die("give the date as YYYY-MM-DD, e.g. 2027-01-01")
     nums = [n for d in episode_dirs() if (n := episode_number(d.name)) is not None]
-    folder = Path("episodes") / f"{date.isoformat()}-{slug}-{max(nums, default=0) + 1:03}"
+    folder = Path("episodes") / f"{max(nums, default=0) + 1:03}-{slug}"
     (folder / "media").mkdir(parents=True)
     return folder
 
@@ -624,7 +620,7 @@ def cmd_new(a):
     for sid in skaters:
         if sid not in roster:
             die(f"no skater '{sid}' in series.json. Add them first: skate.py skater {sid} --name NAME --era ERA")
-    folder = next_folder(a.slug, a.date)
+    folder = next_folder(a.slug)
     save(folder / "episode.json", {
         "id": folder.name, "title": a.title, "format": a.format, "hook_pattern": "", "status": "research",
         "script_approved": False, "style": a.style, "batch_id": "",
@@ -873,8 +869,7 @@ def main():
     add("bible", cmd_bible)
     add("new", cmd_new, (["slug"], {}), (["--format"], {"required": True, "choices": FORMATS}),
         (["--title"], {"required": True}), style,
-        (["--skater"], {"action": "append", "default": [], "help": "a real skater drawn in this episode, from series.json"}),
-        (["--date"], {"help": "the date in the folder name, YYYY-MM-DD. Defaults to today"}))
+        (["--skater"], {"action": "append", "default": [], "help": "a real skater drawn in this episode, from series.json"}))
     add("skater", cmd_skater, (["id"], {}), (["--name"], {"required": True}), (["--era"], {"required": True}))
     add("example", cmd_example)
     add("check", cmd_check, ep)

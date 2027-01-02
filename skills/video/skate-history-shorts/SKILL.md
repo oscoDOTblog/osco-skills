@@ -88,8 +88,8 @@ style. YouTube judges repetition by story.
 python3 SKILL/scripts/skate.py new the-900 --format impossible-attempt --title "He landed it after the clock ran out"
 ```
 
-This makes `episodes/2027-01-01-the-900-005`: the date it was started, the topic, then the next number in the series. Commands take the
-number (`005`) or the whole folder name. `--date 2027-01-03` sets another date. Older episodes named `004-the-1965-crash` still work.
+This makes `episodes/005-the-900`: the next number in the series, then the topic. Commands take the number (`005`) or the whole folder name.
+Episodes named by date, such as `2027-01-01-the-900-005`, still work.
 
 **If the story is about real skaters, they replace the host.** Give each one a sheet before Step 5, and add `--skater ID` to `new`:
 

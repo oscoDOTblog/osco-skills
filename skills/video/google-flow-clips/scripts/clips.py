@@ -219,7 +219,7 @@ def what_next(d, it, path):
     if "n" not in it:
         print(f"to use it: clips.py approve {d} {it['id']} {path.stem.rpartition('_v')[2]}")
     elif (d / "episode.json").exists():
-        # Episode folders end in their number (2027-01-01-the-900-003); older ones start with it (003-the-900).
+        # Episode folders start with their number (003-the-900); dated ones end with it (2027-01-01-the-900-003).
         m = re.fullmatch(r"\d{4}-\d{2}-\d{2}-.+-(\d{3,})", d.name) or re.match(r"(\d{3,})-", d.name)
         print(f"to use it: skate.py file {m[1] if m else d.name} {it['n']} {path} --prompt-file {path.with_suffix('.txt')}, then skate.py approve")
 

@@ -18,7 +18,7 @@ Choose one story, not the whole history of skateboarding. The skill lists ten re
 
 ## Write the script and shot list
 
-Start the episode in `episodes/DATE-TOPIC-NUMBER` and write six to eight shots in a different story format from the last episode. If the story is about real skaters, register each skater in the series so their sheet replaces the host. If the script feels crowded, split it into parts that each work alone. Choose 2D motion, a still, a diagram, controlled 3D or a licensed photo for each.
+Start the episode in `episodes/NUMBER-TOPIC` and write six to eight shots in a different story format from the last episode. If the story is about real skaters, register each skater in the series so their sheet replaces the host. If the script feels crowded, split it into parts that each work alone. Choose 2D motion, a still, a diagram, controlled 3D or a licensed photo for each.
 
 **Check** — `skate.py check` reports no errors and the user has approved the narration and shot list.
 
