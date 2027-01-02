@@ -41,7 +41,15 @@ For a longer vehicle, use a study-level `frameScale` above 1 to move the camera 
 
 With `finishes`, one GLB serves as base and livery, and each finish has an `id`, a `title` and a `kind`. The site turns them into separate models: `heron-v6-near` is the livery and `heron-v6-near-silver` the base. If the title or note of a model is about its artwork, add `base` with another `title` or `note` for the plain car.
 
-A model may set `compareWith` to the exact model ID to compare by default. Use this to keep the finish and detail level the same across revisions. For an approved editable Blender master, set `blend` to its lowercase, hyphenated filename in `showcases/<id>/source/`. The viewer links to the selected GLB and its Blender master. Several levels can share one master. Reopen packed sources without the original texture folder before publishing. GitHub serves the Blender files separately from the web build.
+A model may set `compareWith` to the exact model ID to compare by default. Use this to keep the finish and detail level the same across revisions. For an approved editable Blender master, set `blend` to its lowercase, hyphenated filename and publish it as described below. The viewer links to the selected GLB and its Blender master. Several levels can share one master. Reopen packed sources without the original texture folder before publishing. 
+**Blender masters are in GitHub releases, not in git,** because every version would make each clone bigger. The release is called `blender-<id>`, and `showcases/<id>/source/SHA256SUMS` lists its files. To add one, upload it before opening the pull request:
+
+```sh
+gh release upload blender-challenger showcases/challenger/source/v7-amiya.blend
+(cd showcases/challenger/source && sha256sum v7-amiya.blend >> SHA256SUMS)    # on a Mac: shasum -a 256
+```
+
+`node website/blender.mjs` compares the list with the releases, and runs on pull requests that change it. To get the files: `gh release download blender-challenger -D showcases/challenger/source`.
 
 `references` shows the pictures a use case began with above its timeline: a `title`, a `note` and `images`, each with a `file` in the same folder and an `alt` text. Credit other people's characters or photos in the note.
 

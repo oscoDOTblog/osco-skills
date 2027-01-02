@@ -1,0 +1,21 @@
+name: Blender files
+
+on:
+  # The masters live in releases, so a pull request that lists one needs it uploaded first.
+  pull_request:
+    paths: ['showcases/*/source/**', 'website/blender.mjs', '.github/workflows/blender-files.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  uploaded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node website/blender.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

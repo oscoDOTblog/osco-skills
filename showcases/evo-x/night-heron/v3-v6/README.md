@@ -61,13 +61,13 @@ Draw calls were counted in Three.js r180 with one car and its lamps on. Texture 
 
 ## Blender files
 
-`showcases/evo-x/source/heron-v1.blend` to `heron-v6.blend` hold the uncompressed models with every picture packed. They were saved with Blender 5.3 and need Blender 5 or later.
+`heron-v1.blend` to `heron-v6.blend` in the [blender-evo-x release](https://github.com/oscoDOTblog/osco-skills/releases/tag/blender-evo-x) hold the uncompressed models with every picture packed. They were saved with Blender 5.3 and need Blender 5 or later.
 
 - **Paint:** open the node group `FINISH` in the shader editor and set its value to 0 for Night Heron or 1 for Silver.
 - **Moving parts:** rotate the empties that start with `NODE_`, such as `NODE_Door_FL`. The matching mesh follows.
 - **Detail levels:** V5 and V6 have the collections `near`, `mid` and `far`. Mid and far start hidden.
 
-Changes made in Blender don't flow back into the formulas. Rebuild the files with `python showcases/evo-x/night-heron/v3-v6/blend.py showcases/evo-x/source`.
+Changes made in Blender don't flow back into the formulas. Rebuild the files with `python showcases/evo-x/night-heron/v3-v6/blend.py showcases/evo-x/source`, then upload them as the [website README](../../../../website/README.md#add-a-model) says.
 
 ## Still open
 

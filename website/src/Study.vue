@@ -21,8 +21,7 @@ const a = computed(() => find(route.params.a || study?.default)),
 const base = '/showcases/' + study?.id + '/'
 const path = (x: string, y?: string) => base + (y ? 'compare/' + x + '/' + y : x)
 const blendUrl = (file: string) =>
-  'https://github.com/oscoDOTblog/osco-skills/raw/' +
-  (import.meta.env.VITE_SOURCE_REF || 'main') + '/showcases/' + study?.id + '/source/' + file
+  'https://github.com/oscoDOTblog/osco-skills/releases/download/blender-' + study?.id + '/' + file
 // Prefer an explicit pair, then the same version on another branch, then the study default.
 function rival(m: Model) {
   const pair = study?.compare
