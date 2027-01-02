@@ -109,7 +109,7 @@ export function catalog() {
         throw Error('Invalid cockpit target for ' + study.id + '/' + m.id)
       if (m.blend !== undefined &&
           (!/^[a-z0-9-]+[.]blend$/.test(m.blend) ||
-            !existsSync(new URL('showcases/' + study.id + '/source/' + m.blend, root))))
+            !text('showcases/' + study.id + '/source/SHA256SUMS').includes('  ' + m.blend + '\n')))
         throw Error('Missing Blender master for ' + study.id + '/' + m.id)
       if (!names.has(m.skill)) throw Error('Unknown skill in ' + study.id + '/' + m.id)
       if (!providers.includes(m.provider) || Number.isNaN(Date.parse(m.made)))

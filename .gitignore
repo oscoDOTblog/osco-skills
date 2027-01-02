@@ -7,6 +7,8 @@ showcases/*/*/out/
 showcases/*/*/*/out/
 __pycache__/
 *.blend1
+# Blender masters are in GitHub releases. SHA256SUMS lists them.
+showcases/*/source/*.blend
 # Your shorts and what ./shorts setup installs
 /stories
 /.venv
