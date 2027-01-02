@@ -4,7 +4,7 @@ The repository holds agent skills. `README.md` says where a new one goes, and `n
 
 ## Making skate shorts here
 
-When the user wants a skate short, load the `skate-history-shorts` skill (`skills/ai-workflows/skate-history-shorts/SKILL.md`) and follow
+When the user wants a skate short, load the `skate-history-shorts` skill (`skills/video/skate-history-shorts/SKILL.md`) and follow
 its steps, with these differences:
 
 - Run everything from the repository root with `./shorts`. It replaces `python3 SKILL/scripts/skate.py` and `film.py`, and picks the right

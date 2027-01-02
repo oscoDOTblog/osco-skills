@@ -17,7 +17,10 @@ for path in sorted((root / "workflows").glob("*/workflow.json")):
         if not step["skills"] or set(step["skills"]) - skills:
             raise ValueError(f"Check skill names in {path} / {step['title']}")
         ordered.extend(step["skills"])
-        for phrase in ("## " + step["title"] + "\n", "**Check** — " + step["acceptance"]):
+        # A check is one text, or a list with one rule per line.
+        rules = step["acceptance"]
+        check = "**Check** — " + rules if isinstance(rules, str) else "**Check**\n\n" + "".join(f"- {r}\n" for r in rules)
+        for phrase in ("## " + step["title"] + "\n", check):
             _, match, guide = guide.partition(phrase)
             if not match:
                 raise ValueError(f"Guide is missing or reorders {phrase!r} in {path}")

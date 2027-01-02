@@ -6,8 +6,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const script = resolve('skills/ai-workflows/google-flow-clips/scripts/clips.py')
-const skate = resolve('skills/ai-workflows/skate-history-shorts/scripts/skate.py')
+const script = resolve('skills/video/google-flow-clips/scripts/clips.py')
+const skate = resolve('skills/video/skate-history-shorts/scripts/skate.py')
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const env = { ...process.env, GEMINI_API_KEY: '', PYTHONDONTWRITEBYTECODE: '1' }
 

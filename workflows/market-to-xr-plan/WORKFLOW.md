@@ -6,23 +6,86 @@ The market scan is a manual research process; pilot findings are directional, no
 
 ## Find gaps and demand
 
-Start from reusable physical verbs (align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve; also balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve), then derive roles. For dynamic loops describe changing state, consequence and recovery, and distinguish motor skill from decision-making. Search Quest first for unmet needs, including announced and in-development competitors. Then check whether Roblox players perform the same core action and show lasting demand; separate optional actions, flat button timing and social/economy-dependent engagement from solo embodied play. Hold adjacent-only, holiday-driven, or unconfirmed evidence rather than assuming a gap. Never equate missing data with zero demand. Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back. **Already have an idea?** Skip to "Write the plan".
+Start with what hands can do, then look for demand.
 
-**Check** — Each hypothesis has dated physical-verb and role searches (including dynamic precision as relevant), released/upcoming Quest competitors, dated rating counts/bands or unknowns, pressure separate from market validation, and a falsifiable XR-native distinction. Each Roblox candidate has a sourced description, actual action/agency, core/adjacent or confounded fit, evidence class, comparable metrics or explicit unknowns. Deduplicated identity and evidence coverage counts recorded. Comedy/surprise-first organic content hypotheses (expected vs actual consequence, recurrence evidence or unknowns) recorded. Separate mobile touch and desktop control mappings, preserved payoff, risks and unknowns are recorded.
+1. **Pick a physical verb,** then derive roles from it. Static: align/fit, mix/measure, tune/calibrate, inspect/classify, arrange/exhibit, prepare/serve. Dynamic: balance/stabilize, aim/redirect, intercept/catch, route/connect, detect/resolve. For dynamic loops, describe changing state, consequence and recovery, and distinguish motor skill from decision-making.
+2. **Search Quest first** for unmet needs, including announced and in-development competitors.
+3. **Then check Roblox.** Do players perform the same core action, and does demand last? Separate optional actions, flat button timing, and social or economy-dependent engagement from solo embodied play.
+
+- Hold adjacent-only, holiday-driven or unconfirmed evidence rather than assuming a gap. Never equate missing data with zero demand.
+- Start from dated evidence, and give last time's `decisions.md` to the scan so rejected concepts don't come back.
+
+**Already have an idea?** Skip to "Write the plan".
+
+**Check**
+
+- Each hypothesis has dated searches by physical verb and by role, including dynamic precision where relevant, and an XR-native distinction that could be proven wrong.
+- Released and upcoming Quest competitors are logged with dated rating counts or unknowns. Competitive pressure is separate from market validation.
+- Each Roblox candidate has a sourced description, what players actually do, direct, adjacent or confounded fit, an evidence class, and comparable metrics or unknowns.
+- Deduplicated games and evidence coverage are counted.
+- Comedy and surprise hypotheses are recorded: expected versus actual consequence, and recurrence evidence or unknowns.
+- Touch and desktop controls are mapped separately, with the payoff that survives, risks and unknowns.
 
 ## Rank the options
 
-Check rights, scope and direct competitors before scoring, including an independent upcoming-title recheck. Then rank what is left. Separate same-day discovery from later confirmation, and do not promote event spikes. If no candidate qualifies, record the decision and stop or propose a reversible 72-hour experiment on paper; do not force a prototype. For a dynamic core, explicitly record tracking/timing/recovery, comfort and performance risks and the smallest system that could be reused. Separate market validation, competitive pressure and original differentiation. Use public rating-count bands and age/growth/quality/overlap, including upcoming risks; sub-1,000 ratings are a soft open-market signal, not proof of demand or whitespace and not an automatic HOLD. Discard concepts with no defensible original advantage or unresolved material blockers; re-review research holds based solely on competition when warranted without overriding owner rejections.
+Check rights, scope and direct competitors before scoring, including an independent recheck of upcoming titles. Then rank what is left.
 
-Rubric v0.6 prioritizes organic content potential (30/100), evergreen demand (14), mobile portability (12), XR interaction (10), Quest opportunity (9), desktop portability (8), replayability (6), development simplicity (5), add-ons (4), momentum (1), solo viability/reuse (1). Can ordinary player choices, curiosity, experimentation and recoverable mistakes repeatedly produce distinct, funny, absurd or expectation-breaking 10–30-second moments? Give relative emphasis within organic content to comedy/absurdity (35%), unexpected outcomes (30%), unpredictable chain reactions (20%), visual satisfaction/skill (10%), spectacle (5%); use one 0–5 evidence-anchored rating, not additive sub-scores. Merely satisfying visuals cannot score above 2/5. Log evidence or design hypotheses, not inferred virality; design-only organic scores are capped at 3/5. Score mobile touch and desktop controls separately for preserving the same core decisions/payoff, not code compatibility or proven market demand. A strong port score does not waive XR fit or authorize a port. Keep Quest as the initial target with a minimum XR interaction score of 3/5 for shortlist eligibility plus all existing gates. Preserve old v0.2–v0.5 reports; for a comedy/surprise sensitivity pass re-evaluate O only, preserve every other dimension and gate, and label any separate design changes.
+**Score with the current rubric** in [evaluate-xr-opportunities](../../skills/ai-workflows/evaluate-xr-opportunities/SKILL.md). It alone holds the current version, weights and score limits. Organic content weighs the most: can ordinary player choices, curiosity, experimentation and recoverable mistakes repeatedly produce distinct, funny, absurd or expectation-breaking 10–30-second moments?
 
-**Check** — Independent upcoming-title recheck, rights and other gates kept apart from the 100-point score. Same-day discovery, later confirmation, and unresolved evidence stay distinct. Dynamic input/recovery, comfort, tracking and performance risks are explicit. Rubric v0.6 retains organic content potential as the highest weight (30/100; comedy, absurdity and unexpected consequences preferred; design-only capped at 3/5, satisfying-only at 2/5), mobile portability (12), desktop portability (8), and XR interaction (10; minimum score of 3/5 for Quest shortlist eligibility); sub-1,000-rated competitors do not automatically HOLD a concept, and rating count is not market validation. Evidence versus hypotheses and unknowns remain distinct from gates. If no candidate qualifies, stop or propose a reversible test on paper.
+**Evidence**
+
+- Separate same-day discovery from later confirmation, and do not promote event spikes.
+- Log evidence or design hypotheses, not inferred virality.
+- For a dynamic core, record tracking, timing, recovery, comfort and performance risks, and the smallest system that could be reused.
+
+**Competition**
+
+- Separate market validation, competitive pressure and original differentiation.
+- Use public rating-count bands with age, growth, quality and overlap, including upcoming risks. Below 1,000 ratings is a soft open-market signal. It doesn't prove demand or whitespace, and it isn't an automatic HOLD.
+- Discard concepts with no defensible original advantage or with unresolved material blockers.
+- Research holds based solely on competition can be reviewed again when warranted, without overriding owner rejections.
+
+**Platforms**
+
+- Quest stays the first target, with the rubric's minimum XR interaction score for the shortlist plus all gates.
+- Score mobile touch and desktop controls separately, for keeping the same core decisions and payoff. That is not code compatibility or proven market demand.
+- A strong port score does not waive XR fit or authorize a port.
+
+**Earlier reports** keep their totals. Rescore them only as the skill describes.
+
+**If no candidate qualifies,** record the decision and stop, or propose a reversible 72-hour experiment on paper. Do not force a prototype.
+
+**Check**
+
+- Upcoming titles were rechecked independently. Rights and the other gates are kept apart from the score.
+- Same-day discovery, later confirmation and unresolved evidence stay distinct, and so do evidence, hypotheses and unknowns.
+- Dynamic input, recovery, comfort, tracking and performance risks are explicit.
+- Scores use the current rubric, weights and score limits in evaluate-xr-opportunities, and the report names its version.
+- No concept is on HOLD only because of competitors below 1,000 ratings, and rating count is not treated as market validation.
+- If no candidate qualifies, the work stops or proposes a reversible test on paper.
 
 ## Write the plan
 
-If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from. The brief holds the core loop, up to five must-haves, what to cut first, limits, what the headset test has to show, organic comedy/surprise hypotheses (intended task, player choice, expected vs actual consequence, recovery) and a manual 10-minute / 3-distinct-clip target, and what the build agent may do alone. The plan documents shared rules/assets versus touch and desktop input/UI adapters; defer all unapproved flat-platform implementation and tests. Challenge the plan here, while changing it is free.
+If a candidate qualifies or the owner explicitly requests a research experiment, turn it into one original game: a one-page plan, and the brief the build agent works from.
 
-**Check** — Someone who reads only the plan and the brief could build the game, including player-driven comedy/surprise hypotheses and the manual organic content test target; the plan documents shared rules/assets and separate touch/desktop adapters with unapproved ports deferred; no game code exists yet.
+The brief holds:
+
+- the core loop, up to five must-haves, what to cut first, and limits
+- what the headset test has to show
+- comedy and surprise hypotheses: intended task, player choice, expected versus actual consequence, and recovery
+- the target of the manual clip test: 3 distinct clips in 10 minutes of play
+- what the build agent may do alone
+
+The plan also separates shared rules and assets from touch and desktop input/UI adapters. Defer all unapproved flat-platform implementation and tests.
+
+Challenge the plan here, while changing it is free.
+
+**Check**
+
+- Someone who reads only the plan and the brief could build the game.
+- They include player-driven comedy and surprise hypotheses, and the target of the manual clip test.
+- Shared rules and assets are separate from the touch and desktop adapters, and unapproved ports are deferred.
+- No game code exists yet.
 
 ## Approve, then create the repository
 

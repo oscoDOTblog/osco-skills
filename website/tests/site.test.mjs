@@ -130,3 +130,28 @@ test('Evo X Gemini V3–V6 preserve RHD cockpit sockets and V4–V6 mechanical p
       assert.equal(nodes.filter((n) => n.name === name).length, 1, id + ':' + name)
   }
 })
+
+test('The XR rubric adds up to 100, and its weights and version stay in one file', () => {
+  const home = 'skills/ai-workflows/evaluate-xr-opportunities/SKILL.md'
+  const rubric = readFileSync(home, 'utf8')
+  const weights = [...rubric.matchAll(/^\| ([^|]+) \| (\d+) \|/gm)]
+  assert.equal(weights.length, 11)
+  assert.equal(weights.reduce((sum, [, , w]) => sum + Number(w), 0), 100)
+  const version = rubric.match(/rubric (v\d+\.\d+)/)[1]
+  const template = readFileSync('skills/ai-workflows/evaluate-xr-opportunities/assets/template.md', 'utf8')
+  for (const [, name] of weights) assert(template.includes('| ' + name + ' | [ ] |'), name)
+  for (const file of [
+    'skills/ai-workflows/evaluate-xr-opportunities/assets/template.md',
+    'skills/ai-workflows/scout-game-trends/SKILL.md',
+    'skills/ai-workflows/scout-game-trends/assets/template.md',
+    'skills/ai-workflows/plan-xr-mvp/SKILL.md',
+    'skills/ai-workflows/plan-xr-mvp/assets/plan.md',
+    'skills/ai-workflows/build-xr-mvp/SKILL.md',
+    'workflows/market-to-xr-plan/WORKFLOW.md',
+    'workflows/market-to-xr-plan/workflow.json',
+  ]) {
+    const text = readFileSync(file, 'utf8')
+    assert(!text.includes(version), file + ' repeats the rubric version')
+    assert.doesNotMatch(text, /\d+\/100\b/, file + ' repeats a rubric weight')
+  }
+})
