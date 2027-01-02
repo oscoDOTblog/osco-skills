@@ -26,7 +26,7 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 
 | Dimension | Weight | Score (0–5 or unknown) | Contribution | Evidence / confidence |
 | --- | ---: | --- | ---: | --- |
-| Organic content potential | 30 | unknown | — | [multiple moment types, frequency, source, evidence vs hypothesis; design-only ≤3] |
+| Organic content potential | 30 | unknown | — | [comic/surprising player-driven moment families; expected vs actual consequence, frequency, source, evidence vs hypothesis; design-only ≤3, visual satisfaction alone ≤2] |
 | Evergreen demand | 14 | unknown | — | [history, non-event coverage, direct vs adjacent] |
 | Mobile portability | 12 | unknown | — | [touch input → decision → payoff, screen/performance risks, redesign, evidence vs assumption] |
 | XR interaction | 10 | unknown | — | [embodied value; minimum 3/5 for shortlist] |
@@ -38,15 +38,15 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 | Recent momentum | 1 | unknown | — | [comparable periods] |
 | Solo viability and asset reuse | 1 | unknown | — | [ ] |
 
-- Rubric version: content-first/cross-platform v0.5 (preserve v0.2–v0.4 totals; explicit retrospective rescore only; label design changes).
+- Rubric version: comedy-and-surprise-first v0.6 (preserve v0.2–v0.5 totals; for sensitivity re-evaluate O only, retain other dimensions/gates; label any separate design changes).
 - Total / interval / coverage: [ ]
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
 - Per-title bands: 0–49 minimal / 50–249 early niche / 250–999 open/emerging / 1,000–4,999 established / 5,000–19,999 major / 20,000+ potential leader / unknown. Heuristics, not gates; no auto-HOLD or gap-proof below 1,000; assess growth, age, quality, overlap, aggregate and upcoming risk: [ ]
 - Prior competition-only holds re-reviewed (reason and dated evidence; owner rejections preserved): [ ]
-- Organic content: [mechanics → moment → payoff; distinct types, natural frequency, first-person/vertical legibility; source and evidence vs hypothesis]
+- Organic content: [normal task → player decision/experiment/mistake → expected vs actual result or reaction → recovery; distinct variations, recurrence, evidence source vs hypothesis, vertical legibility; relative emphasis: comedy/absurdity 35%, unexpected outcomes 30%, unpredictable chain reactions 20%, visual satisfaction/skill 10%, spectacular visuals 5%; one 0–5 score, not five additive scores]
 - Cross-platform design: [shared state/rules/assets versus platform adapters; touch mapping, desktop mapping, retained/lost payoff, performance/UI risks and low-cost falsifier per platform; port validation separate from market validation; park future implementations]
-- Manual clip test proposal: [10 minutes of normal play; ≥3 distinct compelling 10–30-second moments; timestamp/trigger/payoff/readability log; do not stage or publish; untested until human play]
+- Manual clip test proposal: [10 minutes of normal play; ≥3 distinct compelling 10–30-second moments aligned with approved goal; timestamp, expectation, choice, punchline/consequence and recovery, lens, variety, player reaction if observed, readability; separate merely satisfying clips, actual qualifying count vs target; do not stage or publish; untested until human play]
 - Strongest counterargument / cheapest reversible test (72-hour proposal only, no build): [ ]
 - One core loop without idle/upgrade/matchmaking dependencies / matched flat comparator / time-boxed milestones: [ ]
 - Dynamic test measures if applicable (successful input / unintentional failures / recovery time / comfort / voluntary replay / target-device frame stability): [ ]
