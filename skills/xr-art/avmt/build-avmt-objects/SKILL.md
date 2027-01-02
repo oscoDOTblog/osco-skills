@@ -1,6 +1,6 @@
 ---
 name: build-avmt-objects
-description: Create and refine original 3D vocabulary objects and matching text-free 2D cards for A Very Mandarin Time (AVMT, atos-avmt), from word to concept art to a Quest-ready model. Use for Mandarin lesson props, Chinese painting-inspired Blender recipes, GLB asset batches and checking whether a learner can distinguish similar concepts on web and Quest AR.
+description: Create and refine original 3D vocabulary objects, people and phrase scenes with matching text-free 2D cards for A Very Mandarin Time (AVMT, atos-avmt), from word to concept art to a Quest-ready model. Use for Mandarin lesson props, character sheets and word sketches, scenes that show who is speaking, Chinese painting-inspired Blender recipes, GLB asset batches and checking whether a learner can distinguish similar concepts on web and Quest AR.
 ---
 
 # Build AVMT Objects
@@ -19,6 +19,8 @@ npx skills add oscoDOTblog/osco-skills --skill build-avmt-objects model-from-con
 | 4. Check colors, then merge and check the file | direct-xr-art, build-xr-assets, audit-xr-glb |
 | 5. Make the cards and test the lookalikes | This one |
 | 6. Hand over, or add to the app | This one |
+
+**Sketches only, or anything with people in it?** Read [people-and-scenes.md](references/people-and-scenes.md) first. It covers character sheets, word sketches and scenes that stand for a phrase.
 
 If one of the shared skills isn't installed, follow the same step by hand and say what couldn't be checked. Keep generation in the authoring environment. A skill can't switch models, so the caller picks the model.
 
@@ -43,7 +45,7 @@ The [apple](assets/apple.png) and [book](assets/book.png) show the framing and l
 
 - Build real geometry in Blender: metres, Z up in Blender and Y up in the GLB, origin at the center of the base unless the use needs another pivot. Use closed shapes, named opaque materials from [ink.json](references/ink.json), and an editable recipe.
 - `apple` and `book` have finished recipes, with commands below. For any other word, write a new recipe with `build(level, rng)`, or adapt the examples in the work area. Leave the installed examples unchanged. If you run the examples through build-xr-assets' exporter, set `AVMT_KEY` and use `lod0.glb` for the card.
-- Set `role` to `word` in each `target.json`. Six options and a prompt can be in view together, which is why the limits are low. Add simpler versions or sockets only when they're useful.
+- Set `role` in each `target.json`: `word` for an object, `person` for one figure, `scene` for two people with props. Six word options and a prompt can be in view together, which is why that limit is low. A question with scenes shows at most four and a prompt. Add simpler versions or sockets only when they're useful.
 
 ## 4. Check, then get it ready for the headset
 

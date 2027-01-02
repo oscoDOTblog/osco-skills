@@ -105,7 +105,7 @@ Each project sets its own number of concept rounds and its Meta Quest limits in 
 
 | Skill | Use it to |
 | --- | --- |
-| [build-avmt-objects](skills/xr-art/avmt/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props and matching cards for A Very Mandarin Time |
+| [build-avmt-objects](skills/xr-art/avmt/build-avmt-objects/SKILL.md) | Make Mandarin vocabulary props, people, phrase scenes and matching cards for A Very Mandarin Time |
 
 ## Gameplay
 
