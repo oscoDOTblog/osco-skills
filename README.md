@@ -16,6 +16,12 @@ You can list several names after `--skill`. Install only what a project needs, b
 
 Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for people and a workflow.json with ordered steps, skill names and acceptance checks for the catalog. Install the skills by name. Keep individual skill references and automation in their original folders. Run `python3 workflows/check.py` to verify the guides.
 
+**When to use each XR game workflow**
+
+![Flow diagram: Market to XR plan, XR plan to MVP, then play it on your headset. If it is worth keeping, XR playtest rounds repeat, with XR MVP to objects and XR characters as side trips. Quest store release comes last.](workflows/xr-game-map.svg)
+
+You can start partway. With your own idea, skip the market research in part 1 and go straight to writing the plan. Do the first pass of Meta's requirements as soon as you decide to publish, not at the end.
+
 | Workflow | Outcome |
 | --- | --- |
 | [Market to XR plan](workflows/market-to-xr-plan/WORKFLOW.md) | Part 1 of the XR game pipeline. Research what is worth building and end with one approved game plan in its own repository. Builds nothing. |
