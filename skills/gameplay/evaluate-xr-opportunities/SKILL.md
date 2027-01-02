@@ -5,7 +5,7 @@ description: "Screen and rank original XR game opportunities from Quest-first ga
 
 # Evaluate XR Opportunities
 
-Draft v0.9 template (rubric v0.5). Run manually and revise after a real pilot; do not claim the process is automated or validated.
+Draft v0.10 template (rubric v0.6: comedy and surprise first). Run manually and revise after a real pilot; do not claim the process is automated or validated.
 
 ## Separate eligibility from appeal
 
@@ -25,7 +25,7 @@ Use scores 0–5: 0 absent, 1 poor, 2 weak, 3 plausible, 4 strong, 5 exceptional
 
 | Dimension | Weight | Anchor for 5 |
 | --- | ---: | --- |
-| Organic content potential | 30 | Ordinary gameplay repeatedly generates distinct, immediately readable short-form moments across sessions |
+| Organic content potential | 30 | Ordinary gameplay repeatedly generates distinct, immediately readable humorous, absurd or expectation-breaking moments across sessions |
 | Evergreen demand | 14 | Recurring meaningful activity across year-spanning evidence windows, including non-event periods, and a durable loop |
 | Mobile portability | 12 | Touch-first controls preserve the same satisfying core decisions and payoff with little redesign |
 | XR interaction potential | 10 | Physical input is the core pleasure |
@@ -39,18 +39,32 @@ Use scores 0–5: 0 absent, 1 poor, 2 weak, 3 plausible, 4 strong, 5 exceptional
 
 Evergreen scoring anchors: 0 no durable demand; 1 new hit/weak evidence or faded; 2 promising short history or indirect weak signals; 3 established family of games but imperfect evidence for this specific loop; 4 strong current demand and historical interest/corroboration across independent titles or periods, but incomplete year-spanning non-event continuity; 5 proven recurring meaningful demand across year-spanning comparable evidence including non-event periods. Unknown when age/history/genre relevance is too uncertain to assess. Age alone, historical peaks, single snapshots and latest holiday events cannot justify a 5. Distinguish direct source history from adjacent genre evidence; cap indirect-only support at 3. Momentum uses comparable recent windows (0 adverse/no demand; 1 weak/declining; 2 stable/limited; 3 modest growth; 4 strong growth; 5 sustained strong growth); use unknown if no comparable metric exists. Solo launch remains a hard gate even if reuse is strong.
 
-Organic content potential (30/100, the highest-weighted dimension) measures whether the core loop naturally generates short-form video moments during normal play, not the size of an influencer audience, existing view counts, trailer quality, paid promotion or the likelihood of going viral. Consider visible cause → action → payoff, surprise or skill, understandable stakes without lengthy narration, frequency, variety, and legibility in ordinary first-person capture (including a vertical crop). Distinguish this from replayability (why a player returns). Prioritize mechanics that repeatedly produce fresh standalone clips: setup/action/payoff, recoverable failures, surprising systemic combinations, skill mastery, visible transformations, or funny consequences. Avoid dependent scripted gags, repetitive fixed reveals and content that requires paid acquisition or a constant stream of manually authored scenarios. Assess shareability in a normal vertical crop, not guaranteed reach or sustainable revenue. Record the specific event-producing mechanics, example moments, frequency evidence, and whether observations come from the proposed prototype, comparable ordinary gameplay, or design hypotheses. Do not reward staged glitches, harassment, sensational edits, or unsafe behavior. An attractive montage may demonstrate a moment, not its normal frequency.
+## Organic content potential (30/100): comedy and surprise first
+
+Evaluate the loop's ability to generate amusing, absurd or startling short-form moments during ordinary player-led play, not predicted views, existing creator reach, trailer quality, paid promotion or revenue. The aim is a self-contained expectation → player action → unexpected consequence/reaction that a first-time viewer understands quickly. Comedy and harmless shock/surprise are the strategic priority; satisfying motion, routine mastery and attractive visuals support content but are not enough by themselves.
+
+Use these **relative design priorities within the 30-point criterion**, not five new overall weights or a second additive calculation (retain the single 0–5 evidence-anchored rating):
+| Lens | Relative emphasis | What to look for |
+| --- | ---: | --- |
+| Comedy and absurdity | 35% | Visually readable incongruity, comic character/object reactions, absurd player decisions |
+| Unexpected outcomes | 30% | A clear baseline expectation is broken by an unusual result or discovery |
+| Unpredictable chain reactions | 20% | Interacting rules produce surprising, recoverable consequences; varied rather than predetermined |
+| Visual satisfaction and skill | 10% | Execution, satisfying reversal/recovery, transformations that support the punchline |
+| Spectacular visuals | 5% | Readable visual emphasis that reinforces a moment, not art quality alone |
+
+A moment may span lenses; identify the primary payoff and supporting factors, do not count the same event multiple times. Frequency, distinct variety, repeatability, accessibility/legibility including a vertical crop, and evidence confidence apply to all lenses. For each candidate ask: (1) what is the intended task? (2) what plausible curiosity, wrong choice, tool combination or experiment might a player try? (3) what funny/unexpected yet bounded systemic outcome results, and how does it reset/recover? Prefer mechanics whose normal interactions and optional experimentation generate diverse consequences using shared rules, not a constantly authored list of jokes, NPC lines or fixed random reveals. Distinguish emergent variation from staged outcomes and replayability (why players return). Do not reward harmful shock, cruelty, harassment, humiliation of real people, graphic injury, unsafe behavior, misleading editing or exploit-driven glitches. Choose safe fictional, audience-appropriate comedy and recoverable surprises. Avoid claiming that any type guarantees viral reach.
 
 Organic content anchors (0–5):
-- 0: ordinary gameplay offers no compelling standalone moment, supported by evidence.
-- 1: moments require substantial explanation, staging or editing to become interesting.
-- 2: occasional recognizable payoff, but limited variety or frequency.
-- 3: a plausible recurring, self-contained moment with a visible action and payoff.
-- 4: several distinct kinds of moment emerge from interacting mechanics, skill, variation or recoverable mistakes, with credible evidence of recurrence.
-- 5: repeatable, distinct, compelling moments observed across multiple ordinary play sessions, without scripting.
-- Unknown: insufficient evidence to justify a score. Label design judgments provisional; design-only hypotheses can reach 3 but not 4 or 5. Comparable ordinary-play evidence may support a provisional 4 if it demonstrates recurrence of the actual proposed mechanic; 5 requires observation across multiple ordinary sessions of the proposed game. Do not claim observed recurrence from a concept or a curated highlight reel alone.
+- 0: evidence that ordinary gameplay produces no compelling standalone moment.
+- 1: an interesting clip relies on staging, extensive explanation, editing or a one-off authored gag; normal play offers little punchline potential.
+- 2: recognizable or satisfying payoff, occasional surprise, or a funny outcome whose recurring frequency/variety is weak; visually pleasing routine interaction alone cannot score above 2.
+- 3: plausible repeatable, player-driven funny, absurd or expectation-breaking outcomes with readable setup, action and payoff and multiple possible variations, including normal play or safe recoverable mistakes.
+- 4: credible evidence of recurring, distinct humorous or startling moment families from interacting mechanics, player choices or recoverable failure during ordinary play.
+- 5: repeated distinct compelling humorous or expectation-breaking moments observed across multiple ordinary sessions of the proposed prototype, without staging or scripting each outcome.
+- Unknown: insufficient evidence even for a defensible hypothesis. Label design judgments provisional; design-only hypotheses can reach 3 but not 4 or 5. Comparable ordinary-play evidence may support a provisional 4 if it demonstrates recurrence of the actual proposed mechanic; 5 requires observation across multiple ordinary sessions of this game. Do not claim observed recurrence from a curated montage or concept alone.
 
-For new plans, identify multiple distinct moment families where plausible (not extra features), prioritize organic evidence in the cheapest falsifier, and write hypotheses and a manual 10-minute organic clip test: aim for at least 3 distinct, compelling 10–30-second moments from uninterrupted ordinary play, with no staged outcomes, extra progression or custom capture features. Log timestamps, moment type, trigger/action/payoff, readability in a vertical crop, and why a viewer would care. A person unfamiliar with the game should be able to understand the moment without a long explanation. Log the actual count and limitations; distinguish an unmet target from an untested target. Capture only with authorization; timestamp notes suffice for the test, and publication is not required. The test is a decision aid, not a new hard eligibility gate or a prediction of views. A failed clip target prompts reconsideration of the core loop/content strategy, not automatic rejection.
+For new plans, identify distinct moment families where plausible within the approved loop, prioritize the cheapest falsifier, and propose the existing manual organic clip test: 10 minutes of uninterrupted ordinary play, at least 3 distinct compelling 10–30-second moments. Seek funny or expectation-breaking outcomes; separately record merely satisfying clips and whether they qualify under the approved content goal. Log timestamp, expected outcome, trigger/player choice, actual outcome/reaction, primary lens, recovery, variation, viewer readability in a vertical crop, and why a viewer unfamiliar with the game would care. Note spontaneous player laughter/surprise/replay or neutral reaction where observed; never infer viewer reach from it. Compare actual counts and limitations to the target; unmet is distinct from untested. Repeat across fresh players or sessions where feasible before raising evidence-based scores. Capture only with authorization; timestamp notes suffice, no publication, staged outcomes, extra progression or custom capture features. The target is a decision aid, not a hard eligibility gate. A failed clip target prompts reassessment of the core loop/content strategy; do not add scope to rescue it. Respect the content goal in existing approved briefs, not a retroactive change to their test or approval.
+
 
 ## Cross-platform portability (mobile and desktop scored separately)
 
@@ -82,7 +96,7 @@ Quest opportunity anchors (0–5):
 
 Sub-1,000 direct competitors do not automatically trigger HOLD. A competing loop can remain a research priority when the proposed independent design has a specific meaningful improvement (e.g. embodied feel, depth, readability, systemic variation, quality or value), credible evidence or a falsifiable hypothesis, and a reversible test. Hold if the unmet need/advantage is indefensible, a strong competitor already satisfies it, or another material blocker remains unresolved. Original identity, independent implementation, and rights gates remain unchanged for all competitors; a cosmetic reskin or specific existing-game recreation never qualifies. Production eligibility still requires all gates and explicit approval.
 
-Rubric versions: v0.5 applies prospectively, with v0.2–v0.4 reports preserved as historical observations. Use explicit retrospective rescoring with missing evidence recorded as unknown, retain old totals and state changes to the design. Preserve owner rejections; earlier research holds based solely on competition may be re-reviewed under the competition-aware policy with dated reasons.
+Rubric versions: v0.6 applies prospectively, with v0.2–v0.5 reports preserved as historical observations. For a comedy/surprise sensitivity pass, preserve every other dimension and all gates; re-evaluate only the organic rating (or explicitly label and justify any separate design change). Use explicit retrospective rescoring with missing evidence recorded as unknown, retain old totals and state changes to the design. Preserve owner rejections; earlier research holds based solely on competition may be re-reviewed under the competition-aware policy with dated reasons.
 
 Contribution = weight × score / 5. Add known contributions; for unknowns report the possible score range [known total, known total + unknown weight] and coverage (100 minus unknown weight). Never convert unknown into a favorable score or normalize partial evidence to 100. A shortlist requires all gates pass (including XR interaction ≥3/5), complete rubric and ≥75; otherwise label provisional/watchlist/reject. Scores and thresholds are decision aids, not probabilities.
 
