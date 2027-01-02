@@ -16,6 +16,7 @@ import {
   refresh,
   saveDraft,
   send,
+  setCoverage,
   takenAccounts,
   uploadSummary,
 } from '../../skills/video/immria-uploads/scripts/immria.mjs'
@@ -195,6 +196,28 @@ test('Sending uploads the file, keeps the token from storage, and never repeats 
   assert.equal(readLog(dir).length, 2)
 })
 
+test('An account set shows which of its accounts have the video', () => {
+  const set = { setId: 's1', name: 'Skate', accounts: ACCOUNTS }
+  const log = (...entries) =>
+    entries.map(([status, accounts], key) => ({
+      key, status, sentAt: new Date().toISOString(),
+      accounts: Object.entries(accounts).map(([accountId, state]) => ({ accountId, status: state })),
+    }))
+  const states = (entries) => setCoverage(set, entries).accounts.map((a) => a.status)
+  assert.deepEqual(states([]), ['missing', 'missing', 'missing', 'unsupported'])
+
+  const partial = setCoverage(set, log(['partial', { yt_1: 'success', ig_1: 'failed' }], ['scheduled', { tt_1: 'scheduled' }]))
+  assert.deepEqual([partial.done, partial.total, partial.missing], [1, 4, ['ig_1']])
+  assert.deepEqual(partial.accounts.map((a) => a.text), ['posted', 'failed', 'scheduled', 'post it on the Immria website'])
+
+  // Cancelled posts do not count, a retry replaces a failure, and a later failure does not undo a success.
+  assert.deepEqual(states(log(['cancelled', { yt_1: 'scheduled' }])).slice(0, 1), ['missing'])
+  assert.equal(states(log(['failed', { ig_1: 'failed' }], ['processing', { ig_1: 'processing' }]))[1], 'processing')
+  assert.equal(states(log(['posted', { ig_1: 'success' }], ['failed', { ig_1: 'failed' }]))[1], 'success')
+  // Nobody knows whether this one went out, so it must not be offered again.
+  assert.deepEqual(setCoverage(set, log(['unknown', { yt_1: 'unknown' }])).missing, ['ig_1', 'tt_1'])
+})
+
 test('Two sends at once post once', async (t) => {
   const { dir } = makeEpisode(t)
   const { client, state } = await fakeImmria(t)
@@ -282,6 +305,7 @@ test('The command line sends nothing without --yes, and finds episodes by number
   assert.equal(state.uploads.length + state.posts.length, 0)
   assert.match((await run('send', '011', '--yes')).out, /SCHEDULED/)
   assert.equal(state.posts.length, 1)
+  assert.match((await run('status', '011')).out, /Set "Skate": 0 of 4\n {2}youtube channel: scheduled/)
   assert.match((await run('cancel', '011')).out, /CANCELLED/)
   assert.match((await run('send', '011', '--force')).out, /Unknown option --force/)
 })
@@ -329,6 +353,10 @@ test('The viewer can post from localhost only, and never shows the token', async
   assert.equal(immria.state.posts.length, 1)
   assert.equal(scanStories(root).series[0].episodes[0].upload.status, 'processing')
 
+  const list = await (await fetch(viewer + '/__uploads/skate')).json()
+  assert.deepEqual(list.episodes['011-el-toro'].map((s) => [s.name, s.done, s.total]), [['Skate', 0, 4]])
+  assert.equal((await fetch(viewer + '/__uploads/nothing')).status, 404)
+  assert.equal((await fetch(viewer + '/__uploads/skate', { headers: { Origin: 'https://evil.example' } })).status, 403)
   assert.equal((await ask('/constructor', {})).status, 405)
   assert.equal((await fetch(viewer + '/__uploads/skate/..%2f..')).status, 404)
   assert.equal(await (await fetch(viewer + '/other')).text(), 'next')

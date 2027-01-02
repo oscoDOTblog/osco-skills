@@ -42,7 +42,8 @@ node SKILL/scripts/immria.mjs accounts    # shows the connected accounts, so you
 3. **Stop here.** Show the user the video, the accounts, the title, the text and the time, and ask. Posting is public and cannot be fully undone, so a yes to the script,
    the render or an earlier video does not count. In the osco-skills clone they can also review, edit and send it themselves: `./shorts ui`, then the episode's **Upload** tab.
 4. **Send.** Only after that yes: `immria.mjs send FOLDER --yes`. It uploads the file, posts or schedules it, and waits up to 3 minutes for the result. Give it 10 minutes before timing out.
-5. **Report** each account separately, with its link. `immria.mjs status FOLDER` asks again later.
+5. **Report** each account separately, with its link. `immria.mjs status FOLDER` asks again later, and shows how many accounts of each account set have
+   the video. It only knows about uploads sent with this skill, not ones the user made on the Immria website.
 
 ## What to tell the user
 

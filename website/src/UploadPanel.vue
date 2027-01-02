@@ -27,6 +27,14 @@ interface LogEntry {
   error: string | null
   accounts: (Account & { status: string; text: string; url: string | null; error: string | null })[]
 }
+interface Coverage {
+  setId: string
+  name: string
+  total: number
+  done: number
+  missing: string[]
+  accounts: (Account & { status: string; text: string })[]
+}
 interface View {
   immria: {
     connected: boolean
@@ -38,6 +46,7 @@ interface View {
   saved: boolean
   draft: Draft
   problems: string[]
+  coverage: Coverage[]
   taken: string[]
   log: LogEntry[]
   error: string
@@ -59,7 +68,13 @@ const chosen = computed(() =>
 const has = (platform: string) => chosen.value.some((a) => a.platform === platform)
 const repeated = computed(() => chosen.value.filter((a) => view.value?.taken.includes(a.accountId)))
 const descriptionBytes = computed(() => new TextEncoder().encode(draft.value?.youtube.description ?? '').length)
-const LABELS: Record<string, string> = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' }
+const LABELS: Record<string, string> = {
+  youtube: 'YouTube',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  threads: 'Threads',
+  facebook: 'Facebook',
+}
 const label = (platform: string) => LABELS[platform] ?? platform
 const names = (accounts: Account[]) =>
   accounts.map((a) => `${label(a.platform)} ${a.username || a.displayName || ''}`.trim()).join(', ')
@@ -158,6 +173,9 @@ const when = (iso: string) =>
     timeZoneName: 'short',
   })
 
+const mark = (status: string) =>
+  status === 'success' ? '✓' : status === 'failed' ? '✗' : ['missing', 'unsupported'].includes(status) ? '–' : '…'
+
 const badge = (status: string) =>
   ['posted', 'success'].includes(status)
     ? 'ok'
@@ -249,6 +267,26 @@ onUnmounted(() => clearInterval(timer))
             </div>
           </template>
         </article>
+      </section>
+
+      <section v-if="view.coverage.length" class="box coverage">
+        <strong>Account sets</strong>
+        <article v-for="set in view.coverage" :key="set.setId" class="entry">
+          <div class="row">
+            <span>
+              {{ set.name }}
+              <span class="tag" :class="set.done === set.total ? 'ok' : set.done ? 'amber' : ''">{{ set.done }} of {{ set.total }}</span>
+            </span>
+            <button v-if="set.missing.length" class="btn" @click="draft.accountIds = [...set.missing]">Select missing</button>
+          </div>
+          <ul class="marks">
+            <li v-for="account in set.accounts" :key="account.accountId" :class="account.status">
+              <span aria-hidden="true">{{ mark(account.status) }}</span>
+              <span><b>{{ label(account.platform) }}</b> {{ account.username }}: {{ account.text }}</span>
+            </li>
+          </ul>
+        </article>
+        <p class="small">Counts videos sent from here. Immria does not report ones you posted on its website.</p>
       </section>
 
       <section class="box">
@@ -505,6 +543,25 @@ li .textlink {
   gap: 10px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+.marks {
+  list-style: none;
+  padding: 0;
+}
+.marks li {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 6px;
+}
+.marks .success > :first-child {
+  color: #3fb950;
+}
+.marks .failed {
+  color: #e3a008;
+}
+.marks .missing,
+.marks .unsupported {
+  color: var(--muted);
 }
 .confirm {
   display: grid;

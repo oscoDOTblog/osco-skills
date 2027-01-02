@@ -303,6 +303,34 @@ export function takenAccounts(log) {
     .flatMap((entry) => entry.accounts.filter((account) => !DEAD.includes(account.status)))
 }
 
+/** How far one video has got in an account set: the newest status that counts, for each account. */
+export function setCoverage(set, log) {
+  const accounts = set.accounts.map(({ accountId, platform, username, displayName }) => {
+    const sent = log
+      .filter((entry) => !['cancelled', 'deleted'].includes(entry.status))
+      .flatMap((entry) => entry.accounts)
+      .filter((account) => account.accountId === accountId)
+    // A video that is there stays there, whatever a later attempt did.
+    const best = sent.find((account) => account.status === 'success') ??
+      sent.findLast((account) => !DEAD.includes(account.status)) ??
+      sent.at(-1)
+    const supported = PLATFORMS.includes(platform)
+    const status = best?.status ?? (supported ? 'missing' : 'unsupported')
+    return {
+      accountId, platform, username: username || displayName || '', status,
+      text: { missing: 'not sent', unsupported: 'post it on the Immria website' }[status] ?? statusText({ platform, status }),
+    }
+  })
+  return {
+    setId: set.setId,
+    name: set.name,
+    total: accounts.length,
+    done: accounts.filter((account) => account.status === 'success').length,
+    missing: accounts.filter((account) => ['missing', 'failed'].includes(account.status)).map((account) => account.accountId),
+    accounts,
+  }
+}
+
 /** One line about the episode for lists, or null if it was never sent. */
 export function uploadSummary(dir) {
   let log
@@ -437,6 +465,13 @@ export function findFolder(name = '.') {
   throw Error(`No folder or episode '${name}'`)
 }
 
+function printCoverage(sets, log) {
+  for (const set of sets.map((each) => setCoverage(each, log))) {
+    console.log(`Set "${set.name}": ${set.done} of ${set.total}`)
+    for (const account of set.accounts) console.log(`  ${accountName(account)}: ${account.text}`)
+  }
+}
+
 function printLog(log) {
   if (!log.length) return console.log('Never sent')
   for (const entry of log) {
@@ -452,7 +487,7 @@ const USAGE = `immria.mjs accounts          accounts and account sets connected 
 immria.mjs draft  FOLDER     write upload.json if there is none, and show it
 immria.mjs check  FOLDER     show exactly what would be posted. Sends nothing
 immria.mjs send   FOLDER --yes [--again]   post it, or schedule it if scheduledFor is set
-immria.mjs status FOLDER     ask Immria what happened
+immria.mjs status FOLDER     ask Immria what happened, and which accounts of each set are done
 immria.mjs cancel FOLDER     cancel the scheduled post
 
 FOLDER holds upload.json. In a skate shorts series, an episode number works too.
@@ -475,7 +510,11 @@ async function main([command, ...rest]) {
   if (!['draft', 'check', 'send', 'status', 'cancel'].includes(command)) throw Error(`Unknown command '${command}'\n${USAGE}`)
 
   const dir = findFolder(rest.find((arg) => !arg.startsWith('--')))
-  if (command === 'status') return printLog(await refresh(dir, client))
+  if (command === 'status') {
+    const log = await refresh(dir, client)
+    printLog(log)
+    return printCoverage(await client.accountSets(), log)
+  }
   if (command === 'cancel') return printLog([await cancel(dir, client)])
   const { saved, draft } = readDraft(dir)
   if (command === 'draft') {
