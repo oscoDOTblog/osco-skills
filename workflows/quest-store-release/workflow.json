@@ -10,6 +10,17 @@
       "acceptance": "Each answer has supporting evidence or an explicit unresolved question."
     },
     {
+      "title": "Check Meta's requirements",
+      "skills": [
+        "check-quest-requirements"
+      ],
+      "acceptance": [
+        "The list was compared with Meta's current page.",
+        "Everything that needs the installed app was tried on a headset, with the device and build in the proof.",
+        "Required points that are still open are named."
+      ]
+    },
+    {
       "title": "Capture the build",
       "skills": [
         "take-quest-screenshots",

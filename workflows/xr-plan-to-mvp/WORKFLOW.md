@@ -89,7 +89,7 @@ With a `testSite` in the brief, every passed stage goes to one Vercel address th
 
 ## After the headset test
 
-- **Play again:** put at most five notes into a new brief in the same repository, give it a new yes, and repeat from "Make it a game".
+- **Play again:** give your notes to [XR playtest rounds](../xr-playtest-rounds/WORKFLOW.md), part 4. You pick up to five changes per round.
 - **It has independent features to add:** use the feature batches in [iwsdk-agent-kit](https://github.com/oscoDOTblog/iwsdk-agent-kit).
 - **Drop it:** add the reason to `decisions.md` for the next scan.
 - **You want to keep it and it needs real art:** continue with [XR MVP to objects](../xr-mvp-to-objects/WORKFLOW.md), part 3.

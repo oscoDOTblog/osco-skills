@@ -86,6 +86,8 @@ These rules come from Gate Boss, which went through several rounds of art before
 
 ## What comes next
 
+- **There are people in the game:** continue with [XR characters](../xr-characters/WORKFLOW.md).
+- **Play it again:** [XR playtest rounds](../xr-playtest-rounds/WORKFLOW.md), part 4.
 - **The game is going to the store:** continue with [Quest store release](../quest-store-release/WORKFLOW.md).
 - **One object should be a showpiece:** give it its own rounds with [Concept to XR asset](../concept-to-xr-asset/WORKFLOW.md).
 - **A new feature gets added later:** add its objects to the same list. The look stays.

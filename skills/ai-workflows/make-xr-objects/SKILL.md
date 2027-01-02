@@ -88,5 +88,5 @@ Show the user the object in the game, in the headset when they can.
 
 - Tried on one finished MVP: nine objects listed, two modeled in Blender by Claude, one revised, both checked in the emulator. Astra hasn't worked from these orders yet, and no Meshy model was bought for the test.
 - `fit` was also run on older models with known faults. It finds wrong sizes, turned models, lost part names, leftovers and cost. It can't judge looks.
-- Rigged characters need bones, poses and color masks, which this doesn't cover.
+- Characters with a skeleton need make-xr-characters.
 - `measure.mjs` needs IWSDK's dev server. Elsewhere, take the sizes from the code.

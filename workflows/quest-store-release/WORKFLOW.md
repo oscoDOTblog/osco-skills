@@ -1,12 +1,22 @@
 # Quest store release
 
-Prepare a reviewable store media and data-use package.
+Check Meta's requirements and prepare a reviewable store media and data-use package.
 
 ## Inventory the release
 
 Record the build, features, actual data use and permissions. Identify unanswered questions before drafting form responses.
 
 **Check** — Each answer has supporting evidence or an explicit unresolved question.
+
+## Check Meta's requirements
+
+Run through the requirements on the signed, installed build. Do a first pass much earlier, when you decide to publish the game, because pausing, the offline notice and the loading sign need code.
+
+**Check**
+
+- The list was compared with Meta's current page.
+- Everything that needs the installed app was tried on a headset, with the device and build in the proof.
+- Required points that are still open are named.
 
 ## Capture the build
 
@@ -23,5 +33,5 @@ For an add-on, produce the required logo, icon and crops. Skip this step for a b
 ## Install the skills used across these steps
 
 ```sh
-npx skills add oscoDOTblog/osco-skills --skill pass-quest-data-use-checkup take-quest-screenshots make-quest-trailer make-quest-dlc-art
+npx skills add oscoDOTblog/osco-skills --skill pass-quest-data-use-checkup check-quest-requirements take-quest-screenshots make-quest-trailer make-quest-dlc-art
 ```

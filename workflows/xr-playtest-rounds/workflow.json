@@ -1,0 +1,62 @@
+{
+  "id": "xr-playtest-rounds",
+  "title": "XR playtest rounds",
+  "steps": [
+    {
+      "title": "Sort the notes",
+      "skills": [
+        "run-playtest-round"
+      ],
+      "acceptance": [
+        "The answers to the last checklist are recorded first.",
+        "Every line of the notes belongs to an item, word for word, as a bug, a feel problem, an idea, a rework or something you liked.",
+        "Wishes that came up before are linked to the first time."
+      ]
+    },
+    {
+      "title": "Pick up to five",
+      "skills": [
+        "run-playtest-round"
+      ],
+      "acceptance": [
+        "You chose the items, and at most one is a rework.",
+        "Everything that came up more than once has an answer: now, later or no."
+      ]
+    },
+    {
+      "title": "Change and prove",
+      "skills": [
+        "run-playtest-round",
+        "make-xr-objects"
+      ],
+      "acceptance": [
+        "Each bug has a test that failed before the change and passes after it.",
+        "Each other change has a test or a picture from the running game.",
+        "Nothing was added that you didn't pick."
+      ]
+    },
+    {
+      "title": "Check the health",
+      "skills": [
+        "run-playtest-round",
+        "web-3d-perf-budget",
+        "playtest-web-game"
+      ],
+      "acceptance": [
+        "Typecheck, all emulator tests, the production build and the download size pass on the same version.",
+        "No test disappeared without a reason.",
+        "The frame rate was read on a headset within the last rounds, or the checklist asks for it."
+      ]
+    },
+    {
+      "title": "Play the checklist",
+      "skills": [
+        "run-playtest-round"
+      ],
+      "acceptance": [
+        "The checklist fits in about ten minutes and belongs to the version you are playing.",
+        "Changes nobody has confirmed stay on it."
+      ]
+    }
+  ]
+}

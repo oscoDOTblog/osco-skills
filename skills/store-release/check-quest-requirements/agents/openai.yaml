@@ -1,0 +1,6 @@
+interface:
+  display_name: "Check Quest Requirements"
+  short_description: "Go through Meta's store requirements early, and keep proof for each"
+  default_prompt: "Use $check-quest-requirements on this game. Show me what is still open for the store."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,267 @@
+{
+  "source": "https://developers.meta.com/vr/resources/publish-quest-req",
+  "pageUpdated": "2026-08-19",
+  "read": "2026-10-27",
+  "note": "Shortened in our own words. Meta's page decides.",
+  "requirements": [
+    {
+      "id": "Functional.2",
+      "must": true,
+      "when": "build",
+      "what": "A single-player game pauses when the headset comes off or the Meta menu opens",
+      "proof": "Open the Meta menu mid-action, wait, close it. Nothing moved, no time was lost, the sound stopped",
+      "often": true
+    },
+    {
+      "id": "Input.4",
+      "must": true,
+      "when": "build",
+      "what": "While the Meta menu is open the game stays visible behind it, hides its hands and controllers, and ignores input",
+      "proof": "Open the menu while holding something and press buttons",
+      "often": true
+    },
+    {
+      "id": "Input.2",
+      "must": false,
+      "when": "build",
+      "what": "Objects are picked up with the grip button, not the trigger",
+      "proof": "Pick up one object of each kind with the grip",
+      "often": true
+    },
+    {
+      "id": "Input.7",
+      "must": true,
+      "when": "build",
+      "what": "Switching between controllers and hands works while playing",
+      "proof": "Put the controllers down and pick them up again, mid-action",
+      "often": true,
+      "if": "hands"
+    },
+    {
+      "id": "Input.8",
+      "must": true,
+      "when": "build",
+      "what": "The system hand gesture never triggers anything in the game",
+      "proof": "Pinch with the palm facing you, several times",
+      "often": true,
+      "if": "hands"
+    },
+    {
+      "id": "Input.3",
+      "must": false,
+      "when": "build",
+      "what": "Hands and controllers sit where the real ones are",
+      "proof": "Touch the controllers together in front of you and compare"
+    },
+    {
+      "id": "Functional.3",
+      "must": true,
+      "when": "release",
+      "what": "The player can never get stuck",
+      "proof": "Play a full session, and try menus, restarts and dropped objects at every stage",
+      "again": true
+    },
+    {
+      "id": "Functional.4",
+      "must": true,
+      "when": "release",
+      "what": "Progress survives quitting, and an update",
+      "proof": "Quit mid-game from the Meta menu, start again, continue. Then install a newer build over the old one",
+      "again": true
+    },
+    {
+      "id": "Functional.5",
+      "must": true,
+      "when": "build",
+      "what": "The view follows leaning and standing up, not only turning",
+      "proof": "Lean in every direction"
+    },
+    {
+      "id": "Functional.9",
+      "must": true,
+      "when": "build",
+      "what": "Holding the Meta button turns the game to face the player",
+      "proof": "Turn around, hold the button, and check that everything is in reach again"
+    },
+    {
+      "id": "Functional.10",
+      "must": false,
+      "when": "build",
+      "what": "Nothing is glued to the face",
+      "proof": "Turn your head quickly and look for panels that come along"
+    },
+    {
+      "id": "Tracking.1",
+      "must": true,
+      "when": "build",
+      "what": "The game can be played in every posture it claims",
+      "proof": "Sitting: a full session in a fixed chair, with nothing on the floor or behind you. Roomscale: all within 2 by 2 meters",
+      "often": true
+    },
+    {
+      "id": "Tracking.2",
+      "must": true,
+      "when": "release",
+      "what": "The game can be played with every input it claims",
+      "proof": "A full session with each one"
+    },
+    {
+      "id": "Functional.7",
+      "must": false,
+      "when": "build",
+      "what": "Without internet the player is told that the game needs it",
+      "proof": "Turn Wi-Fi off and start the installed app. Then turn it off while playing",
+      "often": true,
+      "if": "online"
+    },
+    {
+      "id": "Performance.3",
+      "must": true,
+      "when": "release",
+      "what": "Within 4 seconds of starting, the player sees something that follows the head, or a loading sign in VR",
+      "proof": "Restart the headset, start the app from the library and time it",
+      "again": true
+    },
+    {
+      "id": "Performance.1",
+      "must": true,
+      "when": "release",
+      "what": "The display runs at 72 Hz or more, and the game never stays below 60 fps",
+      "proof": "Play the whole game or 45 minutes, and read the log in OVR Metrics Tool",
+      "often": true,
+      "again": true
+    },
+    {
+      "id": "Functional.1",
+      "must": true,
+      "when": "release",
+      "what": "It installs and runs without crashes or freezes",
+      "proof": "Install the store build, start it cold, play, take the headset off for a minute, go on, quit, start again",
+      "again": true
+    },
+    {
+      "id": "Functional.12",
+      "must": true,
+      "when": "release",
+      "what": "It works for a second account on the same headset",
+      "proof": "Start it from another account that may use it",
+      "again": false
+    },
+    {
+      "id": "Security.2",
+      "must": true,
+      "when": "release",
+      "what": "The app asks only for permissions it uses",
+      "proof": "List the permissions of the signed APK and name the feature behind each",
+      "often": true,
+      "again": true
+    },
+    {
+      "id": "Security.1",
+      "must": false,
+      "when": "release",
+      "what": "The app checks that the player owns it within 10 seconds",
+      "proof": "Start it from an account without access",
+      "often": true
+    },
+    {
+      "id": "Packaging.1-6",
+      "must": true,
+      "when": "release",
+      "what": "A 64-bit release build, signed, with a supported SDK, under 1 GB",
+      "proof": "The Dashboard checks the upload",
+      "again": true
+    },
+    {
+      "id": "Functional.6",
+      "must": true,
+      "when": "build",
+      "what": "No headsets or controllers from other brands in the game",
+      "proof": "Look at every picture and text that shows a controller"
+    },
+    {
+      "id": "Accessibility.1-9",
+      "must": false,
+      "when": "build",
+      "what": "Playable without sound, readable, not by color alone, one hand where possible",
+      "proof": "Play a round muted. Look at a screenshot in gray"
+    },
+    {
+      "id": "Privacy.1-5",
+      "must": true,
+      "when": "listing",
+      "what": "A public privacy policy says what is collected, why, and how to have it deleted",
+      "proof": "Use pass-quest-data-use-checkup"
+    },
+    {
+      "id": "Asset.1-2",
+      "must": true,
+      "when": "listing",
+      "what": "Logo with a transparent background. Cover art shows the title and no slogans",
+      "proof": "Look at the final files",
+      "often": true
+    },
+    {
+      "id": "Asset.5",
+      "must": true,
+      "when": "listing",
+      "what": "Five different screenshots from the real game, without added text or logos",
+      "proof": "Use take-quest-screenshots",
+      "often": true
+    },
+    {
+      "id": "Asset.7",
+      "must": true,
+      "when": "listing",
+      "what": "The trailer is 2 minutes or shorter",
+      "proof": "Use make-quest-trailer"
+    },
+    {
+      "id": "Content.1-2",
+      "must": true,
+      "when": "listing",
+      "what": "The game follows the content rules, and the listing describes this build",
+      "proof": "Read the listing beside the running game",
+      "again": true
+    },
+    {
+      "id": "Publishing.1-8",
+      "must": true,
+      "when": "listing",
+      "what": "Website, support and terms pages open. Name, texts and keywords follow the rules",
+      "proof": "Open each page in a private window"
+    },
+    {
+      "id": "Ads.1-7",
+      "must": true,
+      "when": "listing",
+      "what": "Ads follow the advertising rules and are declared",
+      "proof": "Read the current rules",
+      "if": "ads"
+    },
+    {
+      "id": "Content.3",
+      "must": true,
+      "when": "build",
+      "what": "Players can report other players from the Meta menu",
+      "proof": "Send a test report",
+      "if": "content from players"
+    },
+    {
+      "id": "Streaming.1-4",
+      "must": true,
+      "when": "listing",
+      "what": "Streamed games say so on the store page and at the start",
+      "proof": "Read the current rules",
+      "if": "streamed"
+    },
+    {
+      "id": "Functional.14",
+      "must": true,
+      "when": "release",
+      "what": "A mixed reality game started from passthrough stays in passthrough while loading",
+      "proof": "Start it with passthrough on",
+      "if": "mixed reality"
+    }
+  ]
+}

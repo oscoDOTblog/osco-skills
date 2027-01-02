@@ -1,0 +1,6 @@
+interface:
+  display_name: "Make XR Characters"
+  short_description: "Order, rig, repair and recolor a small cast of characters for a headset game"
+  default_prompt: "Use $make-xr-characters to plan the cast for this game. Show me the list before anything is generated."
+policy:
+  allow_implicit_invocation: true

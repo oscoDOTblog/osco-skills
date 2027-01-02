@@ -1,0 +1,54 @@
+{
+  "id": "xr-characters",
+  "title": "XR characters",
+  "steps": [
+    {
+      "title": "Plan the cast",
+      "skills": [
+        "make-xr-characters",
+        "direct-xr-art"
+      ],
+      "acceptance": [
+        "Everyone the player meets is listed, with a shared body wherever possible.",
+        "The parts that change color, the pieces that come off and the bones the game needs are written down.",
+        "You approved the list and the price."
+      ]
+    },
+    {
+      "title": "Order one body",
+      "skills": [
+        "make-xr-characters",
+        "model-from-concept-art"
+      ],
+      "acceptance": [
+        "The picture was approved before the model was paid for.",
+        "Parts that change color use marker colors found nowhere else on the body.",
+        "The skeleton is the one all bodies will share, and the untouched download is saved."
+      ]
+    },
+    {
+      "title": "Repair and check it",
+      "skills": [
+        "make-xr-characters",
+        "audit-xr-glb"
+      ],
+      "acceptance": [
+        "Height, feet, facing, bones and triangles are right in the exported file.",
+        "The bent pose shows no torn shoulders or knees.",
+        "Seams stay invisible from a distance."
+      ]
+    },
+    {
+      "title": "Prove it in the game",
+      "skills": [
+        "make-xr-characters",
+        "web-3d-perf-budget"
+      ],
+      "acceptance": [
+        "Several copies with different colors walk, stop and turn without sliding.",
+        "The largest crowd keeps the frame rate on a headset, or that is marked as not measured.",
+        "You accepted it before the other bodies were ordered."
+      ]
+    }
+  ]
+}
