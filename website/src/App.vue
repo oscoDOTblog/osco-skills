@@ -18,6 +18,7 @@ import {
 } from '@lucide/vue'
 import catalog from './catalog.json'
 import Study from './Study.vue'
+import Prose from './Prose.vue'
 import Cases from './Cases.vue'
 import { studies, branchOf } from './studies'
 const Studio = defineAsyncComponent(() => import('./Studio.vue'))
@@ -249,7 +250,8 @@ watch(
         ><ArrowLeft /> {{ skill ? 'Skills' : 'Workflows' }}</RouterLink
       >
       <h1>{{ skill?.title || flow?.title }}<em>.</em></h1>
-      <p>{{ skill?.description || flow?.intro }}</p>
+      <p v-if="skill">{{ skill.description }}</p>
+      <Prose v-else :text="flow!.intro" />
       <div v-if="flow?.id === 'xr-vehicle-production'" class="feature">
         <RouterLink class="btn primary" :to="showcase + 'compare/v3/v4-near'"
           >Compare V3 and V4 <ArrowRight
@@ -273,8 +275,14 @@ watch(
         <article v-for="(s, i) in flow.steps" class="step" :key="s.title">
           <div class="mono">Step 0{{ i + 1 }}</div>
           <h2>{{ s.title }}</h2>
-          <p>{{ s.body }}</p>
-          <p><strong>Check </strong>{{ s.acceptance }}</p>
+          <Prose :text="s.body" />
+          <div class="step-check">
+            <strong>Check</strong>
+            <ul v-if="Array.isArray(s.acceptance)">
+              <li v-for="rule in s.acceptance" :key="rule">{{ rule }}</li>
+            </ul>
+            <template v-else>&nbsp;{{ s.acceptance }}</template>
+          </div>
           <div class="tags">
             <RouterLink v-for="id in s.skills" :key="id" :to="'/skills/' + id">{{ id }}</RouterLink>
           </div>

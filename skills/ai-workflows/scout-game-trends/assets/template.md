@@ -18,7 +18,11 @@ Record each physical verb cluster before selecting roles. Rotate through static 
 | --- | --- | --- | --- | --- | --- | --- |
 | [ ] | [ ] | [ ] | [ ] | unknown | [ ] | [ ] |
 
-Separate released/early access from announced/prototype/canceled/unknown; log independent upcoming-title searches and a pre-score recheck with dates. Separate confirmed from planned features. Rating-count bands (not written review counts): 0–49 minimal; 50–249 early niche; 250–999 open/emerging; 1,000–4,999 established; 5,000–19,999 major; 20,000+ potential leader. Heuristics only; unknown ≠ zero. Record market-validation confidence separately from competitive pressure (incl. aggregate overlap, age, rating growth, quality and upcoming threats). Sub-1,000 is not automatic HOLD or proof of a gap. No results is not an established gap; record search coverage and limits even if a query returns no listings.
+- Separate released/early access from announced/prototype/canceled/unknown, and confirmed from planned features.
+- Log independent upcoming-title searches and a pre-score recheck with dates.
+- Use the rating-count bands in scout-game-trends, from public ratings and not written reviews. They are heuristics only; unknown ≠ zero. Sub-1,000 is not automatic HOLD or proof of a gap.
+- Record market-validation confidence separately from competitive pressure (incl. aggregate overlap, age, rating growth, quality and upcoming threats).
+- No results is not an established gap. Record search coverage and limits even if a query returns no listings.
 
 ## 2. Roblox demand back-map
 
@@ -32,7 +36,7 @@ Separate released/early access from announced/prototype/canceled/unknown; log in
 - Direct peer titles per hypothesis (target ≥2 independent when available; explain shortfall), adjacent/faded controls and counterevidence: [ ]
 - Candidate gap hypothesis + demand fit + strongest counterargument + cheapest falsifier: [ ]
 - Mobile touch / desktop input hypotheses (separate): [preserved core decision/payoff, input/camera/UI changes, device constraints, shared state/adapter boundary, comparator evidence or unknown; no assumption of market demand]
-- Organic content hypothesis / evidence (highest ranking weight, 30/100; comedy and surprise first): [normal action → curiosity/choice or recoverable mistake → expected vs unexpected result/reaction → recovery; primary moment lens, variation; source URL/time or timestamp, ordinary-play recurrence vs curated example, short-form legibility, observed vs hypothesized; unknown if unsupported]
+- Organic content hypothesis / evidence (comedy and surprise first): [normal action → curiosity/choice or recoverable mistake → expected vs unexpected result/reaction → recovery; primary moment lens, variation; source URL/time or timestamp, ordinary-play recurrence vs curated example, short-form legibility, observed vs hypothesized; unknown if unsupported]
 - In-band / watch (above/below-band, cooling, emerging) / unverified / exclude (reason): [ ]
 - Holds / reopened competition-only hypotheses (indefensible unmet need/advantage, strong competitor serving it, unresolved material blocker; reason, evidence and falsifier; preserve owner rejections): [ ]
 - Carry forward previous candidates with descriptions and original dated metrics; do not silently overwrite observations: [ ]
