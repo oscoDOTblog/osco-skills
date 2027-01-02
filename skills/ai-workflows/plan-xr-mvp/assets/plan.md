@@ -28,8 +28,8 @@
 - **Hands, reach and comfort:** [posture, either hand, movement]
 - **When the player makes a mistake:** [ ]
 - **Mobile and desktop translation (future, not this build):** [touch mapping; mouse/keyboard/controller mapping; what remains enjoyable, what must change; shared state/rules/assets vs platform-specific input/camera/UI; risks and unknowns]
-- **Organic content hypothesis (highest-priority content strategy):** [distinct ordinary-play moment families, visible trigger/action/payoff, variety, recurrence and short-form legibility; evidence vs assumption]
-- **Manual clip test:** [10 minutes normal play, at least 3 distinct compelling moments, note timestamps and vertical-crop readability; no staging, capture feature or publishing; separate from the headset stop criterion]
+- **Organic content hypothesis (highest-priority content strategy):** [distinct player-driven comic/surprise moment families; normal task, expected outcome, choice/experiment/mistake, unexpected result/reaction and recovery; variety, recurrence and short-form legibility; evidence vs assumption]
+- **Manual clip test:** [10 minutes normal play, at least 3 distinct compelling 10–30-second moments aligned with the approved content goal; count funny/surprising vs merely satisfying, note timestamp, expectation, choice, actual consequence, recovery, reaction if observed and vertical-crop readability; no staging, capture feature or publishing; separate from the headset stop criterion]
 
 ## What it needs
 
