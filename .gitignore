@@ -7,3 +7,6 @@ showcases/*/*/out/
 showcases/*/*/*/out/
 __pycache__/
 *.blend1
+# Your shorts and what ./shorts setup installs
+/stories
+/.venv

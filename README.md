@@ -24,8 +24,25 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 | [Concept to XR asset](workflows/concept-to-xr-asset/WORKFLOW.md) | Turn an approved image into a reusable model and capture its visual rules. |
 | [AVMT vocabulary production](workflows/avmt-vocabulary-production/WORKFLOW.md) | Build vocabulary props and matching cards for A Very Mandarin Time. |
 | [Quest store release](workflows/quest-store-release/WORKFLOW.md) | Prepare a reviewable store media and data-use package. |
-| [Provider-agnostic skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video. |
-| [Skate short with Google Flow](workflows/google-flow-short-production/WORKFLOW.md) | Make the same kind of short with generated shots, by hand in Flow or through the Gemini API. |
+| [Skate short production](workflows/skate-short-production/WORKFLOW.md) | Turn one skateboarding story into a sourced, captioned vertical video, on the web or your own computer. Google Flow shots are optional. |
+
+### Make skate shorts from a clone
+
+Clone this repository and make the whole video on your own computer: script, narration, animation, captions and sound. Needs Python 3.10 to 3.13,
+ffmpeg and Chrome. On a Mac, `brew install python@3.13 ffmpeg` covers the first two.
+
+```sh
+git clone https://github.com/oscoDOTblog/osco-skills && cd osco-skills
+./shorts setup    # once; downloads the narrator, about 350 MB
+opencode          # then ask: make a skate short about the first skateboards
+```
+
+OpenCode finds the skill by itself. Pick a model that can see images, because it checks its own frames. The assistant researches, writes and draws the
+scenes as code. Your computer makes the audio and video, so there are no video credits. `./shorts help` lists the commands to run yourself.
+For generated footage in some shots, ask for Google Flow. That uses your Flow credits or a paid Gemini API key.
+
+Every series is saved in `stories/`, which git ignores. That also means GitHub has no copy, and `git clean -x` would delete it, so back it up. To
+bring in a series you started elsewhere, put its folder in `stories/`.
 
 ## Web styles
 

@@ -39,6 +39,7 @@ longer approved: set `script_approved` back to `false` and ask again.
 ## Step 0: Setup (once per series)
 
 `SKILL` means this skill's folder. Run commands from the user's series folder.
+In a clone of the osco-skills repository, use `./shorts` instead, as its `AGENTS.md` says.
 
 Ask the user which style they want before anything else, and show them `assets/styles.jpg`: `paper-cutout` (the default), `clay`,
 `chalkboard`, `zine`, `zine-ditto`, `zine-newsprint`, `zine-cutpaste` or `zine-riso`. `references/styles.md` says what each one suits. Set it here, and everything after follows it. Do not draw or render other styles to compare unless they ask.
@@ -157,6 +158,9 @@ python3 SKILL/scripts/film.py frames 002 --at 5:crash 6:off+.3 41.5  # a word in
 Look at the sheets and fix what you see: covered faces, text past its card, anything important under the captions
 (centre 1452) or below 1540, where YouTube puts its buttons. Check the busiest moment of each shot, not only the
 default frame.
+
+**Google Flow is optional.** Draw every shot unless the user asks for generated footage. If they do, load the `google-flow-clips` skill for the shots they
+choose. It stays inside this step, has its own price and approval stops, and hands its clips back here as takes.
 
 To use a Blender render, clip or illustration for a shot, file it, look at it with the user, then approve the take they choose.
 Filing never selects a take by itself.

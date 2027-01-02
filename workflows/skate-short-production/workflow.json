@@ -1,6 +1,6 @@
 {
   "id": "skate-short-production",
-  "title": "Provider-agnostic skate short production",
+  "title": "Skate short production",
   "steps": [
     {
       "title": "Set the look",
@@ -25,11 +25,12 @@
       "acceptance": "`skate.py check` reports no errors and the user has approved the narration and shot list."
     },
     {
-      "title": "Record the voice and draw the scenes",
+      "title": "Record the voice and make the scenes",
       "skills": [
-        "skate-history-shorts"
+        "skate-history-shorts",
+        "google-flow-clips"
       ],
-      "acceptance": "Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has approved them."
+      "acceptance": "Every shot has a scene, a template or an approved take, its busiest frames have been looked at, and the user has approved them. If any shot was generated, the user agreed to its price first and spending is inside the limits."
     },
     {
       "title": "Render and publish",

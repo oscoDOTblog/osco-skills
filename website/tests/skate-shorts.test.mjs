@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import vm from 'node:vm'
@@ -281,4 +281,27 @@ test('A frame can be asked for by shot and word', (t) => {
   assert.equal(Number(at('12.5').stdout), 12.5)
   assert.match(at('4:banana').stderr, /shot 4 does not say 'banana'/)
   assert.match(at('soon').stderr, /use seconds, or a shot and a word/)
+})
+
+test('A clone keeps stories out of git, and its launcher runs commands in the right series', (t) => {
+  const stories = mkdtempSync(join(tmpdir(), 'shorts-'))
+  t.after(() => rmSync(stories, { recursive: true, force: true }))
+  const shorts = (...args) => spawnSync('./shorts', args, { encoding: 'utf8', env: { ...process.env, SHORTS_DIR: stories } })
+  assert.equal(shorts('init', 'my-series', '--style', 'zine-newsprint').status, 0)
+  assert.equal(json(join(stories, 'my-series/series.json')).style, 'zine-newsprint')
+  assert.equal(shorts('list').stdout, 'my-series\n')
+  assert.equal(shorts('my-series', 'example').status, 0)
+  assert.match(shorts('my-series').stdout, /001-dry-pools/)
+  assert.equal(shorts('my-series', 'check', '001').status, 0)
+  assert.equal(shorts('my-series', 'ready', '001').status, 1)
+  const flow = (...args) => shorts('my-series', 'flow', ...args, 'episodes/001-dry-pools')
+  assert.equal(shorts('my-series', 'build', '001').status, 0)
+  assert.equal(flow('start').status, 0)
+  assert.match(flow('plan').stdout, /credits by hand, or \$/)
+  assert.match(shorts('nothing', 'status').stderr, /no series 'nothing'/)
+  assert.notEqual(shorts('init', '../outside').status, 0)
+  assert.equal(spawnSync('git', ['check-ignore', '-q', 'stories/my-series/series.json']).status, 0)
+  assert.match(readFileSync('.ignore', 'utf8'), /^!\/stories$/m)
+  assert.equal(realpathSync('.agents/skills/skate-history-shorts'), skill)
+  assert.ok(existsSync('.agents/skills/google-flow-clips/SKILL.md'))
 })
