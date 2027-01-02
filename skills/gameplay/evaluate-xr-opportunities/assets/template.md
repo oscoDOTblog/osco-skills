@@ -20,29 +20,32 @@ Hypothesis ID / source scan / search direction: [ ] | Original concept working n
 | Rights and original identity | unresolved | [ ] |
 | Solo launch | unresolved | [ ] |
 | Scope | unresolved | [ ] |
-| XR fit | unresolved | [ ] |
+| XR fit (including interaction score ≥3/5) | unresolved | [ ] |
 | Add-on fit | unresolved | [ ] |
 | Store / audience | unresolved | [ ] |
 
 | Dimension | Weight | Score (0–5 or unknown) | Contribution | Evidence / confidence |
 | --- | ---: | --- | ---: | --- |
-| Evergreen demand | 20 | unknown | — | [history, non-event coverage, direct vs adjacent] |
-| XR interaction | 20 | unknown | — | [ ] |
-| Organic content potential | 15 | unknown | — | [moment-producing mechanics, frequency, source, evidence vs hypothesis] |
-| Add-ons | 8 | unknown | — | [ ] |
-| Simplicity | 8 | unknown | — | [ ] |
-| Replayability | 9 | unknown | — | [ ] |
-| Quest opportunity | 15 | unknown | — | [pressure, unmet need, original advantage; confidence separate from demand] |
-| Recent momentum | 3 | unknown | — | [comparable periods] |
-| Solo viability and asset reuse | 2 | unknown | — | [ ] |
+| Organic content potential | 30 | unknown | — | [multiple moment types, frequency, source, evidence vs hypothesis; design-only ≤3] |
+| Evergreen demand | 14 | unknown | — | [history, non-event coverage, direct vs adjacent] |
+| Mobile portability | 12 | unknown | — | [touch input → decision → payoff, screen/performance risks, redesign, evidence vs assumption] |
+| XR interaction | 10 | unknown | — | [embodied value; minimum 3/5 for shortlist] |
+| Quest opportunity | 9 | unknown | — | [pressure, unmet need, original advantage; confidence separate from demand] |
+| Desktop portability | 8 | unknown | — | [mouse/keyboard or controller, camera/UI, payoff, redesign, evidence vs assumption] |
+| Replayability | 6 | unknown | — | [ ] |
+| Simplicity | 5 | unknown | — | [ ] |
+| Add-ons | 4 | unknown | — | [ ] |
+| Recent momentum | 1 | unknown | — | [comparable periods] |
+| Solo viability and asset reuse | 1 | unknown | — | [ ] |
 
-- Rubric version: competition-aware v0.4 (preserve v0.2/v0.3 totals; explicit like-for-like rescore only).
+- Rubric version: content-first/cross-platform v0.5 (preserve v0.2–v0.4 totals; explicit retrospective rescore only; label design changes).
 - Total / interval / coverage: [ ]
 - Evidence durability classification and limitations: [ ]
 - Competitors incl. in development / URLs / checked on: [ ]
 - Per-title bands: 0–49 minimal / 50–249 early niche / 250–999 open/emerging / 1,000–4,999 established / 5,000–19,999 major / 20,000+ potential leader / unknown. Heuristics, not gates; no auto-HOLD or gap-proof below 1,000; assess growth, age, quality, overlap, aggregate and upcoming risk: [ ]
 - Prior competition-only holds re-reviewed (reason and dated evidence; owner rejections preserved): [ ]
 - Organic content: [mechanics → moment → payoff; distinct types, natural frequency, first-person/vertical legibility; source and evidence vs hypothesis]
+- Cross-platform design: [shared state/rules/assets versus platform adapters; touch mapping, desktop mapping, retained/lost payoff, performance/UI risks and low-cost falsifier per platform; port validation separate from market validation; park future implementations]
 - Manual clip test proposal: [10 minutes of normal play; ≥3 distinct compelling 10–30-second moments; timestamp/trigger/payoff/readability log; do not stage or publish; untested until human play]
 - Strongest counterargument / cheapest reversible test (72-hour proposal only, no build): [ ]
 - One core loop without idle/upgrade/matchmaking dependencies / matched flat comparator / time-boxed milestones: [ ]
