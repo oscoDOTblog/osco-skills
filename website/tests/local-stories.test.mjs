@@ -54,6 +54,7 @@ function makeFixture(t) {
       format: 'origin-story',
       status: 'scripted',
       script_approved: true,
+      batch_id: 'kicktail-01',
       real_people: ['Larry Stevenson'],
       claims: [
         {
@@ -90,13 +91,32 @@ function makeFixture(t) {
     'when,renderer,style,shots,scale,render_seconds\n2027-01-01T18:24:19,film,zine-newsprint,1,0.5,37.6\n',
   )
 
-  // Dated episode (date-topic-number) with a real skater
-  const ep2 = join(seriesDir, 'episodes/2027-01-01-the-900-002')
+  // Second part of the same multi-part batch (dated folder)
+  const ep2 = join(seriesDir, 'episodes/2027-01-01-the-kicktail-patent-war-002')
   mkdirSync(join(ep2, 'renders'), { recursive: true })
   writeFileSync(
     join(ep2, 'episode.json'),
     JSON.stringify({
-      id: '2027-01-01-the-900-002',
+      id: '2027-01-01-the-kicktail-patent-war-002',
+      title: 'Two courts split over the kicktail',
+      format: 'business-twist',
+      status: 'packaged',
+      script_approved: true,
+      batch_id: 'kicktail-01',
+      real_people: ['Larry Stevenson'],
+      claims: [{ id: 'c1', text: 'Two courts disagreed.', status: 'verified', sources: [] }],
+      shots: [{ n: 1, route: 'motion-2d', narration: 'Two courts disagreed.', camera: 'Wide', action: 'Board on table', setting: 'Court', claims: ['c1'] }],
+    }),
+  )
+  writeFileSync(join(ep2, 'renders/final.mp4'), 'FINALVIDEO2')
+
+  // Dated standalone episode with a real skater
+  const ep3 = join(seriesDir, 'episodes/2027-01-01-the-900-003')
+  mkdirSync(join(ep3, 'renders'), { recursive: true })
+  writeFileSync(
+    join(ep3, 'episode.json'),
+    JSON.stringify({
+      id: '2027-01-01-the-900-003',
       title: 'Eleven tries, zero time left',
       format: 'impossible-attempt',
       status: 'packaged',
@@ -107,10 +127,10 @@ function makeFixture(t) {
       shots: [{ n: 1, route: 'motion-2d', narration: 'Eleven tries.', camera: 'Low', action: 'Hawk drops in', setting: 'Vert', claims: ['c1'] }],
     }),
   )
-  writeFileSync(join(ep2, 'renders/final.mp4'), 'FINALVIDEO')
+  writeFileSync(join(ep3, 'renders/final.mp4'), 'FINALVIDEO')
 
   // Broken JSON episode (simulates another agent mid-write) should be skipped without throwing
-  const epBroken = join(seriesDir, 'episodes/2027-01-01-writing-003')
+  const epBroken = join(seriesDir, 'episodes/2027-01-01-writing-004')
   mkdirSync(epBroken, { recursive: true })
   writeFileSync(join(epBroken, 'episode.json'), '{ "id": "half-written')
 
@@ -162,23 +182,34 @@ test('scanStories indexes series, real-skater sheets, renders and tolerates half
   assert.equal(ser.sheets[1].id, 'tony-hawk-1999')
   assert.equal(ser.sheets[1].approved, true)
 
-  // Broken episode is skipped; legacy 001 sorts before dated 002
+  // Broken episode is skipped; legacy 001 sorts before dated 002 and 003
   assert.deepEqual(
     ser.episodes.map((e) => e.id),
-    ['001-the-kicktail', '2027-01-01-the-900-002'],
+    ['001-the-kicktail', '2027-01-01-the-kicktail-patent-war-002', '2027-01-01-the-900-003'],
   )
+  assert.equal(ser.multiPartSets.length, 1)
+  assert.deepEqual(ser.multiPartSets[0].episodeIds, [
+    '001-the-kicktail',
+    '2027-01-01-the-kicktail-patent-war-002',
+  ])
+  assert.deepEqual(ser.episodes[0].part, { batchId: 'kicktail-01', index: 1, total: 2 })
+  assert.deepEqual(ser.episodes[1].part, { batchId: 'kicktail-01', index: 2, total: 2 })
+  assert.equal(ser.episodes[2].part, null)
+
   assert.equal(ser.episodes[0].stage, 'Draft ready')
   assert.equal(ser.episodes[0].durationSeconds, 42.5)
   assert.equal(ser.episodes[0].renderSeconds, 38)
-  assert.equal(ser.episodes[1].stage, 'Final rendered')
-  assert.equal(ser.episodes[1].date, '2027-01-01')
-  assert.deepEqual(ser.episodes[1].skaters, ['tony-hawk-1999'])
+  assert.equal(ser.episodes[2].stage, 'Final rendered')
+  assert.equal(ser.episodes[2].date, '2027-01-01')
+  assert.deepEqual(ser.episodes[2].skaters, ['tony-hawk-1999'])
 
   const detail = readEpisodeDetail(root, 'shorts-skate', '001-the-kicktail')
   assert.equal(detail.episode.shots[0].madeBy, 'scenes.js')
   assert.equal(detail.episode.shots[0].start, 0)
   assert.equal(detail.episode.shots[0].clipDraft.name, 'shot01.mp4')
   assert.equal(detail.episode.renderLog.length, 1)
+  assert.equal(detail.parts.length, 2)
+  assert.deepEqual(detail.episode.part, { batchId: 'kicktail-01', index: 1, total: 2 })
 })
 
 test('storiesMiddleware serves API JSON, Range video bytes, and blocks traversal or JSON leaks', async (t) => {
@@ -189,7 +220,7 @@ test('storiesMiddleware serves API JSON, Range video bytes, and blocks traversal
   assert.equal(api.status, 200)
   assert.equal(JSON.parse(api.body.toString()).series[0].id, 'shorts-skate')
 
-  const ep = await invoke(mw, '/__stories/api/shorts-skate/2027-01-01-the-900-002')
+  const ep = await invoke(mw, '/__stories/api/shorts-skate/2027-01-01-the-900-003')
   assert.equal(ep.status, 200)
   assert.equal(JSON.parse(ep.body.toString()).episode.title, 'Eleven tries, zero time left')
 
