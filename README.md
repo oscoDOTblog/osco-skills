@@ -20,6 +20,8 @@ Follow a guide across multiple skills. Each folder contains a WORKFLOW.md for pe
 
 ![Flow diagram: Market to XR plan, XR plan to MVP, then play it on your headset. If it is worth keeping, XR playtest rounds repeat, with XR MVP to objects and XR characters as side trips. Quest store release comes last.](workflows/xr-game-map.svg)
 
+Games aim for [Quest 2 as the slowest headset](skills/performance-hosting/web-3d-perf-budget/references/quest-2.md), which leaves room to spare on Quest 3.
+
 You can start partway. With your own idea, skip the market research in part 1 and go straight to writing the plan. Do the first pass of Meta's requirements as soon as you decide to publish, not at the end.
 
 | Workflow | Outcome |

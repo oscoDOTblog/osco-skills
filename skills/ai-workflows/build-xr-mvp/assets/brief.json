@@ -2,7 +2,7 @@
   "title": "",
   "pitch": "",
   "fun": "",
-  "player": { "mode": "vr", "posture": "seated", "input": ["controllers"], "device": "Quest 3", "minutes": 3 },
+  "player": { "mode": "vr", "posture": "seated", "input": ["controllers"], "device": "Quest 3", "slowest": "Quest 2", "minutes": 3 },
   "loop": ["", "", ""],
   "must": [
     { "id": "", "do": "", "see": "" }

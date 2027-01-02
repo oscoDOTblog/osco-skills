@@ -8,11 +8,11 @@ description: "Turn notes from playing an XR or web game into one small round of 
 Notes go in, a few proven changes come out, and the player gets a short list to check. Then it starts again. This works for any game, because the round is the same size whatever the game is. What counts as good stays with the user.
 
 - [rounds.mjs](scripts/rounds.mjs) keeps track of notes, choices, proof and answers, and says what comes next
-- [settings.json](assets/settings.json) holds what differs per game: how many changes, which checks, which frame rate
+- [settings.json](assets/settings.json) holds what differs per game: how many changes, which checks, which frame rate on which headset
 
 Needs Node 20+ and git. Set `SKILL` to this directory and work from the game's root. Start with `node "$SKILL/scripts/rounds.mjs" next`, also after every break.
 
-**First time:** run `init`, then adjust `playtest/settings.json`. `health` should have the game's own typecheck, tests, production build and download size. `smoke:*` runs every `scripts/smoke-*.mjs`.
+**First time:** run `init`, then adjust `playtest/settings.json`. `health` should have the game's own typecheck, tests, production build and download size. `smoke:*` runs every `scripts/smoke-*.mjs`. `fps.headset` is the slowest headset the game is for, Quest 2 unless the user decides otherwise.
 
 ## 1. Close the last round
 
@@ -75,7 +75,8 @@ One item at a time, each in its own commit.
 
 - **A failing smoke means one of two things.** The game broke, or it changed on purpose and the smoke is out of date. Find out which, and fix that one in this round.
 - **Don't pause the smokes.** If they take too long, run the important ones on every change and all of them here. The script names any check that has disappeared.
-- **The emulator's frame rate says nothing.** Read it on a headset at the busiest moment, for instance with Meta's OVR Metrics Tool, or the iwsdk-perf skill if the project has it. Record it with `fps <number> "<where>"`. If nobody can measure, say so. Never estimate.
+- **Watch the weight.** One smoke plays to the busiest moment and calls `weight()` from build-xr-mvp's `xr.mjs`, which fails above Quest 2's limits. `health` compares it with the last round. Explain a jump, even below the limit.
+- **The emulator's frame rate says nothing.** Read it on the slowest headset the game is for, at the busiest moment, for instance with Meta's OVR Metrics Tool, or the iwsdk-perf skill if the project has it. Record it with `fps <number> "<where>"`. A reading from a faster headset is kept, but the question stays open. If nobody can measure, say so. Never estimate.
 - Below the target? Suggest that as the next round, with web-3d-perf-budget.
 
 ## 6. Hand over

@@ -301,7 +301,7 @@ const commands = {
       '| Could you reach and read everything without leaning? | |',
       '| Did anything float, clip, or sit at the wrong height? | |',
       '| Did each hand grab, use and let go every time, also after a menu? | |',
-      '| Did it stay smooth and comfortable? | |',
+      `| Did it stay smooth and comfortable${brief.player.slowest ? `, also on a ${brief.player.slowest}? Say which headset you used` : '?'} | |`,
       `| Was this true: "${brief.fun}" | |`,
       ...(goals ? ['| Did you start another round before anyone asked you to? | |', `| Is it better in VR than on a flat screen? The brief says: "${goals.whyVr}" | |`, `| Did this happen: "${goals.stop}"? The brief says to stop if it did | |`] : []),
       '| Play again, change one thing, or drop the idea? | |', '',

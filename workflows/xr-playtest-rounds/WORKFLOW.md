@@ -33,13 +33,13 @@ One change at a time. A test in the emulator shows that something works. Whether
 
 ## Check the health
 
-This happens in every round, also when the changes were small. Problems that grow slowly are cheap to fix in the week they start.
+This happens in every round, also when the changes were small. Problems that grow slowly are cheap to fix in the week they start. That includes how much the game draws: one emulator test counts it at the busiest moment and fails above Quest 2's limits.
 
 **Check**
 
 - Typecheck, all emulator tests, the production build and the download size pass on the same version.
 - No test disappeared without a reason.
-- The frame rate was read on a headset within the last rounds, or the checklist asks for it.
+- The frame rate was read on the slowest headset the game is for, usually Quest 2, within the last rounds. Otherwise the checklist asks for it.
 
 ## Play the checklist
 

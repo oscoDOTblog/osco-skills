@@ -22,6 +22,8 @@ Name what the game has. `online` is for every game that loads from a web address
 
 **Then open [Meta's page](https://developers.meta.com/vr/resources/publish-quest-req)** and compare. The list says when it was last read. Meta adds, changes and retires rules, and its page and dashboard decide. Correct `store/requirements.json` where they differ.
 
+**Decide which headsets the listing names.** We aim for Quest 2 as well. Meta accepts new Quest 2 games [until December 2027](https://developers.meta.com/vr/resources/quest-2-quest-pro-legacy-support/), and doesn't say whether one that launched only on Quest 3 can add it later. The signed APK lists them as `com.oculus.supportedDevices`: `quest2|quest3|quest3s`. Check it, because packaging tools fill it in. Leave out a headset nobody has tried.
+
 ## 2. Early: what has to be built
 
 `scan` reads the code and the production build and prints leads. `next build` lists what to do while the game is still being made. These cost the most when they come late:
@@ -49,6 +51,7 @@ node "$SKILL/scripts/requirements.mjs" pass Functional.1 "Quest 3, build 7: cold
 - Most of these need a person wearing the headset. Give the user a short list with one action and one question each, and record their answers in their words.
 - Never pass something from reading the code.
 - After changes to the game, the script asks again for everything a new build can break.
+- **Try it on every headset you list.** Name each one in the proof for `Functional.1` and `Performance.1`. The slowest decides, so start with Quest 2.
 - **Frame rate:** play the whole game or 45 minutes, whichever is shorter, and read the log in Meta's OVR Metrics Tool.
 
 ## 4. The listing

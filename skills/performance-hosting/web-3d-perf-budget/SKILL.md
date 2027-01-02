@@ -27,7 +27,7 @@ For any other refresh rate, the frame budget in milliseconds is 1000 divided by 
 
 The Quest draw-call and triangle limits come from [Meta's ranges for Quest 2](https://developers.meta.com/vr/documentation/unreal/unreal-debug-android/), taking the top of the range for a busy simulation (80–200 calls) and the bottom of the triangle range (750K–1M). Meta wrote them for native engines, so treat them as upper limits in a browser and adjust after measuring.
 
-Name the slowest devices you support as the floor: one cheap Android phone and one older iPhone, plus the oldest headset if the app supports WebXR. Desktop numbers are a ceiling check, not the target.
+Name the slowest devices you support as the floor: one cheap Android phone and one older iPhone, plus the oldest headset if the app supports WebXR. Desktop numbers are a ceiling check, not the target. For headset games the floor is usually Quest 2. [Running well on Quest 2](references/quest-2.md) has what differs, the code that asks for 72 Hz, and Meta's deadline for new Quest 2 games.
 
 ## 2. Design content to the budget
 
